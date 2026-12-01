@@ -1,9 +1,43 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Integrated 1B Practice</title>
-<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;700&display=swap" rel="stylesheet">
-<style>body{margin:0;font-family:'Lexend',system-ui,sans-serif;background:#eef3f1;color:#15262a}
-@media (prefers-color-scheme:dark){body{background:#0f1a1c;color:#e6efed}a{background:#18272a!important;color:#e6efed!important}}
-main{max-width:640px;margin:40px auto;padding:0 18px}h1{font-size:32px}a{display:block;background:#fff;border:2.5px solid #c9d6d3;border-radius:14px;padding:16px 18px;margin:12px 0;color:#15262a;text-decoration:none;font-weight:700;font-size:20px}</style>
-</head><body><main><h1>Integrated 1B Practice</h1>
-<a href="systems/">Systems of Equations →</a><a href="congruence/">Congruent Triangles →</a><a href="explore/">Congruence Shortcut Explorer →</a><a href="proofs/">Triangle Proof Puzzles →</a></main></body></html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Integrated 1B: Congruent Triangles</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#eef3f1;--panel:#fff;--ink:#15262a;--muted:#56686c;--line:#c9d6d3;--a1:#6d28d9;--a2:#2a5fa8;--a3:#b45309;--font:'Lexend','Segoe UI',system-ui,sans-serif;color-scheme:light}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--bg:#0f1a1c;--panel:#18272a;--ink:#e6efed;--muted:#9db0ad;--line:#2f4447;--a1:#b69cf5;--a2:#82b4f2;--a3:#f0a85a;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0f1a1c;--panel:#18272a;--ink:#e6efed;--muted:#9db0ad;--line:#2f4447;--a1:#b69cf5;--a2:#82b4f2;--a3:#f0a85a;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--font);line-height:1.45}
+main{max-width:860px;margin:0 auto;padding:28px 18px 40px}
+h1{font-size:clamp(28px,5vw,40px);font-weight:800;margin:0 0 4px;letter-spacing:-.01em}
+.sub{color:var(--muted);margin:0 0 22px;font-size:17px}
+.cards{display:grid;gap:14px}
+a.card{display:grid;grid-template-columns:56px 1fr auto;align-items:center;gap:16px;background:var(--panel);border:2.5px solid var(--line);border-radius:18px;padding:18px 20px;text-decoration:none;color:var(--ink)}
+a.card:hover,a.card:focus-visible{border-color:var(--c);outline:none}
+.num{width:56px;height:56px;border-radius:16px;background:var(--c);color:var(--panel);display:grid;place-items:center;font-size:26px;font-weight:800}
+.card h2{margin:0 0 2px;font-size:21px}
+.card p{margin:0;color:var(--muted);font-size:15px}
+.go{font-size:24px;color:var(--c);font-weight:700}
+.c1{--c:var(--a1)} .c2{--c:var(--a2)} .c3{--c:var(--a3)}
+.tip{margin-top:20px;color:var(--muted);font-size:14px}
+@media (max-width:520px){a.card{grid-template-columns:44px 1fr}.num{width:44px;height:44px;font-size:20px}.go{display:none}}
+</style>
+</head>
+<body>
+<main>
+  <h1>Congruent Triangles</h1>
+  <p class="sub">Work through these in order. Each one builds on the one before.</p>
+  <div class="cards">
+    <a class="card c1" href="explore/"><span class="num">1</span><div><h2>Shortcut Explorer</h2><p>Build triangles from three parts and discover which shortcuts prove congruence.</p></div><span class="go">→</span></a>
+    <a class="card c2" href="congruence/"><span class="num">2</span><div><h2>Which Shortcut?</h2><p>Read the marks on two triangles and pick SSS, SAS, ASA, AAS, HL, or not enough info.</p></div><span class="go">→</span></a>
+    <a class="card c3" href="proofs/"><span class="num">3</span><div><h2>Proof Puzzles</h2><p>Drag statements and reasons to build two-column congruence proofs.</p></div><span class="go">→</span></a>
+  </div>
+  <p class="tip">Each activity has an “← All activities” button at the top to come back here.</p>
+</main>
+</body>
+</html>

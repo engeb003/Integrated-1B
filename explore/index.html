@@ -103,11 +103,14 @@ table.meas td.ok{color:var(--good);font-weight:700} table.meas td.no{color:var(-
 .ov{text-decoration:overline}
 footer{margin-top:16px;color:var(--muted);font-size:14px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px}
 footer button{background:none;border:none;color:var(--muted);text-decoration:underline;padding:0}
+.backlink{display:inline-flex;align-items:center;gap:6px;font-weight:600;font-size:15px;color:var(--muted);text-decoration:none;margin-bottom:8px;border:2px solid var(--line);border-radius:999px;padding:4px 12px;background:var(--panel)}
+.backlink:hover{color:var(--ink);border-color:var(--ink)}
 </style>
 </head>
 <body>
 <div class="wrap">
   <header>
+    <a class="backlink" href="../">← All activities</a>
     <h1>Congruence Shortcut Explorer</h1>
     <p>Pick three parts of a triangle. Build a triangle with those parts, then try to build a <b>different</b> triangle with the exact same three parts. If you can, those parts don’t prove congruence.</p>
   </header>
