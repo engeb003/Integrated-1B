@@ -3,41 +3,61 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Integrated 1B: Congruent Triangles</title>
+<title>Integrated Math 1B Practice</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#eef3f1;--panel:#fff;--ink:#15262a;--muted:#56686c;--line:#c9d6d3;--a1:#6d28d9;--a2:#2a5fa8;--a3:#b45309;--font:'Lexend','Segoe UI',system-ui,sans-serif;color-scheme:light}
-@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--bg:#0f1a1c;--panel:#18272a;--ink:#e6efed;--muted:#9db0ad;--line:#2f4447;--a1:#b69cf5;--a2:#82b4f2;--a3:#f0a85a;color-scheme:dark}}
-:root[data-theme="dark"]{--bg:#0f1a1c;--panel:#18272a;--ink:#e6efed;--muted:#9db0ad;--line:#2f4447;--a1:#b69cf5;--a2:#82b4f2;--a3:#f0a85a;color-scheme:dark}
-*{box-sizing:border-box}
+:root{--bg:#f2f4f1;--panel:#fff;--ink:#16232a;--muted:#5a6870;--line:#d3dad6;
+  --ch6:#1f6f5c;--ch6s:#dcefe9;--ch7:#3b4fb8;--ch7s:#e1e5f8;
+  --font:'Lexend','Segoe UI',system-ui,sans-serif;color-scheme:light;box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--bg:#10181b;--panel:#18242a;--ink:#e7eeec;--muted:#9fb0b4;--line:#2d3d44;--ch6:#6fd3b8;--ch6s:#16352d;--ch7:#9eadf5;--ch7s:#1f2650;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#10181b;--panel:#18242a;--ink:#e7eeec;--muted:#9fb0b4;--line:#2d3d44;--ch6:#6fd3b8;--ch6s:#16352d;--ch7:#9eadf5;--ch7s:#1f2650;color-scheme:dark}
+*,*::before,*::after{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--font);line-height:1.45}
-main{max-width:860px;margin:0 auto;padding:28px 18px 40px}
-h1{font-size:clamp(28px,5vw,40px);font-weight:800;margin:0 0 4px;letter-spacing:-.01em}
-.sub{color:var(--muted);margin:0 0 22px;font-size:17px}
-.cards{display:grid;gap:14px}
-a.card{display:grid;grid-template-columns:56px 1fr auto;align-items:center;gap:16px;background:var(--panel);border:2.5px solid var(--line);border-radius:18px;padding:18px 20px;text-decoration:none;color:var(--ink)}
-a.card:hover,a.card:focus-visible{border-color:var(--c);outline:none}
-.num{width:56px;height:56px;border-radius:16px;background:var(--c);color:var(--panel);display:grid;place-items:center;font-size:26px;font-weight:800}
-.card h2{margin:0 0 2px;font-size:21px}
+main{max-width:900px;margin:0 auto;padding:30px 18px 44px}
+.kicker{font-size:14px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:0}
+h1{font-size:clamp(30px,5.5vw,44px);font-weight:800;margin:2px 0 6px;letter-spacing:-.015em}
+.sub{color:var(--muted);margin:0 0 26px;font-size:17px;max-width:620px}
+section.ch{margin-bottom:26px}
+.chhead{display:flex;align-items:baseline;gap:12px;margin:0 0 10px;border-bottom:3px solid var(--c);padding-bottom:6px}
+.chhead .tag{font-size:13px;font-weight:800;color:var(--panel);background:var(--c);border-radius:8px;padding:3px 9px;letter-spacing:.04em}
+.chhead h2{margin:0;font-size:22px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}
+a.card{position:relative;display:flex;flex-direction:column;gap:6px;background:var(--panel);border:2.5px solid var(--line);border-radius:16px;padding:16px 18px 18px;text-decoration:none;color:var(--ink);transition:border-color .15s,transform .15s}
+a.card:hover,a.card:focus-visible{border-color:var(--c);transform:translateY(-2px);outline:none}
+.step{font-size:13px;font-weight:700;color:var(--c);background:var(--cs);border-radius:999px;padding:2px 10px;align-self:flex-start}
+.card h3{margin:0;font-size:19px}
 .card p{margin:0;color:var(--muted);font-size:15px}
-.go{font-size:24px;color:var(--c);font-weight:700}
-.c1{--c:var(--a1)} .c2{--c:var(--a2)} .c3{--c:var(--a3)}
-.tip{margin-top:20px;color:var(--muted);font-size:14px}
-@media (max-width:520px){a.card{grid-template-columns:44px 1fr}.num{width:44px;height:44px;font-size:20px}.go{display:none}}
+.card .go{margin-top:auto;padding-top:6px;font-weight:700;color:var(--c);font-size:15px}
+.ch6{--c:var(--ch6);--cs:var(--ch6s)} .ch7{--c:var(--ch7);--cs:var(--ch7s)}
+.tip{color:var(--muted);font-size:14px;margin-top:4px}
+@media (prefers-reduced-motion: reduce){a.card{transition:none}a.card:hover{transform:none}}
 </style>
 </head>
 <body>
 <main>
-  <h1>Congruent Triangles</h1>
-  <p class="sub">Work through these in order. Each one builds on the one before.</p>
-  <div class="cards">
-    <a class="card c1" href="explore/"><span class="num">1</span><div><h2>Shortcut Explorer</h2><p>Build triangles from three parts and discover which shortcuts prove congruence.</p></div><span class="go">→</span></a>
-    <a class="card c2" href="congruence/"><span class="num">2</span><div><h2>Which Shortcut?</h2><p>Read the marks on two triangles and pick SSS, SAS, ASA, AAS, HL, or not enough info.</p></div><span class="go">→</span></a>
-    <a class="card c3" href="proofs/"><span class="num">3</span><div><h2>Proof Puzzles</h2><p>Drag statements and reasons to build two-column congruence proofs.</p></div><span class="go">→</span></a>
-  </div>
-  <p class="tip">Each activity has an “← All activities” button at the top to come back here.</p>
+  <p class="kicker">Mt. Carmel · Integrated Math 1B</p>
+  <h1>Practice Hub</h1>
+  <p class="sub">Pick an activity. Every activity gives you new problems each time and instant feedback, and has an “← All activities” button to come back here.</p>
+
+  <section class="ch ch6" aria-labelledby="ch6">
+    <div class="chhead"><span class="tag">CH 6</span><h2 id="ch6">Systems of Equations</h2></div>
+    <div class="cards">
+      <a class="card" href="systems/"><span class="step">3 levels</span><h3>Systems Practice</h3><p>Solve with equal values, substitution, and elimination, including no solution and infinitely many.</p><span class="go">Start →</span></a>
+    </div>
+  </section>
+
+  <section class="ch ch7" aria-labelledby="ch7">
+    <div class="chhead"><span class="tag">CH 7</span><h2 id="ch7">Congruent Triangles</h2></div>
+    <div class="cards">
+      <a class="card" href="explore/"><span class="step">Step 1 · Explore</span><h3>Shortcut Explorer</h3><p>Build triangles from three parts and find out which shortcuts really prove congruence.</p><span class="go">Start →</span></a>
+      <a class="card" href="congruence/"><span class="step">Step 2 · Practice</span><h3>Which Shortcut?</h3><p>Read the marks and choose SSS, SAS, ASA, AAS, HL, or not enough info.</p><span class="go">Start →</span></a>
+      <a class="card" href="proofs/"><span class="step">Step 3 · Prove</span><h3>Proof Puzzles</h3><p>Drag statements and reasons to build two-column congruence proofs.</p><span class="go">Start →</span></a>
+    </div>
+  </section>
+  <p class="tip">When you’re ready, take the matching quiz in Canvas.</p>
 </main>
 </body>
 </html>
