@@ -1,0 +1,431 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Congruence Shortcut Explorer</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#eef3f1; --panel:#ffffff; --ink:#15262a; --muted:#56686c; --line:#c9d6d3; --grid:#e3ebe8;
+  --acc:#6d28d9; --accs:#ece4fb; --lock:#c2410c; --locks:#fdebdd;
+  --tri:#dbe8f7; --tri1:#2a5fa8; --alt:#b4372b;
+  --c1:#2a5fa8; --c2:#1f7a52; --c3:#b45309; --c4:#7c3aed; --c5:#0e7490; --c6:#be185d;
+  --good:#1f7a52; --goods:#d9efe4; --bad:#b4372b; --bads:#f8e0dc; --warn:#9a6a00; --warns:#fbefd2;
+  --font:'Lexend','Segoe UI',system-ui,sans-serif;
+  color-scheme:light; box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#0f1a1c; --panel:#18272a; --ink:#e6efed; --muted:#9db0ad; --line:#2f4447; --grid:#20322f;
+    --acc:#b69cf5; --accs:#2c2245; --lock:#fb923c; --locks:#3d2614;
+    --tri:#1d3150; --tri1:#82b4f2; --alt:#f2918a;
+  --c1:#82b4f2; --c2:#5fd09a; --c3:#f0a85a; --c4:#b69cf5; --c5:#5fc9e0; --c6:#f08ab8;
+    --c1:#82b4f2; --c2:#5fd09a; --c3:#f0a85a; --c4:#b69cf5; --c5:#5fc9e0; --c6:#f08ab8;
+    --good:#5fd09a; --goods:#173a2b; --bad:#f2918a; --bads:#46201d; --warn:#f0c35a; --warns:#3d3014;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0f1a1c; --panel:#18272a; --ink:#e6efed; --muted:#9db0ad; --line:#2f4447; --grid:#20322f;
+  --acc:#b69cf5; --accs:#2c2245; --lock:#fb923c; --locks:#3d2614;
+  --tri:#1d3150; --tri1:#82b4f2; --alt:#f2918a;
+  --c1:#82b4f2; --c2:#5fd09a; --c3:#f0a85a; --c4:#b69cf5; --c5:#5fc9e0; --c6:#f08ab8;
+  --good:#5fd09a; --goods:#173a2b; --bad:#f2918a; --bads:#46201d; --warn:#f0c35a; --warns:#3d3014;
+  color-scheme:dark;
+}
+*,*::before,*::after{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--font);font-size:17px;line-height:1.45}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.wrap{max-width:1060px;margin:0 auto;padding:22px 18px 48px}
+header h1{font-size:clamp(26px,4.5vw,36px);font-weight:800;margin:0 0 4px;letter-spacing:-.01em}
+header p{margin:0 0 16px;color:var(--muted)}
+.card{background:var(--panel);border:2.5px solid var(--line);border-radius:18px;padding:16px 18px}
+.pickrow{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.pickrow .lab{font-weight:700;margin-right:4px}
+.chip{border:2.5px solid var(--line);background:var(--panel);border-radius:999px;padding:7px 14px;font-weight:600}
+.chip[aria-pressed="true"]{background:var(--lock);border-color:var(--lock);color:var(--panel)}
+.chip:disabled{opacity:.4;cursor:not-allowed}
+.combo{margin-left:auto;font-weight:700;color:var(--acc);font-size:18px}
+.btn{border:2.5px solid var(--line);background:var(--panel);border-radius:12px;padding:9px 16px;font-weight:600}
+.btn.main{background:var(--acc);border-color:var(--acc);color:var(--panel)}
+.btn:hover:not(:disabled){border-color:var(--acc)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.main-grid{display:grid;grid-template-columns:minmax(0,1fr) 290px;gap:16px;margin-top:14px}
+@media (max-width:860px){.main-grid{grid-template-columns:1fr}}
+.task{font-size:18px;margin:0 0 6px;font-weight:600}
+.task .t{color:var(--lock)}
+.status{border-radius:12px;padding:10px 14px;margin:8px 0 10px;font-size:16px}
+.status.info{background:var(--accs)} .status.good{background:var(--goods);border:2px solid var(--good)} .status.bad{background:var(--bads);border:2px solid var(--bad)} .status.warn{background:var(--warns);border:2px solid var(--warn)}
+.status h3{margin:0 0 3px;font-size:18px}
+.status p{margin:3px 0}
+
+.stage{position:relative;border:2px solid var(--line);border-radius:14px;overflow:hidden}
+.zoom{position:absolute;top:10px;right:10px;display:flex;flex-direction:column;gap:6px}
+.zoom button{width:44px;height:44px;border-radius:12px;border:2px solid var(--line);background:var(--panel);font-size:22px;font-weight:700;line-height:1;box-shadow:0 2px 6px rgba(0,0,0,.12)}
+.zoom button.fit{font-size:13px}
+.zoom button:hover{border-color:var(--acc)}
+.zlevel{position:absolute;left:12px;top:10px;font-size:13px;color:var(--muted);background:var(--panel);padding:2px 8px;border-radius:8px;pointer-events:none}
+svg.work.panning{cursor:grabbing}
+svg.work{cursor:grab;width:100%;height:auto;display:block;background:var(--panel);touch-action:none;user-select:none;-webkit-user-select:none}
+.gridl{stroke:var(--grid);stroke-width:1}
+.base{stroke:var(--line);stroke-width:2}
+.guide{stroke:var(--lock);stroke-width:2;stroke-dasharray:7 6;fill:none;opacity:.75}
+.tri{fill:var(--tri);stroke:var(--ink);stroke-width:3.5;stroke-linejoin:round}
+.found{fill:none;stroke-width:3.5;stroke-dasharray:11 6}
+.legend{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 10px}
+.legend span{display:inline-flex;align-items:center;gap:6px;font-size:14px;font-weight:600;border:2px solid var(--line);border-radius:999px;padding:3px 10px}
+.legend i{width:14px;height:14px;border-radius:4px;display:inline-block}
+.alt{fill:none;stroke:var(--alt);stroke-width:3.5;stroke-dasharray:4 5}
+.handle{fill:var(--acc);stroke:var(--panel);stroke-width:3;cursor:grab}
+.handle.fixed{fill:var(--ink);cursor:default}
+.vl{font-family:var(--font);font-size:22px;font-weight:700;fill:var(--ink);text-anchor:middle;dominant-baseline:central;pointer-events:none}
+.ml{font-family:var(--font);font-size:15px;font-weight:600;fill:var(--muted);text-anchor:middle;dominant-baseline:central;pointer-events:none}
+.ml.lk{fill:var(--lock)} .ml.ok{fill:var(--good)}
+.hint{font-size:14px;color:var(--muted);margin:8px 0 0}
+.actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+table.meas{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+table.meas th,table.meas td{padding:5px 6px;text-align:left;border-bottom:1px solid var(--line);font-size:15px}
+table.meas th{color:var(--muted);font-weight:600}
+table.meas tr.lk td{background:var(--locks)}
+table.meas td.ok{color:var(--good);font-weight:700} table.meas td.no{color:var(--bad);font-weight:700}
+.side h3{margin:14px 0 6px;font-size:16px}
+.results{list-style:none;margin:0;padding:0}
+.results li{display:flex;justify-content:space-between;padding:6px 8px;border-radius:9px;margin:3px 0;background:var(--bg);font-size:15px}
+.results li b{min-width:44px}
+.results .y{color:var(--good);font-weight:700} .results .n{color:var(--bad);font-weight:700} .results .q{color:var(--muted)}
+.note{font-size:13px;color:var(--muted);margin-top:8px}
+.ov{text-decoration:overline}
+footer{margin-top:16px;color:var(--muted);font-size:14px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px}
+footer button{background:none;border:none;color:var(--muted);text-decoration:underline;padding:0}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>Congruence Shortcut Explorer</h1>
+    <p>Pick three parts of a triangle. Build a triangle with those parts, then try to build a <b>different</b> triangle with the exact same three parts. If you can, those parts don’t prove congruence.</p>
+  </header>
+
+  <section class="card">
+    <div class="pickrow" id="picks">
+      <span class="lab">Pick 3:</span>
+    </div>
+    <div class="actions">
+      <button class="btn main" id="startBtn" disabled>Start building</button>
+      <button class="btn" id="newVals" disabled>New measurements</button>
+      <span class="combo" id="combo"></span>
+    </div>
+  </section>
+
+  <div class="main-grid">
+    <section class="card">
+      <p class="task" id="task">Pick three parts above to begin.</p>
+      <div class="legend" id="legend"></div>
+      <div class="status info" id="status"><p>Choose any three: sides, angles, or a mix.</p></div>
+      <div class="stage"><svg class="work" id="work" viewBox="0 0 820 380" role="img" aria-label="Triangle building area"></svg>
+        <div class="zoom"><button id="zIn" aria-label="Zoom in" title="Zoom in">+</button><button id="zOut" aria-label="Zoom out" title="Zoom out">−</button><button class="fit" id="zFit" aria-label="Fit the triangle in view" title="Fit triangle">Fit</button></div>
+        <span class="zlevel" id="zlevel">100%</span></div>
+      <p class="hint">Drag the purple points. <b>A</b> stays put. Orange dashed guides show where a point can go to match a locked part, and points snap to them. Zoom with + and −, pinch, or Ctrl + scroll. Drag empty space to move around.</p>
+      <div class="actions">
+        <button class="btn" id="impossibleBtn" disabled>It’s impossible to make a different one</button>
+        <button class="btn" id="resetBtn" disabled>Start over</button>
+      </div>
+    </section>
+    <aside class="card side">
+      <h3 style="margin-top:0">Measurements</h3>
+      <table class="meas"><thead><tr><th>Part</th><th>Yours</th><th>Locked</th></tr></thead><tbody id="meas"></tbody></table>
+      <h3>Can you test all six?</h3>
+      <ul class="results" id="results"></ul>
+      <p class="note">HL is a special case of SSA that does work: when the angle is 90°, the swinging side can only land in one spot.</p>
+    </aside>
+  </div>
+  <footer><span>Inspired by NCTM Illuminations’ Congruence Theorems.</span><button id="clearRes">Clear my results</button></footer>
+</div>
+
+<script>
+const $=id=>document.getElementById(id);
+const D=Math.PI/180, U=40, OX=60, OY=340; // px per unit, origin of A
+const PARTS=[['AB','side'],['BC','side'],['CA','side'],['A','angle'],['B','angle'],['C','angle']];
+const NAME={AB:'Side AB',BC:'Side BC',CA:'Side CA',A:'∠A',B:'∠B',C:'∠C'};
+const TOL={side:.1,angle:1};
+const KEY='congruence-explorer-v1';
+let results={}; try{results=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){}
+const saveRes=()=>{try{localStorage.setItem(KEY,JSON.stringify(results))}catch(e){}};
+let picked=[], st=null; // st = state of current exploration
+const isSide=p=>p.length===2;
+const R=(a,b)=>a+Math.random()*(b-a);
+
+// ---------- classify ----------
+const VERTS={AB:['A','B'],BC:['B','C'],CA:['C','A']};
+function classify(sel){
+  const S=sel.filter(isSide),A=sel.filter(p=>!isSide(p));
+  if(S.length===3)return 'SSS'; if(A.length===3)return 'AAA';
+  if(S.length===2){const v=A[0];return S.every(s=>VERTS[s].includes(v))?'SAS':'SSA';}
+  const s=S[0];return A.every(a=>VERTS[s].includes(a))?'ASA':'AAS';
+}
+const PROVES={SSS:true,SAS:true,ASA:true,AAS:true,SSA:false,AAA:false};
+const WHY={
+  SSS:'Three side lengths lock the triangle. Once the sides are set, the angles have no room to change.',
+  SAS:'Two sides with the angle <b>between</b> them pin down both ends of the third side, so only one triangle is possible.',
+  ASA:'Two angles at the ends of a set side make two rays that can cross at only one point.',
+  AAS:'Two angles fix the third angle (angles add to 180°), so it works just like ASA.',
+  SSA:'The side across from the angle can swing to two different spots, making two different triangles. SSA is <b>not</b> a shortcut.',
+  AAA:'The angles set the shape but not the size, so you can build a bigger or smaller copy. AAA is <b>not</b> a shortcut.'};
+
+// ---------- triangle math ----------
+// tri = {a,b,c} (a=BC, b=CA, c=AB)
+function anglesOf(t){const {a,b,c}=t;const A=Math.acos((b*b+c*c-a*a)/(2*b*c))/D,B=Math.acos((a*a+c*c-b*b)/(2*a*c))/D;return {A,B,C:180-A-B};}
+function placeTri(t){const ang=anglesOf(t);return {B:[t.c,0],C:[t.b*Math.cos(ang.A*D),t.b*Math.sin(ang.A*D)]};}
+function measure(B,C){
+  const c=Math.hypot(B[0],B[1]),b=Math.hypot(C[0],C[1]),a=Math.hypot(C[0]-B[0],C[1]-B[1]);
+  const ang=anglesOf({a,b,c});return {AB:c,BC:a,CA:b,A:ang.A,B:ang.B,C:ang.C};
+}
+function triFromAngles(A,B,scale){const C=180-A-B,k=scale/Math.sin(Math.max(A,B,C)*D);return {a:k*Math.sin(A*D),b:k*Math.sin(B*D),c:k*Math.sin(C*D)};}
+function fits(t){const p=placeTri(t);return p.C[1]<=7.4&&p.C[1]>=1.6&&p.C[0]>=-1&&p.C[0]<=16&&p.B[0]<=16;}
+function randomTri(){
+  for(;;){const A=R(38,100),B=R(38,100),C=180-A-B;if(C<38||C>100||Math.abs(A-B)<6||Math.abs(B-C)<6||Math.abs(A-C)<6)continue;
+    const t=triFromAngles(A,B,R(6,8.5)); if(Math.min(t.a,t.b,t.c)>=3.2&&fits(t)) return t;}
+}
+// SSA: vertex V, locked adjacent side, locked opposite side -> ambiguous pair
+const SIDE_OPP={A:'a',B:'b',C:'c'}, PART_SIDE={AB:'c',BC:'a',CA:'b'};
+function ssaTris(sel){
+  const V=sel.find(p=>!isSide(p)), S=sel.filter(isSide);
+  const opp=S.find(s=>!VERTS[s].includes(V)), adj=S.find(s=>VERTS[s].includes(V));
+  const third=['AB','BC','CA'].find(s=>s!==opp&&s!==adj);
+  for(let tries=0;;tries++){
+    const th=R(30,58),L=R(5,8.5),o=R(L*Math.sin(th*D)+.9,L-.9);
+    const disc=Math.sqrt(o*o-L*L*Math.sin(th*D)**2),x1=L*Math.cos(th*D)+disc,x2=L*Math.cos(th*D)-disc;
+    if(x2<2.2||x1-x2<1.5||o<3)continue;
+    const mk=x=>{const t={};t[PART_SIDE[adj]]=L;t[PART_SIDE[opp]]=o;t[PART_SIDE[third]]=x;return t;};
+    const t1=mk(x1),t2=mk(x2);
+    if([t1,t2].every(t=>{const m=anglesOf(t);return Math.min(m.A,m.B,m.C)>12&&Math.max(t.a,t.b,t.c)<12.5&&(tries>20000||fits(t));}))return [t1,t2];
+  }
+}
+
+// ---------- guides ----------
+function guidesFor(B){
+  const g=[],T=st.target,L=st.locked;
+  if(L.includes('CA'))g.push({id:'cA',k:'c',cx:0,cy:0,r:T.CA});
+  if(L.includes('BC'))g.push({id:'cB',k:'c',cx:B[0],cy:0,r:T.BC});
+  if(L.includes('A'))g.push({id:'rA',k:'r',px:0,py:0,dx:Math.cos(T.A*D),dy:Math.sin(T.A*D)});
+  if(L.includes('B'))g.push({id:'rB',k:'r',px:B[0],py:0,dx:-Math.cos(T.B*D),dy:Math.sin(T.B*D)});
+  if(L.includes('C')){const h=B[0]/2,g_=T.C*D;g.push({id:'aC',k:'c',cx:h,cy:h/Math.tan(g_),r:h/Math.sin(g_),arc:true});}
+  return g;
+}
+function nearestOn(g,P){
+  if(g.k==='c'){let v=[P[0]-g.cx,P[1]-g.cy],l=Math.hypot(...v)||1;return [g.cx+v[0]/l*g.r,g.cy+v[1]/l*g.r];}
+  const t=Math.max(0,(P[0]-g.px)*g.dx+(P[1]-g.py)*g.dy);return [g.px+g.dx*t,g.py+g.dy*t];
+}
+function inter(g,h){
+  const out=[];
+  if(g.k==='r'&&h.k==='r'){const det=g.dx*(-h.dy)-g.dy*(-h.dx);if(Math.abs(det)<1e-9)return out;
+    const rx=h.px-g.px,ry=h.py-g.py,t=(rx*(-h.dy)-ry*(-h.dx))/det,s=(g.dx*ry-g.dy*rx)/det;if(t>=0&&s>=0)out.push([g.px+g.dx*t,g.py+g.dy*t]);return out;}
+  if(g.k==='c'&&h.k==='r')return inter(h,g);
+  if(g.k==='r'&&h.k==='c'){const fx=g.px-h.cx,fy=g.py-h.cy,b=fx*g.dx+fy*g.dy,c=fx*fx+fy*fy-h.r*h.r,disc=b*b-c;if(disc<0)return out;
+    [-b-Math.sqrt(disc),-b+Math.sqrt(disc)].forEach(t=>{if(t>=0)out.push([g.px+g.dx*t,g.py+g.dy*t]);});return out;}
+  const dx=h.cx-g.cx,dy=h.cy-g.cy,d=Math.hypot(dx,dy);if(d<1e-9||d>g.r+h.r||d<Math.abs(g.r-h.r))return out;
+  const a=(g.r*g.r-h.r*h.r+d*d)/(2*d),hh=Math.sqrt(Math.max(0,g.r*g.r-a*a)),mx=g.cx+a*dx/d,my=g.cy+a*dy/d;
+  out.push([mx+hh*dy/d,my-hh*dx/d],[mx-hh*dy/d,my+hh*dx/d]);return out;
+}
+const up=p=>p[1]>.15;
+function solveC(B,attach,prevC){
+  if(!attach||!attach.length)return prevC;
+  const G=guidesFor(B),gs=attach.map(id=>G.find(g=>g.id===id)).filter(Boolean);
+  if(gs.length!==attach.length)return null;
+  if(gs.length===1){const p=nearestOn(gs[0],prevC);return up(p)?p:null;}
+  const pts=inter(gs[0],gs[1]).filter(up);if(!pts.length)return null;
+  pts.sort((p,q)=>Math.hypot(p[0]-prevC[0],p[1]-prevC[1])-Math.hypot(q[0]-prevC[0],q[1]-prevC[1]));return pts[0];
+}
+function err(B,C){
+  if(!C)return Infinity;const m=measure(B,C);let e=0;
+  st.locked.forEach(p=>{e=Math.max(e,Math.abs(m[p]-st.target[p])/TOL[isSide(p)?'side':'angle']);});return e;
+}
+
+// ---------- setup UI ----------
+PARTS.forEach(([p])=>{const b=document.createElement('button');b.className='chip';b.textContent=NAME[p];b.dataset.p=p;b.setAttribute('aria-pressed','false');
+  b.onclick=()=>{const i=picked.indexOf(p);if(i>=0)picked.splice(i,1);else if(picked.length<3)picked.push(p);updatePicks();};$('picks').appendChild(b);});
+function updatePicks(){
+  document.querySelectorAll('.chip').forEach(c=>{const on=picked.includes(c.dataset.p);c.setAttribute('aria-pressed',on);c.disabled=!on&&picked.length>=3;});
+  $('startBtn').disabled=picked.length!==3;
+  $('combo').innerHTML=picked.length===3?`You picked: ${classify(picked)}`:`${picked.length} of 3 picked`;
+}
+function start(){
+  const type=classify(picked);let tgt,alts=[];
+  if(type==='SSA'){const [t1,t2]=ssaTris(picked);tgt=t1;alts=[t2];}
+  else{tgt=randomTri();if(type==='AAA'){const k=Math.random()<.5?.7:1.25;alts=[{a:tgt.a*k,b:tgt.b*k,c:tgt.c*k}];}}
+  const tm={AB:tgt.c,BC:tgt.a,CA:tgt.b,...anglesOf(tgt)};
+  st={type,locked:picked.slice(),target:tm,alts,B:[R(4.5,7),0],C:[2.2,3.2],attach:[],found:[],cur:-1,done:false,reveal:false};
+  if(!st.locked.includes('AB')&&type!=='AAA'){} // B free
+  $('newVals').disabled=false;$('resetBtn').disabled=false;$('impossibleBtn').disabled=true;
+  $('task').innerHTML='Build a triangle with: '+st.locked.map(p=>`<span class="t">${label(p)} = ${fmt(p,tm[p])}</span>`).join(', ');
+  setStatus('info','<p><b>Step 1:</b> Drag B and C until all three locked parts match. They turn green in the table when they do.</p>');
+  Object.assign(view,{x:0,y:0,w:820,h:380});draw();
+}
+function label(p){return isSide(p)?`<span class="ov">${p}</span>`:`∠${p}`;}
+function fmt(p,v){return isSide(p)?v.toFixed(1):Math.round(v)+'°';}
+function setStatus(k,h){const s=$('status');s.className='status '+k;s.innerHTML=h;}
+
+// ---------- drawing ----------
+const X=x=>OX+x*U, Y=y=>OY-y*U;
+function draw(){
+  const w=$('work');let s='';setView();
+  const k=view.w/820, step=k>1.6?2:1;
+  for(let i=-20;i<=60;i+=step)s+=`<line class="gridl" x1="${X(i)}" y1="${Y(-15)}" x2="${X(i)}" y2="${Y(40)}" vector-effect="non-scaling-stroke"/>`;
+  for(let j=-15;j<=40;j+=step)s+=`<line class="gridl" x1="${X(-20)}" y1="${Y(j)}" x2="${X(60)}" y2="${Y(j)}" vector-effect="non-scaling-stroke"/>`;
+  s+=`<line class="base" x1="${X(-20)}" y1="${Y(0)}" x2="${X(60)}" y2="${Y(0)}" vector-effect="non-scaling-stroke"/>`;
+  if(!st){w.innerHTML=s;renderMeas();renderLegend();return;}
+  const B=st.B,C=st.C;
+  s+=`<defs><clipPath id="upperHalf"><rect x="-20000" y="-20000" width="40000" height="${20000+Y(0)}"/></clipPath></defs>`;
+  // guides
+  guidesFor(B).forEach(g=>{
+    if(g.k==='c'){
+      if(g.arc)s+=`<circle vector-effect="non-scaling-stroke" class="guide" clip-path="url(#upperHalf)" cx="${X(g.cx)}" cy="${Y(g.cy)}" r="${g.r*U}"/>`;
+      else s+=`<circle vector-effect="non-scaling-stroke" class="guide" cx="${X(g.cx)}" cy="${Y(g.cy)}" r="${g.r*U}"/>`;
+    }else{const L=30;s+=`<line vector-effect="non-scaling-stroke" class="guide" x1="${X(g.px)}" y1="${Y(g.py)}" x2="${X(g.px+g.dx*L)}" y2="${Y(g.py+g.dy*L)}"/>`;}
+  });
+  // triangle 1 ghost and revealed alternates
+  st.found.forEach((t,i)=>{const p=placeTri(t);s+=`<polygon vector-effect="non-scaling-stroke" class="found" style="stroke:${COL(i)}" points="${X(0)},${Y(0)} ${X(p.B[0])},${Y(0)} ${X(p.C[0])},${Y(p.C[1])}"/>`;});
+  if(st.reveal)st.alts.forEach(t=>{const p=placeTri(t);s+=`<polygon vector-effect="non-scaling-stroke" class="alt" points="${X(0)},${Y(0)} ${X(p.B[0])},${Y(0)} ${X(p.C[0])},${Y(p.C[1])}"/>`;});
+  s+=`<polygon vector-effect="non-scaling-stroke" class="tri" ${st.cur>=0?`style="fill:${COL(st.cur)};fill-opacity:.25;stroke:${COL(st.cur)}"`:''} points="${X(0)},${Y(0)} ${X(B[0])},${Y(0)} ${X(C[0])},${Y(C[1])}"/>`;
+  // measure labels
+  const m=measure(B,C),cen=[(B[0]+C[0])/3,C[1]/3];
+  const sideLab=(p,P,Q)=>{const mx=(P[0]+Q[0])/2,my=(P[1]+Q[1])/2;let d=[mx-cen[0],my-cen[1]],l=Math.hypot(...d)||1;const q=[mx+d[0]/l*.55*k,my+d[1]/l*.55*k];
+    s+=`<text class="ml ${cls(p,m)}" style="font-size:${15*k}px" x="${X(q[0])}" y="${Y(q[1])}">${m[p].toFixed(1)}</text>`;};
+  sideLab('AB',[0,0],B);sideLab('BC',B,C);sideLab('CA',C,[0,0]);
+  const angLab=(p,P)=>{let d=[cen[0]-P[0],cen[1]-P[1]],l=Math.hypot(...d)||1;const q=[P[0]+d[0]/l*Math.min(1*k,l*.45),P[1]+d[1]/l*Math.min(1*k,l*.45)];
+    s+=`<text class="ml ${cls(p,m)}" style="font-size:${15*k}px" x="${X(q[0])}" y="${Y(q[1])}">${Math.round(m[p])}°</text>`;};
+  angLab('A',[0,0]);angLab('B',B);angLab('C',C);
+  // vertex labels + handles
+  const vlab=(t,P,dir)=>{s+=`<text class="vl" style="font-size:${22*k}px" x="${X(P[0]+dir[0])}" y="${Y(P[1]+dir[1])}">${t}</text>`;};
+  vlab('A',[0,0],[-.45*k,-.4*k]);vlab('B',B,[.45*k,-.4*k]);
+  {let d=[C[0]-cen[0],C[1]-cen[1]],l=Math.hypot(...d)||1;vlab('C',C,[d[0]/l*.6*k,d[1]/l*.6*k]);}
+  s+=`<circle class="handle fixed" cx="${X(0)}" cy="${Y(0)}" r="${9*k}" vector-effect="non-scaling-stroke"/>`;
+  s+=`<circle class="handle" id="hB" cx="${X(B[0])}" cy="${Y(0)}" r="${13*k}" vector-effect="non-scaling-stroke"/>`;
+  s+=`<circle class="handle" id="hC" cx="${X(C[0])}" cy="${Y(C[1])}" r="${13*k}" vector-effect="non-scaling-stroke"/>`;
+  w.innerHTML=s; renderMeas(); renderLegend();
+}
+function cls(p,m){if(!st||!st.locked.includes(p))return '';return Math.abs(m[p]-st.target[p])<=TOL[isSide(p)?'side':'angle']+1e-9?'ok':'lk';}
+function renderMeas(){
+  const tb=$('meas');
+  if(!st){tb.innerHTML=PARTS.map(([p])=>`<tr><td>${label(p)}</td><td>–</td><td></td></tr>`).join('');renderResults();return;}
+  const m=measure(st.B,st.C);
+  tb.innerHTML=PARTS.map(([p])=>{const lk=st.locked.includes(p),ok=cls(p,m)==='ok';
+    return `<tr class="${lk?'lk':''}"><td>${label(p)}</td><td>${fmt(p,m[p])}</td><td class="${lk?(ok?'ok':'no'):''}">${lk?fmt(p,st.target[p])+(ok?' ✓':''):''}</td></tr>`;}).join('');
+  renderResults();
+}
+function renderResults(){
+  $('results').innerHTML=['SSS','SAS','ASA','AAS','SSA','AAA'].map(k=>{const r=results[k];
+    return `<li><b>${k}</b>${r===undefined?'<span class="q">not tested</span>':r?'<span class="y">✓ proves congruence</span>':'<span class="n">✗ doesn’t prove it</span>'}</li>`;}).join('');
+}
+
+// ---------- dragging ----------
+let dragging=null;
+const work=$('work');
+function toUnits(e){const pt=work.createSVGPoint();pt.x=e.clientX;pt.y=e.clientY;const p=pt.matrixTransform(work.getScreenCTM().inverse());return [(p.x-OX)/U,(OY-p.y)/U];}
+const view={x:0,y:0,w:820,h:380};
+function setView(){work.setAttribute('viewBox',`${view.x} ${view.y} ${view.w} ${view.h}`);$('zlevel').textContent=Math.round(820/view.w*100)+'%';}
+function svgPt(cx,cy){const pt=work.createSVGPoint();pt.x=cx;pt.y=cy;return pt.matrixTransform(work.getScreenCTM().inverse());}
+function zoomAt(f,px,py){
+  const nw=Math.max(820/4,Math.min(820*3,view.w*f));const r=nw/view.w;
+  if(px===undefined){px=view.x+view.w/2;py=view.y+view.h/2;}
+  view.x=px-(px-view.x)*r;view.y=py-(py-view.y)*r;view.w=nw;view.h=nw*380/820;draw();
+}
+function fitView(){
+  if(!st){Object.assign(view,{x:0,y:0,w:820,h:380});draw();return;}
+  const pts=[[0,0],st.B,st.C];
+  st.found.forEach(t=>{const p=placeTri(t);pts.push(p.B,p.C);}); if(st.reveal)st.alts.forEach(t=>{const p=placeTri(t);pts.push(p.B,p.C);});
+  const xs=pts.map(p=>X(p[0])),ys=pts.map(p=>Y(p[1]));
+  let x0=Math.min(...xs)-70,x1=Math.max(...xs)+70,y0=Math.min(...ys)-60,y1=Math.max(...ys)+50;
+  let w=Math.max(x1-x0,(y1-y0)*820/380,820/4);w=Math.min(w,820*3);const h=w*380/820;
+  Object.assign(view,{x:(x0+x1)/2-w/2,y:(y0+y1)/2-h/2,w,h});draw();
+}
+$('zIn').onclick=()=>zoomAt(1/1.25);
+$('zOut').onclick=()=>zoomAt(1.25);
+$('zFit').onclick=fitView;
+work.addEventListener('wheel',e=>{if(!e.ctrlKey&&!e.metaKey)return;e.preventDefault();const p=svgPt(e.clientX,e.clientY);zoomAt(Math.exp(e.deltaY*0.01),p.x,p.y);},{passive:false});
+const ptrs=new Map();let pan=null,pinch=null;
+work.addEventListener('pointerdown',e=>{
+  const id=e.target.id;
+  if((id==='hB'||id==='hC')&&st&&ptrs.size===0){dragging=id;work.setPointerCapture(e.pointerId);e.preventDefault();return;}
+  ptrs.set(e.pointerId,[e.clientX,e.clientY]);work.setPointerCapture(e.pointerId);e.preventDefault();
+  if(ptrs.size===1){pan={cx:e.clientX,cy:e.clientY,vx:view.x,vy:view.y};work.classList.add('panning');}
+  if(ptrs.size===2){pan=null;const [a,b]=[...ptrs.values()];pinch={d:Math.hypot(a[0]-b[0],a[1]-b[1]),w:view.w};}
+});
+work.addEventListener('pointermove',e=>{
+  if(dragging){const P=toUnits(e);if(dragging==='hC')moveC(P);else moveB(P[0]);draw();return;}
+  if(!ptrs.has(e.pointerId))return;ptrs.set(e.pointerId,[e.clientX,e.clientY]);
+  const sc=view.w/work.getBoundingClientRect().width;
+  if(pinch&&ptrs.size===2){const [a,b]=[...ptrs.values()];const d=Math.hypot(a[0]-b[0],a[1]-b[1]);if(d>10){const m=svgPt((a[0]+b[0])/2,(a[1]+b[1])/2);zoomAt((pinch.w*pinch.d/d)/view.w,m.x,m.y);}return;}
+  if(pan){view.x=pan.vx-(e.clientX-pan.cx)*sc;view.y=pan.vy-(e.clientY-pan.cy)*sc;draw();}
+});
+['pointerup','pointercancel'].forEach(ev=>work.addEventListener(ev,e=>{
+  if(dragging){dragging=null;afterMove();return;}
+  ptrs.delete(e.pointerId);if(ptrs.size<2)pinch=null;if(ptrs.size===0){pan=null;work.classList.remove('panning');}
+}));
+function moveC(P){
+  P=[Math.max(-15,Math.min(45,P[0])),Math.max(.2,Math.min(30,P[1]))];const k=view.w/820;
+  const G=guidesFor(st.B);let best=null;
+  for(let i=0;i<G.length;i++)for(let j=i+1;j<G.length;j++)inter(G[i],G[j]).filter(up).forEach(q=>{const d=Math.hypot(q[0]-P[0],q[1]-P[1]);if(d<.45*k&&(!best||d<best.d))best={d,q,attach:[G[i].id,G[j].id]};});
+  if(!best)G.forEach(g=>{const q=nearestOn(g,P);const d=Math.hypot(q[0]-P[0],q[1]-P[1]);if(up(q)&&d<.3*k&&(!best||d<best.d))best={d,q,attach:[g.id]};});
+  if(best){st.C=best.q;st.attach=best.attach;}else{st.C=P;st.attach=[];}
+}
+function moveB(x){
+  x=Math.max(1.5,Math.min(45,x));const k=view.w/820,win=.45*k,stp=.004*Math.max(1,k);
+  const tryB=bx=>{const B=[bx,0];const C=solveC(B,st.attach,st.C);return {B,C,e:err(B,C||st.C)};};
+  let cand=tryB(x);
+  // snap: search nearby for an exact match of every locked part
+  let best=null;for(let bx=x-win;bx<=x+win;bx+=stp){if(bx<1.5)continue;const r=tryB(bx);if(r.C&&r.e<=1&&(!best||r.e<best.e||(r.e===best.e&&Math.abs(bx-x)<Math.abs(best.B[0]-x))))best=r;}
+  if(best)cand=best;
+  else if(st.locked.includes('AB')&&Math.abs(x-st.target.AB)<.3*k)cand=tryB(st.target.AB);
+  st.B=cand.B; if(cand.C)st.C=cand.C; else st.attach=[];
+}
+const COLN=['blue','green','orange','purple','teal','pink'];
+const COL=i=>`var(--c${i%6+1})`;
+const cname=i=>COLN[i%6];
+function sameTri(m,t){const p=measure(placeTri(t).B,placeTri(t).C);return !(['AB','BC','CA'].some(k=>Math.abs(m[k]-p[k])>.25)||['A','B','C'].some(k=>Math.abs(m[k]-p[k])>2.5));}
+function renderLegend(){
+  $('legend').innerHTML=st&&st.found.length?st.found.map((t,i)=>`<span><i style="background:${COL(i)}"></i>Triangle ${i+1}</span>`).join('')+(st.reveal?'<span><i style="background:var(--alt)"></i>Hidden triangle</span>':''):'';
+}
+function afterMove(){
+  const e=err(st.B,st.C);
+  if(e>1){st.cur=-1;draw();return;}
+  const m=measure(st.B,st.C);
+  const idx=st.found.findIndex(t=>sameTri(m,t));
+  if(idx>=0){
+    st.cur=idx;
+    if(st.found.length>=1)setStatus('warn',`<h3>Same as Triangle ${idx+1}</h3><p>This matches Triangle ${idx+1} (${cname(idx)}) in all six parts, so it’s congruent to it.${st.done?'':' Try a different arrangement, or click “It’s impossible” if you think there isn’t one.'}</p>`);
+    draw();return;
+  }
+  st.found.push({a:m.BC,b:m.CA,c:m.AB}); const n=st.found.length; st.cur=n-1;
+  if(n===1){
+    $('impossibleBtn').disabled=false;
+    setStatus('good',`<h3>Triangle 1 built!</h3><p>It’s outlined in ${cname(0)}. <b>Step 2:</b> Keep moving B and C to build a <b>different</b> triangle that still matches all three locked parts. If you think that can’t be done, click “It’s impossible.”</p>`);
+  }else if(!st.done){finish(true);return;}
+  else setStatus('good',`<h3>Triangle ${n} built!</h3><p>Another different triangle (${cname(n-1)}) with the same three parts. Keep exploring, or pick new parts above.</p>`);
+  draw();
+}
+function finish(foundDifferent){
+  st.done=true;$('impossibleBtn').disabled=true;const T=st.type,pr=PROVES[T];
+  if(foundDifferent){results[T]=false;saveRes();
+    setStatus('good',`<h3>You found a different triangle!</h3><p>Triangle ${st.found.length} (${cname(st.found.length-1)}) has the same three locked parts as Triangle 1, but they are not congruent. So <b>${T} does not prove congruence.</b></p><p>${WHY[T]}</p>`);}
+  else if(pr){results[T]=true;saveRes();
+    setStatus('good',`<h3>You’re right: it’s impossible.</h3><p>Any triangle with these three parts is congruent to Triangle 1 (at most moved or flipped). So <b>${T} proves congruence.</b></p><p>${WHY[T]}</p><p>You can keep moving the points to check.</p>`);}
+  else{results[T]=false;saveRes();st.reveal=true;
+    setStatus('bad',`<h3>Actually, there is another one.</h3><p>The red dotted (hidden) triangle has the same three locked parts but is a different triangle. So <b>${T} does not prove congruence.</b></p><p>${WHY[T]}</p><p>Try moving B and C onto the hidden triangle to build it yourself.</p>`);}
+  renderResults();if(st.reveal)fitView();else draw();
+}
+$('impossibleBtn').onclick=()=>finish(false);
+$('startBtn').onclick=start;
+$('newVals').onclick=start;
+$('resetBtn').onclick=()=>{if(!st)return;Object.assign(st,{B:[R(4.5,7),0],C:[2.2,3.2],attach:[],found:[],cur:-1,done:false,reveal:false});$('impossibleBtn').disabled=true;setStatus('info','<p><b>Step 1:</b> Drag B and C until all three locked parts match.</p>');draw();};
+$('clearRes').onclick=()=>{if(confirm('Clear your results for all six?')){results={};saveRes();renderResults();}};
+updatePicks();draw();
+</script>
+</body>
+</html>

@@ -1,0 +1,507 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Triangle Proof Puzzles</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#eef3f1; --panel:#ffffff; --ink:#15262a; --muted:#56686c; --line:#c9d6d3;
+  --l1:#b45309; --l2:#0f766e; --l1s:#fbeedc; --l2s:#d5f0ec;
+  --mark:#c2410c; --fig:#15262a; --fill1:#e3edf9; --fill2:#f3e6f4;
+  --stmt:#e8eef8; --stmtb:#7f9cc6; --rsn:#f5ebdc; --rsnb:#c49a5c;
+  --good:#1f7a52; --goods:#d9efe4; --bad:#b4372b; --bads:#f8e0dc; --warn:#9a6a00; --warns:#fbefd2;
+  --font:'Lexend','Segoe UI',system-ui,sans-serif;
+  color-scheme:light; box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#0f1a1c; --panel:#18272a; --ink:#e6efed; --muted:#9db0ad; --line:#2f4447;
+    --l1:#f0a85a; --l2:#5fd0c2; --l1s:#3d2a12; --l2s:#123a36;
+    --mark:#fb923c; --fig:#e6efed; --fill1:#1b2f4d; --fill2:#3a1f3c;
+    --stmt:#1d2c44; --stmtb:#5a7bb0; --rsn:#3a2c17; --rsnb:#a98048;
+    --good:#5fd09a; --goods:#173a2b; --bad:#f2918a; --bads:#46201d; --warn:#f0c35a; --warns:#3d3014;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0f1a1c; --panel:#18272a; --ink:#e6efed; --muted:#9db0ad; --line:#2f4447;
+  --l1:#f0a85a; --l2:#5fd0c2; --l1s:#3d2a12; --l2s:#123a36;
+  --mark:#fb923c; --fig:#e6efed; --fill1:#1b2f4d; --fill2:#3a1f3c;
+  --stmt:#1d2c44; --stmtb:#5a7bb0; --rsn:#3a2c17; --rsnb:#a98048;
+  --good:#5fd09a; --goods:#173a2b; --bad:#f2918a; --bads:#46201d; --warn:#f0c35a; --warns:#3d3014;
+  color-scheme:dark;
+}
+*,*::before,*::after{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--font);font-size:17px;line-height:1.45}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--lc,var(--l1));outline-offset:2px}
+.wrap{max-width:1040px;margin:0 auto;padding:22px 18px 48px}
+header h1{font-size:clamp(26px,4.5vw,36px);font-weight:800;margin:0 0 4px;letter-spacing:-.01em}
+header p{margin:0 0 18px;color:var(--muted)}
+.levels{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-bottom:18px}
+@media (max-width:620px){.levels{grid-template-columns:1fr}}
+.lvl{text-align:left;border:2.5px solid var(--line);background:var(--panel);border-radius:14px;padding:12px 14px;display:flex;flex-direction:column;gap:2px}
+.lvl .t{font-weight:700;font-size:18px;color:var(--c)}
+.lvl .d{font-size:14px;color:var(--muted);line-height:1.35}
+.lvl .s{font-size:13px;color:var(--muted);margin-top:4px}
+.lvl[aria-pressed="true"]{border-color:var(--c);background:var(--cs)}
+.lv1{--c:var(--l1);--cs:var(--l1s)} .lv2{--c:var(--l2);--cs:var(--l2s)}
+.board{background:var(--panel);border:2.5px solid var(--lc);border-radius:20px;padding:18px 20px 22px}
+.board-top{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:6px}
+.board-top h2{margin:0;font-size:18px;color:var(--lc)}
+.stats{margin-left:auto;display:flex;gap:14px;font-size:15px;color:var(--muted)}
+.stats b{color:var(--ink);font-variant-numeric:tabular-nums}
+.streak{color:var(--warn)!important}
+.top{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:16px;align-items:center}
+@media (max-width:760px){.top{grid-template-columns:1fr}}
+.fig{width:100%;height:auto;display:block}
+.fig .edge{stroke:var(--fig);stroke-width:4;stroke-linejoin:round;fill:none}
+.fig .t1{fill:var(--fill1)} .fig .t2{fill:var(--fill2)}
+.fig .mk{stroke:var(--mark);stroke-width:3.4;fill:none;stroke-linecap:round}
+.fig .lbl{fill:var(--ink);font-family:var(--font);font-size:30px;font-weight:600;text-anchor:middle;dominant-baseline:central}
+.gp p{margin:6px 0;font-size:18px}
+.gp b{color:var(--lc)}
+.ov{text-decoration:overline}
+.work{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:18px;margin-top:14px}
+@media (max-width:760px){.work{grid-template-columns:1fr}}
+.proof{width:100%;border-collapse:separate;border-spacing:0 8px}
+.proof th{text-align:left;font-size:14px;color:var(--muted);font-weight:600;padding:0 4px}
+.proof td{padding:0 4px;vertical-align:middle}
+.proof td.n{width:26px;font-weight:700;color:var(--muted);text-align:center}
+.proof td.mark{width:28px;font-size:20px;text-align:center}
+.slot{width:100%;min-height:50px;border:2.5px dashed var(--line);border-radius:12px;background:var(--bg);display:flex;align-items:center;padding:4px;text-align:left}
+.slot.hover{border-color:var(--lc);border-style:solid}
+.slot.armed{border-color:var(--lc)}
+.slot.ok{border-color:var(--good);border-style:solid}
+.slot.err{border-color:var(--bad);border-style:solid}
+.slot .ph{color:var(--muted);font-size:14px;padding-left:8px}
+.bank h3{margin:0 0 6px;font-size:15px;color:var(--muted);font-weight:600}
+.pile{display:flex;flex-wrap:wrap;gap:8px;min-height:54px;padding:8px;border:2px solid var(--line);border-radius:14px;margin-bottom:12px;background:var(--bg)}
+.pile.hover{border-color:var(--lc)}
+.block{touch-action:none;user-select:none;-webkit-user-select:none;border:2px solid;border-radius:10px;padding:8px 11px;font-weight:600;font-size:16px;line-height:1.2;text-align:left;cursor:grab}
+.block.s{background:var(--stmt);border-color:var(--stmtb)}
+.block.r{background:var(--rsn);border-color:var(--rsnb)}
+.slot .block{width:100%}
+.block.sel{outline:3px solid var(--lc);outline-offset:2px}
+.ghost{position:fixed;pointer-events:none;z-index:50;opacity:.92;box-shadow:0 8px 22px rgba(0,0,0,.25);transform:rotate(-2deg)}
+.actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:6px}
+.btn{border:2.5px solid var(--line);background:var(--panel);border-radius:12px;padding:9px 16px;font-weight:600}
+.btn.main{background:var(--lc);border-color:var(--lc);color:var(--panel)}
+.btn:hover{border-color:var(--lc)}
+.feedback{margin-top:14px;border-radius:14px;padding:12px 16px;display:none}
+.feedback.show{display:block}
+.feedback.good{background:var(--goods);border:2px solid var(--good)}
+.feedback.bad{background:var(--bads);border:2px solid var(--bad)}
+.feedback.info{background:var(--warns);border:2px solid var(--warn)}
+.feedback h3{margin:0 0 4px;font-size:19px}
+.feedback ul{margin:4px 0;padding-left:22px}
+.feedback li{margin:3px 0}
+.howto{font-size:14px;color:var(--muted);margin:2px 0 8px}
+footer{margin-top:18px;color:var(--muted);font-size:14px;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+footer button{background:none;border:none;color:var(--muted);text-decoration:underline;padding:0}
+@keyframes pop{0%{transform:scale(1)}40%{transform:scale(1.015)}100%{transform:scale(1)}}
+.board.win{animation:pop .35s ease}
+@media (prefers-reduced-motion: reduce){.board.win{animation:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>Triangle Proof Puzzles</h1>
+    <p>Drag statements and reasons into the proof. Each statement needs a reason, and the triangle congruence goes in the last row.</p>
+  </header>
+  <div class="levels" role="group" aria-label="Choose a level">
+    <button class="lvl lv1" data-l="1"><span class="t">Level 1</span><span class="d">Two separate triangles: givens and a shortcut</span><span class="s" id="s1"></span></button>
+    <button class="lvl lv2" data-l="2"><span class="t">Level 2</span><span class="d">Add a shared side (reflexive) or vertical angles</span><span class="s" id="s2"></span></button>
+  </div>
+  <main class="board" id="board">
+    <div class="board-top">
+      <h2 id="lvlName">Level 1</h2>
+      <div class="stats"><span>Solved <b id="stSolved">0</b></span><span class="streak">First-try streak <b id="stStreak">0</b></span></div>
+    </div>
+    <div class="top">
+      <svg class="fig" id="fig" viewBox="0 0 800 340" role="img" aria-label="Triangles with congruence markings"></svg>
+      <div class="gp" id="gp"></div>
+    </div>
+    <div class="work">
+      <div>
+        <p class="howto">Drag a block onto a box, or tap a block and then tap a box. Tap a placed block to send it back.</p>
+        <table class="proof"><thead><tr><th></th><th>Statements</th><th>Reasons</th><th></th></tr></thead><tbody id="rows"></tbody></table>
+        <div class="actions">
+          <button class="btn main" id="checkBtn">Check proof</button>
+          <button class="btn" id="hintBtn">Hint</button>
+          <button class="btn" id="clearBtn">Clear</button>
+          <button class="btn" id="newBtn">New proof</button>
+        </div>
+        <div class="feedback" id="feedback" role="status" aria-live="polite"></div>
+      </div>
+      <div class="bank">
+        <h3>Statements</h3><div class="pile" id="pileS" data-kind="s"></div>
+        <h3>Reasons <span style="font-weight:400">(each can be used more than once)</span></h3><div class="pile" id="pileR" data-kind="r"></div>
+      </div>
+    </div>
+  </main>
+  <footer><span>Reasons you can use: Given, Reflexive property, Vertical angles, SSS, SAS, ASA, AAS, HL.</span><button id="resetBtn">Reset my scores</button></footer>
+</div>
+<script>
+const KEY='proof-puzzles-v1';
+let stats={1:{c:0,s:0},2:{c:0,s:0}}, level=1;
+try{const o=JSON.parse(localStorage.getItem(KEY));if(o&&o.stats){stats=o.stats;level=o.level||1;}}catch(e){}
+function save(){try{localStorage.setItem(KEY,JSON.stringify({stats,level}))}catch(e){}}
+const $=id=>document.getElementById(id);
+const RI=(a,b)=>Math.floor(Math.random()*(b-a+1))+a;
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
+const R=(a,b)=>a+Math.random()*(b-a);
+const D2R=Math.PI/180;
+const sub=(p,q)=>[p[0]-q[0],p[1]-q[1]], add=(p,q)=>[p[0]+q[0],p[1]+q[1]], mul=(p,k)=>[p[0]*k,p[1]*k];
+const len=v=>Math.hypot(v[0],v[1]), unit=v=>mul(v,1/len(v));
+const angAt=(P,v,a,b)=>{const u=unit(sub(P[a],P[v])),w=unit(sub(P[b],P[v]));return Math.acos(Math.max(-1,Math.min(1,u[0]*w[0]+u[1]*w[1])))/D2R;};
+
+// triangle with angles (deg) at vertices 0,1,2; side 01 = 1
+function triPts(a0,a1){
+  const a2=180-a0-a1, b=Math.sin(a1*D2R)/Math.sin(a2*D2R);
+  return [[0,0],[1,0],[b*Math.cos(a0*D2R),b*Math.sin(a0*D2R)]];
+}
+function transform(pts,rot,flip){
+  const c=Math.cos(rot),s=Math.sin(rot);
+  return pts.map(([x,y])=>{if(flip)y=-y;return [x*c-y*s,x*s+y*c];});
+}
+// fit points into box [x0,y0,w,h], svg y down
+function fit(pts,box,pad=48){
+  const xs=pts.map(p=>p[0]),ys=pts.map(p=>p[1]);
+  const minx=Math.min(...xs),maxx=Math.max(...xs),miny=Math.min(...ys),maxy=Math.max(...ys);
+  const k=Math.min((box[2]-2*pad)/(maxx-minx),(box[3]-2*pad)/(maxy-miny));
+  const ox=box[0]+(box[2]-(maxx-minx)*k)/2, oy=box[1]+(box[3]-(maxy-miny)*k)/2;
+  return pts.map(([x,y])=>[ox+(x-minx)*k, oy+(maxy-y)*k]);
+}
+function randAngles(right){
+  if(right){const a=RI(32,58);return {ang:[90,a,90-a],rv:0};}
+  let a,b,c;
+  do{a=RI(38,100);b=RI(38,100);c=180-a-b}while(c<38||c>100||Math.abs(a-b)<8||Math.abs(b-c)<8||Math.abs(a-c)<8||[a,b,c].some(x=>Math.abs(x-90)<7));
+  return {ang:[a,b,c]};
+}
+
+// ---------- level 1: separate triangles ----------
+function draw(fig){
+  const P=fig.P; let s='';
+  const cen=t=>[(P[t[0]][0]+P[t[1]][0]+P[t[2]][0])/3,(P[t[0]][1]+P[t[1]][1]+P[t[2]][1])/3];
+  fig.tris.forEach(t=>{s+=`<polygon class="${t[3]}" points="${[0,1,2].map(i=>P[t[i]].join(',')).join(' ')}"/>`;});
+  fig.tris.forEach(t=>{s+=`<polygon class="edge" points="${[0,1,2].map(i=>P[t[i]].join(',')).join(' ')}"/>`;});
+  // right-angle boxes
+  fig.boxes.forEach(([v,a,b])=>{const u=mul(unit(sub(P[a],P[v])),16),w=mul(unit(sub(P[b],P[v])),16);
+    const p1=add(P[v],u),p2=add(add(P[v],u),w),p3=add(P[v],w);s+=`<polyline class="mk" points="${p1.join(',')} ${p2.join(',')} ${p3.join(',')}"/>`;});
+  // angle arcs
+  fig.angMarks.forEach(([v,a,b,n])=>{
+    const u=unit(sub(P[a],P[v])),w=unit(sub(P[b],P[v]));
+    const cross=u[0]*w[1]-u[1]*w[0];
+    for(let k=0;k<n;k++){const r=24+k*7;const p1=add(P[v],mul(u,r)),p2=add(P[v],mul(w,r));
+      s+=`<path class="mk" d="M${p1[0].toFixed(1)},${p1[1].toFixed(1)} A${r},${r} 0 0 ${cross>0?1:0} ${p2[0].toFixed(1)},${p2[1].toFixed(1)}"/>`;}
+  });
+  // tick marks
+  fig.sideMarks.forEach(([i,j,n])=>{
+    const m=mul(add(P[i],P[j]),.5),d=unit(sub(P[j],P[i])),nrm=[-d[1],d[0]];
+    for(let k=0;k<n;k++){const c=add(m,mul(d,(k-(n-1)/2)*7));const p1=add(c,mul(nrm,9)),p2=add(c,mul(nrm,-9));
+      s+=`<line class="mk" x1="${p1[0].toFixed(1)}" y1="${p1[1].toFixed(1)}" x2="${p2[0].toFixed(1)}" y2="${p2[1].toFixed(1)}"/>`;}
+  });
+  // labels: push away from centroid of the triangle(s) using the vertex
+  P.forEach((p,i)=>{
+    const ts=fig.tris.filter(t=>t.slice(0,3).includes(i));
+    let dir=[0,0];ts.forEach(t=>{dir=add(dir,unit(sub(p,cen(t))));});
+    if(len(dir)<.2){const o0=ts[0].slice(0,3).filter(x=>x!==i),o1=ts[1].slice(0,3).filter(x=>x!==i);dir=add(unit(sub(P[o0[0]],p)),unit(sub(P[o1[1]],p)));}
+    const q=add(p,mul(unit(dir),22));
+    s+=`<text class="lbl" x="${q[0].toFixed(1)}" y="${q[1].toFixed(1)}">${fig.names[i]}</text>`;
+  });
+  $('fig').innerHTML=s;
+}
+
+const seg=(t)=>`<span class="ov">${t}</span>`;
+const REASONS=[['given','Given'],['refl','Reflexive property'],['vert','Vertical angles'],['SSS','SSS'],['SAS','SAS'],['ASA','ASA'],['AAS','AAS'],['HL','HL']];
+const RNAME=Object.fromEntries(REASONS);
+const SHORTCUT_TIP={
+  SSS:'All three pairs of sides are congruent, so the shortcut is SSS.',
+  SAS:'The angle is between the two sides, so the shortcut is SAS.',
+  ASA:'The side is between the two angles, so the shortcut is ASA.',
+  AAS:'The side is not between the two angles, so the shortcut is AAS.',
+  HL:'They are right triangles with a congruent hypotenuse and leg, so the shortcut is HL.'};
+
+// part helpers -> {id, html, reason}
+function sideP(a,b,reason){return {id:'s'+a+b,html:`${seg(a)} ≅ ${seg(b)}`,reason,plain:`${a} ≅ ${b}`};}
+function angP(a,b,reason){return {id:'a'+a+b,html:`∠${a} ≅ ∠${b}`,reason,plain:`∠${a} ≅ ∠${b}`};}
+function rightP(a,b){return {id:'r'+a+b,html:`∠${a} and ∠${b} are right angles`,reason:'given',plain:`∠${a} and ∠${b} are right angles`};}
+
+function genSeparate(type){
+  const L1=['A','B','C'],L2=['D','E','F'],V=[0,1,2],others=v=>V.filter(x=>x!==v);
+  const S=(i,j)=>sideP(L1[i]+L1[j],L2[i]+L2[j],'given'), Ag=v=>angP(L1[v],L2[v],'given');
+  let right=null,sides=[],angles=[],boxes=[],parts=[];
+  if(type==='HL')right=RI(0,2);
+  if(type==='SSS'){sides=[[0,1],[1,2],[2,0]];}
+  if(type==='SAS'){const v=RI(0,2),[p,q]=others(v);sides=[[v,p],[v,q]];angles=[v];}
+  if(type==='ASA'){const [i,j]=shuffle(V);angles=[i,j];sides=[[i,j]];}
+  if(type==='AAS'){const [i,j,k]=shuffle(V);angles=[i,j];sides=[[pick([i,j]),k]];}
+  if(type==='HL'){const [p,q]=others(right);boxes=[right];sides=[[p,q],[right,pick([p,q])]];}
+  const ra=randAngles(right!==null); let ang=ra.ang.slice();
+  if(right!==null){ang=[0,0,0];const [p,q]=others(right);ang[right]=90;ang[p]=ra.ang[1];ang[q]=ra.ang[2];}
+  const base=triPts(ang[0],ang[1]);
+  const t1=transform(base,R(0,2*Math.PI),false),t2=transform(base,R(0,2*Math.PI),Math.random()<.5);
+  const P=[...fit(t1,[0,0,400,340]),...fit(t2,[400,0,400,340])];
+  const fig={P,names:[...L1,...L2],tris:[[0,1,2,'t1'],[3,4,5,'t2']],sideMarks:[],angMarks:[],boxes:[]};
+  const tk=shuffle([1,2,3]);
+  sides.forEach(([i,j],k)=>{fig.sideMarks.push([i,j,tk[k]],[i+3,j+3,tk[k]]);});
+  angles.forEach((v,k)=>{const [p,q]=others(v);fig.angMarks.push([v,p,q,k+1],[v+3,p+3,q+3,k+1]);});
+  boxes.forEach(v=>{const [p,q]=others(v);fig.boxes.push([v,p,q],[v+3,p+3,q+3]);});
+  boxes.forEach(v=>parts.push(rightP(L1[v],L2[v])));
+  sides.forEach(([i,j])=>parts.push(S(i,j))); angles.forEach(v=>parts.push(Ag(v)));
+  // distractor: an unmarked side or angle
+  const used=new Set([...sides.map(([i,j])=>[i,j].sort().join('')),...angles.map(v=>'a'+v),...boxes.map(v=>'a'+v)]);
+  const pool=[];[[0,1],[1,2],[0,2]].forEach(([i,j])=>{if(!used.has([i,j].join('')))pool.push(S(i,j));});
+  V.forEach(v=>{if(!used.has('a'+v))pool.push(Ag(v));});
+  const wrongOrder=pick([['D','F','E'],['E','D','F'],['F','E','D']]);
+  return {fig,parts,type,distract:[pick(pool)],
+    concl:{id:'C',html:'△ABC ≅ △DEF'},wrongConcl:{id:'W',html:`△ABC ≅ △${wrongOrder.join('')}`},
+    match:'A ↔ D, B ↔ E, C ↔ F',prove:'△ABC ≅ △DEF'};
+}
+function genKite(type){
+  let aA,aB; if(type==='HL'){aA=RI(30,60);aB=90-aA;}else{do{aA=RI(28,70);aB=RI(28,70)}while(Math.abs(aA-aB)<10||Math.abs(90-(180-aA-aB))<10);}
+  const tri=triPts(aA,aB),C=tri[2],Dp=[C[0],-C[1]];
+  const P=fit(transform([[0,0],[1,0],C,Dp],R(0,2*Math.PI),false),[0,0,800,340],40);
+  const fig={P,names:['A','B','C','D'],tris:[[0,1,2,'t1'],[0,1,3,'t2']],sideMarks:[],angMarks:[],boxes:[]};
+  const refl=sideP('AB','AB','refl'); const parts=[]; const pool=[];
+  const sAC=sideP('AC','AD','given'),sBC=sideP('BC','BD','given'),aA_=angP('CAB','DAB','given'),aB_=angP('CBA','DBA','given'),aC=angP('C','D','given');
+  const mk={sAC:()=>fig.sideMarks.push([0,2,1],[0,3,1]),sBC:n=>fig.sideMarks.push([1,2,n],[1,3,n]),
+    aA:n=>fig.angMarks.push([0,1,2,n],[0,1,3,n]),aB:n=>fig.angMarks.push([1,0,2,n],[1,0,3,n]),aC:n=>fig.angMarks.push([2,0,1,n],[3,0,1,n])};
+  let use=[];
+  if(type==='SSS'){use=['sAC','sBC'];mk.sAC();mk.sBC(2);}
+  if(type==='SAS'){if(Math.random()<.5){use=['sAC','aA'];mk.sAC();mk.aA(1);}else{use=['sBC','aB'];mk.sBC(1);mk.aB(1);}}
+  if(type==='ASA'){use=['aA','aB'];mk.aA(1);mk.aB(2);}
+  if(type==='AAS'){if(Math.random()<.5){use=['aC','aA'];mk.aC(1);mk.aA(2);}else{use=['aC','aB'];mk.aC(1);mk.aB(2);}}
+  if(type==='HL'){fig.boxes.push([2,0,1],[3,0,1]);parts.push(rightP('C','D'));if(Math.random()<.5){use=['sAC'];mk.sAC();}else{use=['sBC'];mk.sBC(1);}}
+  const all={sAC,sBC,aA:aA_,aB:aB_,aC};
+  use.forEach(k=>parts.push(all[k])); parts.push(refl);
+  Object.keys(all).forEach(k=>{if(!use.includes(k)&&!(type==='HL'&&k==='aC'))pool.push(all[k]);});
+  return {fig,parts,type,distract:[pick(pool)],concl:{id:'C',html:'△ABC ≅ △ABD'},wrongConcl:{id:'W',html:'△ABC ≅ △BAD'},
+    match:'A ↔ A, B ↔ B, C ↔ D',prove:'△ABC ≅ △ABD'};
+}
+function genBowtie(type){
+  let pts,ok=false;
+  while(!ok){const e=RI(45,110),a=R(.75,1.3),b=R(.75,1.3),t=R(0,2*Math.PI);
+    const A=[a*Math.cos(t),a*Math.sin(t)],B=[b*Math.cos(t+e*D2R),b*Math.sin(t+e*D2R)];
+    pts=[A,B,mul(A,-1),mul(B,-1),[0,0]];const x=angAt(pts,0,1,4),y=angAt(pts,1,0,4);ok=x>30&&y>30&&Math.abs(x-y)>8;}
+  const P=fit(pts,[0,0,800,340],40);
+  const fig={P,names:['A','B','C','D','E'],tris:[[0,1,4,'t1'],[2,3,4,'t2']],sideMarks:[],angMarks:[],boxes:[]};
+  const vert=angP('AEB','CED','vert');
+  const all={sAE:sideP('AE','CE','given'),sBE:sideP('BE','DE','given'),sAB:sideP('AB','CD','given'),aA:angP('A','C','given'),aB:angP('B','D','given')};
+  const mk={sAE:n=>fig.sideMarks.push([0,4,n],[2,4,n]),sBE:n=>fig.sideMarks.push([1,4,n],[3,4,n]),aA:n=>fig.angMarks.push([0,1,4,n],[2,3,4,n]),aB:n=>fig.angMarks.push([1,0,4,n],[3,2,4,n])};
+  let use=[];
+  if(type==='SAS'){use=['sAE','sBE'];mk.sAE(1);mk.sBE(2);}
+  if(type==='ASA'){if(Math.random()<.5){use=['aA','sAE'];mk.aA(1);mk.sAE(1);}else{use=['aB','sBE'];mk.aB(1);mk.sBE(1);}}
+  if(type==='AAS'){if(Math.random()<.5){use=['aA','sBE'];mk.aA(1);mk.sBE(1);}else{use=['aB','sAE'];mk.aB(1);mk.sAE(1);}}
+  const parts=use.map(k=>all[k]); parts.push(vert);
+  const pool=Object.keys(all).filter(k=>!use.includes(k)).map(k=>all[k]);
+  return {fig,parts,type,distract:[pick(pool)],concl:{id:'C',html:'△ABE ≅ △CDE'},wrongConcl:{id:'W',html:'△ABE ≅ △DCE'},
+    match:'A ↔ C, B ↔ D, E ↔ E',prove:'△ABE ≅ △CDE'};
+}
+function generate(lv){
+  if(lv===1)return genSeparate(pick(['SSS','SAS','ASA','AAS','HL']));
+  return Math.random()<.55?genKite(pick(['SSS','SAS','ASA','AAS','HL'])):genBowtie(pick(['SAS','ASA','AAS']));
+}
+
+// ---------- state ----------
+let prob,rows,stmts,shuffleOrder=[],selected=null,solved=false,firstTry=true;
+const byId=id=>stmts.find(s=>s.id===id);
+function newProblem(){
+  prob=generate(level);
+  stmts=[...prob.parts,...prob.distract,prob.concl,prob.wrongConcl];
+  shuffleOrder=shuffle(stmts.map(s=>s.id));
+  const n=prob.parts.length+1; rows=Array.from({length:n},()=>({s:null,r:null}));
+  selected=null;solved=false;firstTry=true;
+  draw(prob.fig);
+  const givens=prob.parts.filter(p=>p.reason==='given').map(p=>p.html);
+  $('gp').innerHTML=`<p><b>Given:</b> ${givens.join(', ')}</p><p><b>Prove:</b> ${prob.prove}</p>`;
+  $('feedback').className='feedback';render();
+}
+function placedIds(){return rows.map(r=>r.s).filter(Boolean);}
+function render(){
+  const tb=$('rows');tb.innerHTML='';
+  rows.forEach((r,i)=>{
+    const tr=document.createElement('tr');
+    tr.innerHTML=`<td class="n">${i+1}</td><td></td><td></td><td class="mark" id="mk${i}"></td>`;
+    ['s','r'].forEach((k,ci)=>{
+      const slot=document.createElement('div');slot.className='slot';slot.dataset.row=i;slot.dataset.kind=k;slot.tabIndex=0;slot.setAttribute('role','button');
+      slot.setAttribute('aria-label',`Row ${i+1} ${k==='s'?'statement':'reason'}`);
+      if(r[k]) slot.appendChild(k==='s'?blockS(byId(r[k]),{row:i}):blockR(r[k],{row:i}));
+      else slot.innerHTML=`<span class="ph">${k==='s'?'statement':'reason'}</span>`;
+      if(selected&&selected.kind===k)slot.classList.add('armed');
+      slot.addEventListener('click',e=>{if(e.target.closest('.block'))return;tapSlot(i,k);});
+      slot.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();tapSlot(i,k);}});
+      tr.children[ci+1].appendChild(slot);
+    });
+    tb.appendChild(tr);
+  });
+  const ps=$('pileS');ps.innerHTML='';const used=placedIds();
+  shuffleOrder.filter(id=>!used.includes(id)).forEach(id=>ps.appendChild(blockS(byId(id),{})));
+  const pr=$('pileR');pr.innerHTML='';REASONS.forEach(([k])=>pr.appendChild(blockR(k,{})));
+  renderStats();
+}
+function blockS(st,from){const b=mkBlock('s',st.html,{kind:'s',id:st.id,...from});return b;}
+function blockR(k,from){return mkBlock('r',RNAME[k],{kind:'r',id:k,...from});}
+function mkBlock(cls,html,info){
+  const b=document.createElement('button');b.className='block '+cls;b.innerHTML=html;b.type='button';
+  b.dataset.info=JSON.stringify(info);
+  if(selected&&selected.kind===info.kind&&selected.id===info.id&&selected.row===info.row)b.classList.add('sel');
+  b.addEventListener('pointerdown',e=>startDrag(e,b,info));
+  b.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();tapBlock(info);}});
+  return b;
+}
+function renderStats(){
+  $('stSolved').textContent=stats[level].c;$('stStreak').textContent=stats[level].s;
+  [1,2].forEach(l=>$('s'+l).textContent=stats[l].c?`${stats[l].c} solved`:'Not started');
+}
+function clearMarks(){document.querySelectorAll('.slot').forEach(s=>s.classList.remove('ok','err'));}
+
+// ---------- placing ----------
+function place(info,row){ // put block info into row slot
+  if(solved)return;
+  const k=info.kind;
+  if(k==='s'){
+    const prev=rows[row].s;
+    if(info.row!==undefined){rows[info.row].s=prev;} // swap if moving between rows
+    rows[row].s=info.id;
+  }else{
+    if(info.row!==undefined){const prev=rows[row].r;rows[info.row].r=prev;}
+    rows[row].r=info.id;
+  }
+  selected=null;$('feedback').className='feedback';render();
+}
+function unplace(info){if(solved||info.row===undefined)return;rows[info.row][info.kind]=null;selected=null;render();}
+function tapBlock(info){
+  if(info.row!==undefined&&!selected){unplace(info);return;}
+  if(selected&&selected.kind===info.kind&&selected.id===info.id&&selected.row===info.row){selected=null;render();return;}
+  if(selected&&info.row!==undefined&&selected.kind===info.kind){place(selected,info.row);return;}
+  selected=info;render();
+}
+function tapSlot(row,kind){if(selected&&selected.kind===kind)place(selected,row);}
+
+// ---------- drag ----------
+let drag=null;
+function startDrag(e,el,info){
+  if(solved||e.button>0)return;
+  e.preventDefault();
+  drag={info,el,x0:e.clientX,y0:e.clientY,ghost:null,id:e.pointerId};
+  el.setPointerCapture(e.pointerId);
+  el.addEventListener('pointermove',onMove);el.addEventListener('pointerup',onUp);el.addEventListener('pointercancel',onCancel);
+}
+function targetAt(x,y){
+  const el=document.elementFromPoint(x,y);if(!el)return null;
+  const slot=el.closest('.slot');if(slot)return {slot};
+  const pile=el.closest('.pile');if(pile)return {pile};
+  return null;
+}
+function onMove(e){
+  if(!drag)return;
+  if(!drag.ghost){
+    if(Math.hypot(e.clientX-drag.x0,e.clientY-drag.y0)<6)return;
+    const g=drag.el.cloneNode(true);g.classList.add('ghost');const r=drag.el.getBoundingClientRect();
+    g.style.width=r.width+'px';drag.dx=e.clientX-r.left;drag.dy=e.clientY-r.top;document.body.appendChild(g);drag.ghost=g;
+  }
+  drag.ghost.style.left=(e.clientX-drag.dx)+'px';drag.ghost.style.top=(e.clientY-drag.dy)+'px';
+  document.querySelectorAll('.hover').forEach(x=>x.classList.remove('hover'));
+  const t=targetAt(e.clientX,e.clientY);
+  if(t&&t.slot&&t.slot.dataset.kind===drag.info.kind)t.slot.classList.add('hover');
+  if(t&&t.pile)t.pile.classList.add('hover');
+}
+function endDrag(){if(!drag)return;drag.el.removeEventListener('pointermove',onMove);drag.el.removeEventListener('pointerup',onUp);drag.el.removeEventListener('pointercancel',onCancel);
+  if(drag.ghost)drag.ghost.remove();document.querySelectorAll('.hover').forEach(x=>x.classList.remove('hover'));}
+function onCancel(){endDrag();drag=null;}
+function onUp(e){
+  const d=drag;endDrag();drag=null;if(!d)return;
+  if(!d.ghost){tapBlock(d.info);return;}
+  const t=targetAt(e.clientX,e.clientY);
+  if(t&&t.slot&&t.slot.dataset.kind===d.info.kind)place(d.info,+t.slot.dataset.row);
+  else if(t&&t.pile)unplace(d.info);
+  else if(d.info.row!==undefined)unplace(d.info);
+}
+
+// ---------- checking ----------
+function check(){
+  if(solved){fresh();return;}
+  clearMarks();
+  const msgs=[],bad=new Set(),n=rows.length;
+  const slotEl=(i,k)=>document.querySelector(`.slot[data-row="${i}"][data-kind="${k}"]`);
+  const flag=(i,k,m)=>{bad.add(i);slotEl(i,k).classList.add('err');if(m)msgs.push(`<li><b>Row ${i+1}:</b> ${m}</li>`);};
+  rows.forEach((r,i)=>{
+    if(!r.s||!r.r){flag(i,!r.s?'s':'r',`fill in the ${!r.s&&!r.r?'statement and reason':!r.s?'statement':'reason'}.`);return;}
+    const st=byId(r.s);
+    if(r.s==='W'){flag(i,'s',`check the order of the letters. Corresponding vertices must line up: ${prob.match}.`);return;}
+    if(r.s==='C'){
+      if(i!==n-1){flag(i,'s','the triangle congruence goes in the last row, after the parts that prove it.');return;}
+      if(r.r!==prob.type){flag(i,'r',`${RNAME[r.r]} doesn’t fit these parts. ${SHORTCUT_TIP[prob.type].replace(/, so the shortcut is \w+\./,'.')} Which shortcut is that?`);return;}
+      slotEl(i,'s').classList.add('ok');slotEl(i,'r').classList.add('ok');return;
+    }
+    if(!prob.parts.includes(st)){flag(i,'s',`nothing in the givens or the figure shows ${st.html}. Take it out.`);return;}
+    if(r.r!==st.reason){
+      const why={given:`${st.html} is listed in the Given, so its reason is <i>Given</i>.`,refl:`${st.html} is a side both triangles share, so its reason is <i>Reflexive property</i>.`,vert:`${st.html} are vertical angles, so the reason is <i>Vertical angles</i>.`}[st.reason];
+      flag(i,'r',['SSS','SAS','ASA','AAS','HL'].includes(r.r)?`a shortcut like ${RNAME[r.r]} only proves triangles congruent. ${why}`:why);return;
+    }
+    slotEl(i,'s').classList.add('ok');slotEl(i,'r').classList.add('ok');
+  });
+  // last row must be the conclusion
+  if(rows[n-1].s&&rows[n-1].s!=='C'&&rows[n-1].s!=='W'&&!bad.has(n-1)){flag(n-1,'s','the last row should say the triangles are congruent.');}
+  const missing=prob.parts.filter(p=>!placedIds().includes(p.id));
+  if(missing.length&&!msgs.length) msgs.push(`<li>You still need to show ${missing.map(p=>p.html).join(' and ')}.</li>`);
+  rows.forEach((r,i)=>{const m=$('mk'+i);m.textContent=bad.has(i)?'✗':(r.s&&r.r?'✓':'');m.style.color=bad.has(i)?'var(--bad)':'var(--good)';});
+  const f=$('feedback');
+  if(!bad.size&&!missing.length){
+    solved=true;const s=stats[level];s.c++;s.s=firstTry?s.s+1:0;save();renderStats();
+    f.className='feedback show good';f.innerHTML=`<h3>Proof complete!</h3><p>${SHORTCUT_TIP[prob.type]}</p><p>Click <b>New proof</b> or press Enter for another.</p>`;
+    $('checkBtn').textContent='Next proof';
+    const b=$('board');b.classList.remove('win');void b.offsetWidth;b.classList.add('win');
+  }else{
+    if(firstTry){firstTry=false;stats[level].s=0;save();renderStats();}
+    f.className='feedback show bad';f.innerHTML=`<h3>Not yet</h3><ul>${msgs.join('')}</ul>`;
+  }
+}
+function hint(){
+  if(solved)return;
+  firstTry=false;stats[level].s=0;save();
+  // fill the first row that is wrong or empty with a correct step
+  const need=[...prob.parts,prob.concl];
+  const correctPlaced=new Set();
+  rows.forEach((r,i)=>{const st=r.s&&byId(r.s);if(st&&prob.parts.includes(st)&&r.r===st.reason&&i<rows.length-1)correctPlaced.add(st.id);});
+  let i=rows.findIndex((r,idx)=>{const st=r.s&&byId(r.s);if(idx===rows.length-1)return !(r.s==='C'&&r.r===prob.type);return !(st&&prob.parts.includes(st)&&r.r===st.reason);});
+  if(i<0)return;
+  let step=i===rows.length-1?prob.concl:prob.parts.find(p=>!correctPlaced.has(p.id));
+  if(!step)step=prob.concl;
+  // remove that statement from any other row
+  rows.forEach(r=>{if(r.s===step.id)r.s=null;});
+  if(step===prob.concl){i=rows.length-1;}
+  rows[i].s=step.id;rows[i].r=step===prob.concl?prob.type:step.reason;
+  render();
+  const f=$('feedback');f.className='feedback show info';f.innerHTML=`<h3>Hint</h3><p>Row ${i+1} is filled in for you. Hints reset your first-try streak.</p>`;
+}
+
+// ---------- wiring ----------
+function setLevel(l){
+  level=l;save();
+  document.body.style.setProperty('--lc',`var(--l${l})`);$('board').style.setProperty('--lc',`var(--l${l})`);
+  document.querySelectorAll('.lvl').forEach(x=>x.setAttribute('aria-pressed',String(+x.dataset.l===l)));
+  $('lvlName').textContent='Level '+l; fresh();
+}
+function fresh(){$('checkBtn').textContent='Check proof';newProblem();}
+document.querySelectorAll('.lvl').forEach(b=>b.onclick=()=>setLevel(+b.dataset.l));
+$('checkBtn').onclick=()=>{if(solved){fresh();}else check();};
+$('hintBtn').onclick=hint;
+$('clearBtn').onclick=()=>{if(solved)return;rows.forEach(r=>{r.s=null;r.r=null});selected=null;$('feedback').className='feedback';render();};
+$('newBtn').onclick=()=>{if(!solved&&placedIds().length&&!confirm('Start a new proof? Your work on this one will be cleared.'))return;if(!solved){stats[level].s=0;save();}fresh();};
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&solved&&!e.target.closest('.lvl')){e.preventDefault();fresh();}});
+$('resetBtn').onclick=()=>{if(confirm('Reset your scores for both levels?')){stats={1:{c:0,s:0},2:{c:0,s:0}};save();renderStats();}};
+setLevel(level);
+</script>
+</body>
+</html>

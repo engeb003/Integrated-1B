@@ -1,0 +1,444 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Systems of Equations Practice</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#eef3f1; --panel:#ffffff; --ink:#15262a; --muted:#56686c; --line:#c9d6d3;
+  --l1:#1f7a52; --l2:#2a5fa8; --l3:#8a3b8f;
+  --l1s:#d9efe4; --l2s:#dce7f6; --l3s:#f1dff2;
+  --good:#1f7a52; --goods:#d9efe4; --bad:#b4372b; --bads:#f8e0dc; --warn:#9a6a00; --warns:#fbefd2;
+  --font:'Lexend','Segoe UI',system-ui,sans-serif;
+  color-scheme:light; box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#0f1a1c; --panel:#18272a; --ink:#e6efed; --muted:#9db0ad; --line:#2f4447;
+    --l1:#5fd09a; --l2:#82b4f2; --l3:#d99ade;
+    --l1s:#173a2b; --l2s:#1b2f4d; --l3s:#3a1f3c;
+    --good:#5fd09a; --goods:#173a2b; --bad:#f2918a; --bads:#46201d; --warn:#f0c35a; --warns:#3d3014;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0f1a1c; --panel:#18272a; --ink:#e6efed; --muted:#9db0ad; --line:#2f4447;
+  --l1:#5fd09a; --l2:#82b4f2; --l3:#d99ade;
+  --l1s:#173a2b; --l2s:#1b2f4d; --l3s:#3a1f3c;
+  --good:#5fd09a; --goods:#173a2b; --bad:#f2918a; --bads:#46201d; --warn:#f0c35a; --warns:#3d3014;
+  color-scheme:dark;
+}
+*,*::before,*::after{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--font);font-size:17px;line-height:1.5}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--lc,var(--l2));outline-offset:2px}
+.wrap{max-width:860px;margin:0 auto;padding:22px 18px 48px}
+header h1{font-size:clamp(26px,4.5vw,36px);font-weight:800;margin:0 0 4px;letter-spacing:-.01em}
+header p{margin:0 0 18px;color:var(--muted)}
+
+.levels{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:18px}
+@media (max-width:620px){.levels{grid-template-columns:1fr}}
+.lvl{text-align:left;border:2.5px solid var(--line);background:var(--panel);border-radius:14px;padding:12px 14px;display:flex;flex-direction:column;gap:2px}
+.lvl .t{font-weight:700;font-size:18px;color:var(--c)}
+.lvl .d{font-size:14px;color:var(--muted);line-height:1.35}
+.lvl .s{font-size:13px;color:var(--muted);margin-top:4px}
+.lvl[aria-pressed="true"]{border-color:var(--c);background:var(--cs)}
+.lv1{--c:var(--l1);--cs:var(--l1s)} .lv2{--c:var(--l2);--cs:var(--l2s)} .lv3{--c:var(--l3);--cs:var(--l3s)}
+
+.board{background:var(--panel);border:2.5px solid var(--lc);border-radius:20px;padding:20px 22px 22px}
+.board-top{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px}
+.board-top h2{margin:0;font-size:18px;color:var(--lc)}
+.stats{margin-left:auto;display:flex;gap:14px;font-size:15px;color:var(--muted)}
+.stats b{color:var(--ink);font-variant-numeric:tabular-nums}
+.streak{color:var(--warn)!important}
+.prompt{margin:0 0 8px;color:var(--muted)}
+.system{display:flex;align-items:stretch;gap:14px;margin:6px 0 18px}
+.brace{width:14px;border:3px solid var(--ink);border-right:none;border-radius:14px 0 0 14px}
+.eqs{display:flex;flex-direction:column;gap:6px;font-size:clamp(26px,5.5vw,38px);font-weight:600;font-variant-numeric:tabular-nums}
+.eqs i{font-style:italic;font-weight:500}
+
+.answer-row{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px}
+.coord{display:flex;align-items:center;gap:6px;font-size:28px;font-weight:600}
+.field{display:flex;align-items:center;gap:4px}
+.field label{font-style:italic;font-size:20px;color:var(--muted)}
+.field input{width:84px;padding:6px 8px;border:2.5px solid var(--line);border-radius:10px;background:var(--bg);font-size:24px;font-weight:600;text-align:center}
+.field input:focus{border-color:var(--lc)}
+.or{color:var(--muted);font-size:15px}
+.special{display:flex;gap:8px;flex-wrap:wrap}
+.chip{border:2px solid var(--line);background:var(--panel);border-radius:999px;padding:6px 12px;font-size:15px;font-weight:500}
+.chip[aria-pressed="true"]{border-color:var(--lc);background:var(--lc);color:var(--panel)}
+
+.actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}
+.btn{border:2.5px solid var(--line);background:var(--panel);border-radius:12px;padding:9px 16px;font-weight:600}
+.btn.main{background:var(--lc);border-color:var(--lc);color:var(--panel)}
+.btn:hover{border-color:var(--lc)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+
+.feedback{margin-top:16px;border-radius:14px;padding:12px 16px;display:none}
+.feedback.show{display:block}
+.feedback.good{background:var(--goods);border:2px solid var(--good)}
+.feedback.bad{background:var(--bads);border:2px solid var(--bad)}
+.feedback.info{background:var(--warns);border:2px solid var(--warn)}
+.feedback h3{margin:0 0 4px;font-size:19px}
+.feedback p{margin:4px 0}
+.feedback .checks{margin:6px 0 0;padding:0;list-style:none;font-variant-numeric:tabular-nums}
+.feedback .checks li{margin:3px 0}
+
+.steps{margin-top:16px;border-top:2px dashed var(--line);padding-top:12px;display:none}
+.steps.show{display:block}
+.steps h3{margin:0 0 6px;font-size:18px}
+.steps .method{display:inline-block;background:var(--lcs);color:var(--lc);font-weight:700;border-radius:999px;padding:2px 12px;font-size:14px;margin-bottom:6px}
+.steps ol{margin:0;padding-left:24px}
+.steps li{margin:6px 0;font-variant-numeric:tabular-nums}
+.steps .math{font-weight:600;white-space:nowrap}
+
+dialog{border:3px solid var(--lc,var(--l2));border-radius:20px;background:var(--panel);color:var(--ink);padding:24px 26px;width:min(480px,92vw)}
+dialog::backdrop{background:rgba(8,20,22,.55)}
+dialog h2{margin:0 0 6px;font-size:24px}
+dialog p{margin:6px 0}
+dialog input{width:100%;padding:9px 11px;border:2.5px solid var(--line);border-radius:10px;background:var(--bg);font-size:18px;margin:6px 0 4px}
+.code{font-size:34px;font-weight:800;letter-spacing:.06em;text-align:center;background:var(--bg);border:2.5px dashed var(--lc,var(--l2));border-radius:14px;padding:12px;margin:12px 0;font-variant-numeric:tabular-nums}
+.dlg-actions{display:flex;gap:10px;justify-content:flex-end;margin-top:14px;flex-wrap:wrap}
+.mycodes{margin:10px 0 0;padding-left:20px}
+.tgrid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media (max-width:560px){.tgrid{grid-template-columns:1fr}}
+.tgrid label{display:flex;flex-direction:column;font-weight:600;font-size:15px;gap:4px}
+.tgrid input,.tgrid select{padding:8px 10px;border:2.5px solid var(--line);border-radius:10px;background:var(--bg);font-size:17px;font:inherit}
+.verdict{margin-top:14px;border-radius:14px;padding:12px 16px;font-weight:600}
+footer{margin-top:18px;color:var(--muted);font-size:14px;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+footer button{background:none;border:none;color:var(--muted);text-decoration:underline;padding:0}
+@keyframes pop{0%{transform:scale(1)}40%{transform:scale(1.03)}100%{transform:scale(1)}}
+.board.win{animation:pop .35s ease}
+@media (prefers-reduced-motion: reduce){.board.win{animation:none}}
+</style>
+</head>
+<body>
+<div class="wrap" id="studentView">
+  <header>
+    <h1>Systems of Equations Practice</h1>
+    <p>Pick a level, solve the system, and check your answer. Try for 10 in a row. A wrong answer, skipping, or showing the solution resets your streak.</p>
+  </header>
+
+  <div class="levels" role="group" aria-label="Choose a level">
+    <button class="lvl lv1" data-l="1"><span class="t">Level 1</span><span class="d">Equal values and simple substitution</span><span class="s" id="s1"></span></button>
+    <button class="lvl lv2" data-l="2"><span class="t">Level 2</span><span class="d">Solve for a variable first, or add to eliminate</span><span class="s" id="s2"></span></button>
+    <button class="lvl lv3" data-l="3"><span class="t">Level 3</span><span class="d">Multiply to eliminate, plus no solution and infinitely many</span><span class="s" id="s3"></span></button>
+  </div>
+
+  <main class="board" id="board">
+    <div class="board-top">
+      <h2 id="lvlName">Level 1</h2>
+      <div class="stats"><span>Correct <b id="stCorrect">0</b> of <b id="stTried">0</b></span><span class="streak">Streak <b id="stStreak">0</b> / 10</span></div>
+    </div>
+    <p class="prompt">Solve the system.</p>
+    <div class="system"><div class="brace" aria-hidden="true"></div><div class="eqs" id="eqs"></div></div>
+
+    <div class="answer-row">
+      <div class="coord" aria-label="Your answer as an ordered pair">(
+        <span class="field"><label for="ax">x =</label><input id="ax" type="text" inputmode="text" autocomplete="off" aria-label="x value"></span>,
+        <span class="field"><label for="ay">y =</label><input id="ay" type="text" inputmode="text" autocomplete="off" aria-label="y value"></span>)
+      </div>
+      <span class="or" id="orText">or</span>
+      <div class="special" id="special">
+        <button class="chip" data-s="none" aria-pressed="false">No solution</button>
+        <button class="chip" data-s="inf" aria-pressed="false">Infinitely many</button>
+      </div>
+    </div>
+
+    <div class="actions">
+      <button class="btn main" id="checkBtn">Check answer</button>
+      <button class="btn" id="hintBtn">Hint</button>
+      <button class="btn" id="showBtn">Show solution</button>
+      <button class="btn" id="newBtn">New problem</button>
+    </div>
+
+    <div class="feedback" id="feedback" role="status" aria-live="polite"></div>
+    <div class="steps" id="steps"></div>
+  </main>
+
+  <footer><span>Practice as much as you like. When you’re ready, take the quiz in Canvas.</span><button id="resetBtn">Reset my scores</button></footer>
+</div>
+
+
+
+<script>
+const KEY='systems-practice-v1';
+const M='−';
+let stats={1:{c:0,t:0,s:0},2:{c:0,t:0,s:0},3:{c:0,t:0,s:0}}, level=1;
+try{const o=JSON.parse(localStorage.getItem(KEY));if(o&&o.stats){stats=o.stats;level=o.level||1;}}catch(e){}
+[1,2,3].forEach(l=>{if(stats[l].pending){stats[l].s=0;stats[l].pending=false;}});
+function save(){try{localStorage.setItem(KEY,JSON.stringify({stats,level}))}catch(e){}}
+
+
+const R=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+const NZ=(a,b)=>{let v;do{v=R(a,b)}while(v===0);return v;};
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const gcd=(a,b)=>{a=Math.abs(a);b=Math.abs(b);while(b){[a,b]=[b,a%b]}return a;};
+const lcm=(a,b)=>Math.abs(a*b)/gcd(a,b);
+const n=v=>v<0?M+Math.abs(v):String(v);
+const p=v=>v<0?`(${M}${Math.abs(v)})`:String(v);
+const par=v=>`(${n(v)})`;
+const mul=(c,v)=>c===1?par(v):c===-1?M+par(v):par(c)+par(v);
+const co=(c,v)=>term(c,v,true).replace(/<[^>]+>/g,'');
+
+// term formatting
+function term(c,v,first){
+  if(c===0)return '';
+  const abs=Math.abs(c), co=abs===1?'':abs;
+  if(first) return (c<0?M:'')+co+`<i>${v}</i>`;
+  return (c<0?` ${M} `:' + ')+co+`<i>${v}</i>`;
+}
+function constTerm(c,first){if(c===0)return first?'0':'';return first?n(c):(c<0?` ${M} ${Math.abs(c)}`:` + ${c}`);}
+const std=(a,b,c)=>{const s=term(a,'x',true);return s+term(b,'y',!s)+' = '+n(c);}          // ax + by = c
+const slope=(m,b)=>`<i>y</i> = `+(term(m,'x',true)||'')+constTerm(b,m===0);              // y = mx + b
+const solvedX=(p_,q)=>`<i>x</i> = `+term(p_,'y',true)+constTerm(q,false);                 // x = py + q
+const plain=s=>s.replace(/<[^>]+>/g,'');
+const math=s=>`<span class="math">${s}</span>`;
+
+// ---------- generators ----------
+function solPt(lv){const r=lv===1?6:lv===2?8:9;return [R(-r,r),R(-r,r)];}
+
+function genEqualValues(lv){
+  const [x,y]=solPt(lv); let m1,m2; do{m1=NZ(-4,4);m2=NZ(-4,4)}while(m1===m2);
+  const b1=y-m1*x,b2=y-m2*x;
+  return {eqs:[slope(m1,b1),slope(m2,b2)],check:[(X,Y)=>Y===m1*X+b1,(X,Y)=>Y===m2*X+b2],ans:{type:'pt',x,y},
+    method:'Equal Values',hint:'Both equations are solved for y. Set the right sides equal to each other.',
+    steps:[`Both equations equal <i>y</i>, so set them equal: ${math(plain(term(m1,'x',true)+constTerm(b1,false))+' = '+plain(term(m2,'x',true)+constTerm(b2,false)))}`,
+      `Get the <i>x</i> terms on one side: ${math(`${co(m1-m2,'x')} = ${n(b2-b1)}`)}`,
+      `Divide by ${p(m1-m2)}: ${math(`x = ${n(x)}`)}`,
+      `Substitute into the first equation: ${math(`y = ${m1===1?'':m1===-1?M:n(m1)}${par(x)}${constTerm(b1,false)} = ${n(y)}`)}`,
+      `Solution: ${math(`(${n(x)}, ${n(y)})`)}`]};
+}
+function genSubSolved(lv){
+  const [x,y]=solPt(lv); let m,b,a,c;
+  do{m=NZ(-4,4);a=NZ(-5,5);b=NZ(-4,4)}while(a+b*m===0);
+  const k=y-m*x; c=a*x+b*y;
+  const swap=Math.random()<.5;
+  const e1=slope(m,k),e2=std(a,b,c);
+  return {eqs:swap?[e2,e1]:[e1,e2],check:swap?[(X,Y)=>a*X+b*Y===c,(X,Y)=>Y===m*X+k]:[(X,Y)=>Y===m*X+k,(X,Y)=>a*X+b*Y===c],ans:{type:'pt',x,y},
+    method:'Substitution',hint:`One equation is already solved for y. Replace y in the other equation with ${plain(term(m,'x',true)+constTerm(k,false))}.`,
+    steps:[`Substitute ${math(plain(term(m,'x',true)+constTerm(k,false)))} for <i>y</i> in ${math(plain(e2))}: ${math(`${a===1?'':a===-1?M:n(a)}x + ${p(b)}(${plain(term(m,'x',true)+constTerm(k,false))}) = ${n(c)}`)}`,
+      `Distribute and combine: ${math(`${co(a+b*m,'x')}${constTerm(b*k,false)} = ${n(c)}`)}`,
+      `Isolate the <i>x</i> term: ${math(`${co(a+b*m,'x')} = ${n(c-b*k)}`)}`,
+      `Divide by ${p(a+b*m)}: ${math(`x = ${n(x)}`)}`,
+      `Substitute back: ${math(`y = ${m===1?'':m===-1?M:n(m)}${par(x)}${constTerm(k,false)} = ${n(y)}`)}`,
+      `Solution: ${math(`(${n(x)}, ${n(y)})`)}`]};
+}
+function genSubX(lv){ // x = py + q  with  ax + by = c
+  const [x,y]=solPt(lv); let pp,a,b;
+  do{pp=NZ(-4,4);a=NZ(-5,5);b=NZ(-5,5)}while(a*pp+b===0);
+  const q=x-pp*y,c=a*x+b*y;
+  return {eqs:[solvedX(pp,q),std(a,b,c)],check:[(X,Y)=>X===pp*Y+q,(X,Y)=>a*X+b*Y===c],ans:{type:'pt',x,y},
+    method:'Substitution',hint:'The first equation is solved for x. Substitute it into the second equation.',
+    steps:[`Substitute ${math(plain(term(pp,'y',true)+constTerm(q,false)))} for <i>x</i>: ${math(`${p(a)}(${plain(term(pp,'y',true)+constTerm(q,false))})${plain(term(b,'y',false))} = ${n(c)}`)}`,
+      `Distribute and combine: ${math(`${co(a*pp+b,'y')}${constTerm(a*q,false)} = ${n(c)}`)}`,
+      `Isolate the <i>y</i> term: ${math(`${co(a*pp+b,'y')} = ${n(c-a*q)}`)}`,
+      `Divide by ${p(a*pp+b)}: ${math(`y = ${n(y)}`)}`,
+      `Substitute back: ${math(`x = ${pp===1?'':pp===-1?M:n(pp)}${par(y)}${constTerm(q,false)} = ${n(x)}`)}`,
+      `Solution: ${math(`(${n(x)}, ${n(y)})`)}`]};
+}
+function genSubCoef1(lv){ // x + py = q  or  ax + y = q, then other std eq
+  const [x,y]=solPt(lv); const forX=Math.random()<.5;
+  let a1,b1,a2,b2;
+  do{
+    if(forX){a1=pick([1,-1]);b1=NZ(-5,5);}else{a1=NZ(-5,5);b1=pick([1,-1]);}
+    a2=NZ(-6,6);b2=NZ(-6,6);
+  }while(a1*b2-a2*b1===0 || (Math.abs(a2)===1&&Math.abs(b2)===1));
+  const c1=a1*x+b1*y,c2=a2*x+b2*y;
+  let steps;
+  if(forX){ // x = (c1 - b1 y)/a1 ; a1 = ±1
+    const pp=-b1*a1, q=c1*a1; // x = pp*y + q
+    steps=[`Solve the first equation for <i>x</i>: ${math(plain(solvedX(pp,q)))}`,
+      `Substitute into the second: ${math(`${p(a2)}(${plain(term(pp,'y',true)+constTerm(q,false))})${plain(term(b2,'y',false))} = ${n(c2)}`)}`,
+      `Distribute and combine: ${math(`${co(a2*pp+b2,'y')}${constTerm(a2*q,false)} = ${n(c2)}`)}`,
+      `Solve: ${math(`${co(a2*pp+b2,'y')} = ${n(c2-a2*q)}`)}, so ${math(`y = ${n(y)}`)}`,
+      `Substitute back: ${math(`x = ${pp===1?'':pp===-1?M:n(pp)}${par(y)}${constTerm(q,false)} = ${n(x)}`)}`,
+      `Solution: ${math(`(${n(x)}, ${n(y)})`)}`];
+  }else{
+    const m=-a1*b1,k=c1*b1; // y = m x + k
+    steps=[`Solve the first equation for <i>y</i>: ${math(plain(slope(m,k)))}`,
+      `Substitute into the second: ${math(`${a2===1?'':a2===-1?M:n(a2)}x + ${p(b2)}(${plain(term(m,'x',true)+constTerm(k,false))}) = ${n(c2)}`)}`,
+      `Distribute and combine: ${math(`${co(a2+b2*m,'x')}${constTerm(b2*k,false)} = ${n(c2)}`)}`,
+      `Solve: ${math(`${co(a2+b2*m,'x')} = ${n(c2-b2*k)}`)}, so ${math(`x = ${n(x)}`)}`,
+      `Substitute back: ${math(`y = ${m===1?'':m===-1?M:n(m)}${par(x)}${constTerm(k,false)} = ${n(y)}`)}`,
+      `Solution: ${math(`(${n(x)}, ${n(y)})`)}`];
+  }
+  return {eqs:[std(a1,b1,c1),std(a2,b2,c2)],check:[(X,Y)=>a1*X+b1*Y===c1,(X,Y)=>a2*X+b2*Y===c2],ans:{type:'pt',x,y},
+    method:'Substitution',hint:`In the first equation, ${forX?'x':'y'} has a coefficient of ${forX?a1:b1}. Solve for ${forX?'x':'y'} first, then substitute.`,steps};
+}
+function elimSteps(a1,b1,c1,a2,b2,c2,x,y,m1,m2,elimVar){
+  // multiply eq1 by m1, eq2 by m2, add to eliminate elimVar
+  const A1=a1*m1,B1=b1*m1,C1=c1*m1,A2=a2*m2,B2=b2*m2,C2=c2*m2;
+  const steps=[];
+  if(m1!==1) steps.push(`Multiply the first equation by ${p(m1)}: ${math(plain(std(A1,B1,C1)))}`);
+  if(m2!==1) steps.push(`Multiply the second equation by ${p(m2)}: ${math(plain(std(A2,B2,C2)))}`);
+  const keep=elimVar==='x'?'y':'x', K=elimVar==='x'?B1+B2:A1+A2, val=elimVar==='x'?y:x;
+  steps.push(`Add the equations. The <i>${elimVar}</i> terms cancel: ${math(`${co(K,keep)} = ${n(C1+C2)}`)}`);
+  steps.push(`Divide by ${p(K)}: ${math(`${keep} = ${n(val)}`)}`);
+  if(elimVar==='x') steps.push(`Substitute ${math(`y = ${n(y)}`)} into the first equation: ${math(`${a1===1?'':a1===-1?M:n(a1)}x + ${mul(b1,y)} = ${n(c1)}`)}, so ${math(`x = ${n(x)}`)}`);
+  else steps.push(`Substitute ${math(`x = ${n(x)}`)} into the first equation: ${math(`${mul(a1,x)}${plain(term(b1,'y',false))} = ${n(c1)}`)}, so ${math(`y = ${n(y)}`)}`);
+  steps.push(`Solution: ${math(`(${n(x)}, ${n(y)})`)}`);
+  return steps;
+}
+function genElimAdd(lv){
+  const [x,y]=solPt(lv); const ev=pick(['x','y']); let a1,b1,a2,b2;
+  do{
+    if(ev==='x'){a1=NZ(-6,6);a2=-a1;b1=NZ(-6,6);b2=NZ(-6,6);}
+    else{b1=NZ(-6,6);b2=-b1;a1=NZ(-6,6);a2=NZ(-6,6);}
+  }while(a1*b2-a2*b1===0);
+  const c1=a1*x+b1*y,c2=a2*x+b2*y;
+  return {eqs:[std(a1,b1,c1),std(a2,b2,c2)],check:[(X,Y)=>a1*X+b1*Y===c1,(X,Y)=>a2*X+b2*Y===c2],ans:{type:'pt',x,y},
+    method:'Elimination',hint:`The ${ev}-coefficients are already opposites. Add the two equations.`,
+    steps:elimSteps(a1,b1,c1,a2,b2,c2,x,y,1,1,ev)};
+}
+function genElimMultOne(lv){
+  const [x,y]=solPt(lv); let a1,b1,k,b2;
+  do{a1=NZ(-4,4);b1=NZ(-6,6);k=pick([2,3,-2,-3,4]);b2=NZ(-7,7)}while(b2===k*b1||Math.abs(a1*k)>12);
+  const a2=k*a1,c1=a1*x+b1*y,c2=a2*x+b2*y;
+  const swap=Math.random()<.5;
+  const eq=swap?{a1:a2,b1:b2,c1:c2,a2:a1,b2:b1,c2:c1}:{a1,b1,c1,a2,b2,c2};
+  const m1=swap?1:-k, m2=swap?-k:1;
+  return {eqs:[std(eq.a1,eq.b1,eq.c1),std(eq.a2,eq.b2,eq.c2)],check:[(X,Y)=>eq.a1*X+eq.b1*Y===eq.c1,(X,Y)=>eq.a2*X+eq.b2*Y===eq.c2],ans:{type:'pt',x,y},
+    method:'Elimination',hint:`Multiply the ${swap?'second':'first'} equation by ${n(-k)} so the x-coefficients become opposites.`,
+    steps:elimSteps(eq.a1,eq.b1,eq.c1,eq.a2,eq.b2,eq.c2,x,y,m1,m2,'x')};
+}
+function genElimMultBoth(lv){
+  const [x,y]=solPt(lv); let a1,b1,a2,b2;
+  do{a1=NZ(-7,7);b1=NZ(-7,7);a2=NZ(-7,7);b2=NZ(-7,7)}
+  while(a1*b2-a2*b1===0||Math.abs(a1)<2||Math.abs(a2)<2||a1%a2===0||a2%a1===0||Math.abs(b1)<2||Math.abs(b2)<2||lcm(a1,a2)>30);
+  const c1=a1*x+b1*y,c2=a2*x+b2*y,L=lcm(a1,a2);
+  let m1=L/a1,m2=-L/a2;
+  return {eqs:[std(a1,b1,c1),std(a2,b2,c2)],check:[(X,Y)=>a1*X+b1*Y===c1,(X,Y)=>a2*X+b2*Y===c2],ans:{type:'pt',x,y},
+    method:'Elimination',hint:`No coefficients match. Multiply both equations so the x-coefficients become ${L} and ${M}${L}.`,
+    steps:elimSteps(a1,b1,c1,a2,b2,c2,x,y,m1,m2,'x')};
+}
+function genSpecial(lv){
+  const inf=Math.random()<.5, form=pick(['std','slope']);
+  if(form==='slope'){
+    const m=NZ(-4,4),b1=R(-8,8); let b2=inf?b1:R(-8,8); if(!inf)while(b2===b1)b2=R(-8,8);
+    const k=pick([2,-2,3]); // write second as std: -m x + y = b2  times k
+    const a2=-m*k,bb=k,c2=b2*k;
+    return {eqs:[slope(m,b1),std(a2,bb,c2)],check:[(X,Y)=>Y===m*X+b1,(X,Y)=>a2*X+bb*Y===c2],ans:{type:inf?'inf':'none'},
+      method:'Substitution',hint:'Substitute the first equation into the second and see what happens to x.',
+      steps:[`Substitute ${math(plain(term(m,'x',true)+constTerm(b1,false)))} for <i>y</i>: ${math(`${a2===1?'':a2===-1?M:n(a2)}x + ${p(bb)}(${plain(term(m,'x',true)+constTerm(b1,false))}) = ${n(c2)}`)}`,
+        `Distribute: the <i>x</i> terms cancel, leaving ${math(`${n(bb*b1)} = ${n(c2)}`)}`,
+        inf?`That is always true, so every point on the line works. The equations describe the same line.`:`That is never true, so no point works. The lines are parallel.`,
+        `Solution: ${inf?'<b>infinitely many solutions</b>':'<b>no solution</b>'}`]};
+  }
+  let a,b; do{a=NZ(-6,6);b=NZ(-6,6)}while(gcd(a,b)!==1);
+  const c=R(-12,12),k=pick([2,3,-2,-3]); let c2=k*c; if(!inf){c2+=pick([-5,-3,-1,1,2,4]);}
+  return {eqs:[std(a,b,c),std(k*a,k*b,c2)],check:[(X,Y)=>a*X+b*Y===c,(X,Y)=>k*a*X+k*b*Y===c2],ans:{type:inf?'inf':'none'},
+    method:'Elimination',hint:`Look closely: the second equation's x and y coefficients are ${n(k)} times the first's.`,
+    steps:[`Multiply the first equation by ${p(-k)}: ${math(plain(std(-k*a,-k*b,-k*c)))}`,
+      `Add it to the second equation. Both variables cancel: ${math(`0 = ${n(c2-k*c)}`)}`,
+      inf?`That is always true, so the equations describe the same line.`:`That is never true, so the lines are parallel and never cross.`,
+      `Solution: ${inf?'<b>infinitely many solutions</b>':'<b>no solution</b>'}`]};
+}
+const GEN={1:[genEqualValues,genSubSolved,genSubSolved],2:[genSubX,genSubCoef1,genElimAdd,genElimAdd],3:[genElimMultOne,genElimMultOne,genElimMultBoth,genSpecial]};
+
+// ---------- state & UI ----------
+let prob=null, special=null, done=false, revealed=false, tries=0;
+const $=id=>document.getElementById(id);
+function parseNum(s){s=s.trim().replace(/[−–—]/g,'-');if(!/^-?\d+$/.test(s))return null;return parseInt(s,10);}
+
+function newProblem(){
+  prob=pick(GEN[level])(level); special=null; done=false; revealed=false; tries=0;
+  stats[level].pending=true; save();
+  $('eqs').innerHTML=prob.eqs.map(e=>`<div>${e}</div>`).join('');
+  $('ax').value='';$('ay').value='';
+  document.querySelectorAll('#special .chip').forEach(c=>c.setAttribute('aria-pressed','false'));
+  $('feedback').className='feedback';$('feedback').innerHTML='';
+  $('steps').className='steps';$('steps').innerHTML='';
+  $('checkBtn').disabled=false;$('hintBtn').disabled=false;
+  $('ax').focus({preventScroll:true});
+}
+function abandon(){if(prob&&!done&&stats[level].s>0){stats[level].s=0;}if(prob&&!done)stats[level].pending=false;save();}
+function setLevel(l){
+  if(prob)abandon();
+  level=l; save();
+  const b=$('board'); b.style.setProperty('--lc',`var(--l${l})`); b.style.setProperty('--lcs',`var(--l${l}s)`);
+  document.body.style.setProperty('--lc',`var(--l${l})`);
+  document.querySelectorAll('.lvl').forEach(x=>x.setAttribute('aria-pressed',String(+x.dataset.l===l)));
+  $('lvlName').textContent='Level '+l;
+  const showSpecial=true; $('special').style.display=showSpecial?'':'none';
+  renderStats(); newProblem();
+}
+function renderStats(){
+  const s=stats[level]; $('stCorrect').textContent=s.c; $('stTried').textContent=s.t; $('stStreak').textContent=s.s;
+  [1,2,3].forEach(l=>{const t=stats[l];$('s'+l).textContent=t.t?`${t.c} of ${t.t} correct`:'Not started';});
+}
+function fb(kind,html){const f=$('feedback');f.className='feedback show '+kind;f.innerHTML=html;}
+function showSteps(){
+  $('steps').className='steps show';
+  $('steps').innerHTML=`<h3>Worked solution</h3><span class="method">Suggested method: ${prob.method}</span><ol>${prob.steps.map(s=>`<li>${s}</li>`).join('')}</ol>`;
+}
+function record(ok){
+  const s=stats[level]; s.t++; if(ok){s.c++;s.s++;}else s.s=0; save(); renderStats();
+}
+function check(){
+  if(done){newProblem();return;}
+  const X=parseNum($('ax').value),Y=parseNum($('ay').value);
+  let guess;
+  if(special) guess={type:special};
+  else{
+    if($('ax').value.trim()===''&&$('ay').value.trim()===''){fb('info','<h3>Enter an answer</h3><p>Type x and y, or choose “No solution” or “Infinitely many.”</p>');return;}
+    if(X===null||Y===null){fb('info','<h3>Use whole numbers</h3><p>Every point answer here is an integer. Use a minus sign for negatives, like −4.</p>');return;}
+    guess={type:'pt',x:X,y:Y};
+  }
+  tries++;
+  const a=prob.ans, first=tries===1&&!revealed;
+  if(guess.type===a.type&&(a.type!=='pt'||(guess.x===a.x&&guess.y===a.y))){
+    done=true; stats[level].pending=false; if(first)record(true); else save();
+    const msg=a.type==='pt'?`(${n(a.x)}, ${n(a.y)}) makes both equations true.`:a.type==='inf'?'The two equations are the same line.':'The lines are parallel, so they never cross.';
+    fb('good',`<h3>${first?'Correct!':'Correct, nice fix!'}</h3><p>${msg}</p><p>Press Enter or click <b>New problem</b> for another.</p>`);
+    $('checkBtn').textContent='Next problem'; $('hintBtn').disabled=true;
+    const b=$('board');b.classList.remove('win');void b.offsetWidth;b.classList.add('win');
+    return;
+  }
+  if(tries===1&&!revealed)record(false);
+  let html='<h3>Not quite</h3>';
+  if(guess.type==='pt'){
+    const r=prob.check.map(f=>f(guess.x,guess.y));
+    html+=`<p>Check (${n(guess.x)}, ${n(guess.y)}) in each equation:</p><ul class="checks">`+
+      prob.eqs.map((e,i)=>`<li>${r[i]?'✓':'✗'} Equation ${i+1}: ${r[i]?'works':'does not work'}</li>`).join('')+'</ul>';
+    if(a.type==='pt'&&guess.x===a.y&&guess.y===a.x) html+='<p>Your numbers are right but swapped. Which one is x?</p>';
+    else if(a.type!=='pt') html+='<p>Try solving it. What happens to the variables when you combine the equations?</p>';
+    else if(r[0]&&!r[1]||!r[0]&&r[1]) html+='<p>Your point is on one line but not the other. Recheck the step where you found the second value.</p>';
+    else if(a.type==='pt'&&guess.x===a.x) html+='<p>Your x is right. Recheck how you found y.</p>';
+    else if(a.type==='pt'&&guess.y===a.y) html+='<p>Your y is right. Recheck how you found x.</p>';
+    else html+='<p>Watch your signs, then try again or use a hint.</p>';
+  }else{
+    html+= a.type==='pt'?'<p>This system has exactly one solution. The lines cross at one point. Solve for x and y.</p>'
+      :`<p>Close: when the variables cancel, check whether the leftover statement is true (like 5 = 5) or false (like 0 = 7).</p>`;
+  }
+  fb('bad',html);
+}
+
+document.querySelectorAll('.lvl').forEach(b=>b.onclick=()=>setLevel(+b.dataset.l));
+document.querySelectorAll('#special .chip').forEach(c=>c.onclick=()=>{
+  const on=c.getAttribute('aria-pressed')==='true';
+  document.querySelectorAll('#special .chip').forEach(o=>o.setAttribute('aria-pressed','false'));
+  if(!on){c.setAttribute('aria-pressed','true');special=c.dataset.s;$('ax').value='';$('ay').value='';}else special=null;
+});
+['ax','ay'].forEach(id=>$(id).addEventListener('input',()=>{if($(id).value){special=null;document.querySelectorAll('#special .chip').forEach(o=>o.setAttribute('aria-pressed','false'));}}));
+$('checkBtn').onclick=check;
+$('newBtn').onclick=()=>{if(!done&&stats[level].s>0&&!confirm('Skipping this problem resets your streak. Skip anyway?'))return;abandon();renderStats();$('checkBtn').textContent='Check answer';newProblem();};
+$('hintBtn').onclick=()=>fb('info',`<h3>Hint</h3><p><b>${prob.method}</b> works well here. ${prob.hint}</p>`);
+$('showBtn').onclick=()=>{
+  if(!done){revealed=true; if(stats[level].s>0){stats[level].s=0;save();renderStats();fb('info','<h3>Streak reset</h3><p>Showing the solution resets your streak. Study the steps, then try a new problem.</p>');}}
+  showSteps();
+};
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.target.closest('.lvl,.chip,.btn,dialog')){e.preventDefault();check();}});
+$('resetBtn').onclick=()=>{if(confirm('Reset your scores for all three levels?')){stats={1:{c:0,t:0,s:0},2:{c:0,t:0,s:0},3:{c:0,t:0,s:0}};save();renderStats();}};
+const _np=newProblem; newProblem=function(){$('checkBtn').textContent='Check answer';_np();};
+setLevel(level);
+</script>
+</body>
+</html>

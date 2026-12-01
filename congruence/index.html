@@ -1,0 +1,391 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Congruent Triangles Practice</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#eef3f1; --panel:#ffffff; --ink:#15262a; --muted:#56686c; --line:#c9d6d3;
+  --l1:#2a5fa8; --l2:#8a3b8f; --l1s:#dce7f6; --l2s:#f1dff2;
+  --mark:#c2410c; --fig:#15262a; --fill1:#e3edf9; --fill2:#f3e6f4;
+  --good:#1f7a52; --goods:#d9efe4; --bad:#b4372b; --bads:#f8e0dc; --warn:#9a6a00; --warns:#fbefd2;
+  --font:'Lexend','Segoe UI',system-ui,sans-serif;
+  color-scheme:light; box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#0f1a1c; --panel:#18272a; --ink:#e6efed; --muted:#9db0ad; --line:#2f4447;
+    --l1:#82b4f2; --l2:#d99ade; --l1s:#1b2f4d; --l2s:#3a1f3c;
+    --mark:#fb923c; --fig:#e6efed; --fill1:#1b2f4d; --fill2:#3a1f3c;
+    --good:#5fd09a; --goods:#173a2b; --bad:#f2918a; --bads:#46201d; --warn:#f0c35a; --warns:#3d3014;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0f1a1c; --panel:#18272a; --ink:#e6efed; --muted:#9db0ad; --line:#2f4447;
+  --l1:#82b4f2; --l2:#d99ade; --l1s:#1b2f4d; --l2s:#3a1f3c;
+  --mark:#fb923c; --fig:#e6efed; --fill1:#1b2f4d; --fill2:#3a1f3c;
+  --good:#5fd09a; --goods:#173a2b; --bad:#f2918a; --bads:#46201d; --warn:#f0c35a; --warns:#3d3014;
+  color-scheme:dark;
+}
+*,*::before,*::after{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--font);font-size:17px;line-height:1.5}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--lc,var(--l1));outline-offset:2px}
+.wrap{max-width:900px;margin:0 auto;padding:22px 18px 48px}
+header h1{font-size:clamp(26px,4.5vw,36px);font-weight:800;margin:0 0 4px;letter-spacing:-.01em}
+header p{margin:0 0 18px;color:var(--muted)}
+.levels{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-bottom:18px}
+@media (max-width:620px){.levels{grid-template-columns:1fr}}
+.lvl{text-align:left;border:2.5px solid var(--line);background:var(--panel);border-radius:14px;padding:12px 14px;display:flex;flex-direction:column;gap:2px}
+.lvl .t{font-weight:700;font-size:18px;color:var(--c)}
+.lvl .d{font-size:14px;color:var(--muted);line-height:1.35}
+.lvl .s{font-size:13px;color:var(--muted);margin-top:4px}
+.lvl[aria-pressed="true"]{border-color:var(--c);background:var(--cs)}
+.lv1{--c:var(--l1);--cs:var(--l1s)} .lv2{--c:var(--l2);--cs:var(--l2s)}
+.board{background:var(--panel);border:2.5px solid var(--lc);border-radius:20px;padding:20px 22px 22px}
+.board-top{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:6px}
+.board-top h2{margin:0;font-size:18px;color:var(--lc)}
+.stats{margin-left:auto;display:flex;gap:14px;font-size:15px;color:var(--muted)}
+.stats b{color:var(--ink);font-variant-numeric:tabular-nums}
+.streak{color:var(--warn)!important}
+.prompt{margin:2px 0 4px;font-size:19px;font-weight:600}
+.sub{margin:0 0 6px;color:var(--muted);font-size:15px}
+.fig{width:100%;height:auto;display:block;margin:4px 0 12px}
+.fig .edge{stroke:var(--fig);stroke-width:3;stroke-linejoin:round;fill:none}
+.fig .t1{fill:var(--fill1)} .fig .t2{fill:var(--fill2)}
+.fig .mk{stroke:var(--mark);stroke-width:2.6;fill:none;stroke-linecap:round}
+.fig .lbl{fill:var(--ink);font-family:var(--font);font-size:22px;font-weight:600;text-anchor:middle;dominant-baseline:central}
+.choices{display:grid;grid-template-columns:repeat(6,1fr);gap:8px}
+@media (max-width:720px){.choices{grid-template-columns:repeat(3,1fr)}}
+.choice{border:2.5px solid var(--line);background:var(--panel);border-radius:12px;padding:10px 6px;font-weight:700;font-size:18px;line-height:1.15}
+.choice small{display:block;font-weight:500;font-size:12px;color:var(--muted)}
+.choice:hover:not(:disabled){border-color:var(--lc)}
+.choice.right{background:var(--good);border-color:var(--good);color:var(--panel)}
+.choice.right small{color:var(--panel)}
+.choice.wrong{background:var(--bad);border-color:var(--bad);color:var(--panel)}
+.choice.wrong small{color:var(--panel)}
+.choice:disabled{cursor:default}
+.actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
+.btn{border:2.5px solid var(--line);background:var(--panel);border-radius:12px;padding:9px 16px;font-weight:600}
+.btn.main{background:var(--lc);border-color:var(--lc);color:var(--panel)}
+.btn:hover{border-color:var(--lc)}
+.feedback{margin-top:16px;border-radius:14px;padding:12px 16px;display:none}
+.feedback.show{display:block}
+.feedback.good{background:var(--goods);border:2px solid var(--good)}
+.feedback.bad{background:var(--bads);border:2px solid var(--bad)}
+.feedback.info{background:var(--warns);border:2px solid var(--warn)}
+.feedback h3{margin:0 0 4px;font-size:19px}
+.feedback p{margin:4px 0}
+.feedback ul{margin:4px 0;padding-left:22px}
+.ov{text-decoration:overline}
+dialog{border:3px solid var(--lc,var(--l1));border-radius:20px;background:var(--panel);color:var(--ink);padding:24px 26px;width:min(480px,92vw)}
+dialog::backdrop{background:rgba(8,20,22,.55)}
+dialog h2{margin:0 0 6px;font-size:24px}
+dialog p{margin:6px 0}
+dialog input{width:100%;padding:9px 11px;border:2.5px solid var(--line);border-radius:10px;background:var(--bg);font-size:18px;margin:6px 0 4px}
+.code{font-size:34px;font-weight:800;letter-spacing:.06em;text-align:center;background:var(--bg);border:2.5px dashed var(--lc,var(--l1));border-radius:14px;padding:12px;margin:12px 0}
+.dlg-actions{display:flex;gap:10px;justify-content:flex-end;margin-top:14px;flex-wrap:wrap}
+.mycodes{margin:10px 0 0;padding-left:20px}
+footer{margin-top:18px;color:var(--muted);font-size:14px;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+footer button{background:none;border:none;color:var(--muted);text-decoration:underline;padding:0}
+@keyframes pop{0%{transform:scale(1)}40%{transform:scale(1.02)}100%{transform:scale(1)}}
+.board.win{animation:pop .35s ease}
+@media (prefers-reduced-motion: reduce){.board.win{animation:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>Congruent Triangles Practice</h1>
+    <p>Use only the marks on the figure. Pick the shortcut that proves the triangles congruent, or “Not enough info.” Try for 10 in a row. A wrong answer or skipping resets your streak.</p>
+  </header>
+  <div class="levels" role="group" aria-label="Choose a level">
+    <button class="lvl lv1" data-l="1"><span class="t">Level 1</span><span class="d">Two separate triangles</span><span class="s" id="s1"></span></button>
+    <button class="lvl lv2" data-l="2"><span class="t">Level 2</span><span class="d">Shared sides and vertical angles count too</span><span class="s" id="s2"></span></button>
+  </div>
+  <main class="board" id="board">
+    <div class="board-top">
+      <h2 id="lvlName">Level 1</h2>
+      <div class="stats"><span>Correct <b id="stCorrect">0</b> of <b id="stTried">0</b></span><span class="streak">Streak <b id="stStreak">0</b> / 10</span></div>
+    </div>
+    <p class="prompt" id="prompt"></p>
+    <p class="sub">Matching tick marks mean congruent sides. Matching arcs mean congruent angles. A square means a right angle.</p>
+    <svg class="fig" id="fig" viewBox="0 0 800 340" role="img" aria-label="Two triangles with congruence markings"></svg>
+    <div class="choices" id="choices"></div>
+    <div class="actions"><button class="btn main" id="newBtn">New problem</button></div>
+    <div class="feedback" id="feedback" role="status" aria-live="polite"></div>
+  </main>
+  <footer><span>Practice as much as you like. When you’re ready, take the quiz in Canvas.</span><button id="resetBtn">Reset my scores</button></footer>
+</div>
+
+
+<script>
+const KEY='congruence-practice-v1';
+let stats={1:{c:0,t:0,s:0},2:{c:0,t:0,s:0}}, level=1;
+try{const o=JSON.parse(localStorage.getItem(KEY));if(o&&o.stats){stats=o.stats;level=o.level||1;}}catch(e){}
+[1,2].forEach(l=>{if(stats[l].pending){stats[l].s=0;stats[l].pending=false;}});
+function save(){try{localStorage.setItem(KEY,JSON.stringify({stats,level}))}catch(e){}}
+
+
+// ---------- helpers ----------
+const R=(a,b)=>a+Math.random()*(b-a);
+const RI=(a,b)=>Math.floor(R(a,b+1));
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=RI(0,i);[a[i],a[j]]=[a[j],a[i]];}return a;};
+const D2R=Math.PI/180;
+const sub=(p,q)=>[p[0]-q[0],p[1]-q[1]], add=(p,q)=>[p[0]+q[0],p[1]+q[1]], mul=(p,k)=>[p[0]*k,p[1]*k];
+const len=v=>Math.hypot(v[0],v[1]), unit=v=>mul(v,1/len(v));
+const angAt=(P,v,a,b)=>{const u=unit(sub(P[a],P[v])),w=unit(sub(P[b],P[v]));return Math.acos(Math.max(-1,Math.min(1,u[0]*w[0]+u[1]*w[1])))/D2R;};
+const seg=(a,b)=>`<span class="ov">${a}${b}</span>`;
+const ANS=['SSS','SAS','ASA','AAS','HL','NEI'];
+const ANS_LABEL={SSS:'SSS',SAS:'SAS',ASA:'ASA',AAS:'AAS',HL:'HL',NEI:'Not enough info'};
+
+// triangle with angles (deg) at vertices 0,1,2; side 01 = 1
+function triPts(a0,a1){
+  const a2=180-a0-a1, b=Math.sin(a1*D2R)/Math.sin(a2*D2R);
+  return [[0,0],[1,0],[b*Math.cos(a0*D2R),b*Math.sin(a0*D2R)]];
+}
+function transform(pts,rot,flip){
+  const c=Math.cos(rot),s=Math.sin(rot);
+  return pts.map(([x,y])=>{if(flip)y=-y;return [x*c-y*s,x*s+y*c];});
+}
+// fit points into box [x0,y0,w,h], svg y down
+function fit(pts,box,pad=48){
+  const xs=pts.map(p=>p[0]),ys=pts.map(p=>p[1]);
+  const minx=Math.min(...xs),maxx=Math.max(...xs),miny=Math.min(...ys),maxy=Math.max(...ys);
+  const k=Math.min((box[2]-2*pad)/(maxx-minx),(box[3]-2*pad)/(maxy-miny));
+  const ox=box[0]+(box[2]-(maxx-minx)*k)/2, oy=box[1]+(box[3]-(maxy-miny)*k)/2;
+  return pts.map(([x,y])=>[ox+(x-minx)*k, oy+(maxy-y)*k]);
+}
+function randAngles(right){
+  if(right){const a=RI(32,58);return {ang:[90,a,90-a],rv:0};}
+  let a,b,c;
+  do{a=RI(38,100);b=RI(38,100);c=180-a-b}while(c<38||c>100||Math.abs(a-b)<8||Math.abs(b-c)<8||Math.abs(a-c)<8||[a,b,c].some(x=>Math.abs(x-90)<7));
+  return {ang:[a,b,c]};
+}
+
+// ---------- level 1: separate triangles ----------
+function genSeparate(type){
+  const L1=['A','B','C'], L2=['D','E','F'];
+  let right=null, sides=[], angles=[], boxes=[];
+  const V=[0,1,2], others=v=>V.filter(x=>x!==v);
+  let note='';
+  let variant=type;
+  if(type==='HL'){right=RI(0,2);}
+  if(type==='SAS'&&Math.random()<.25){right=RI(0,2);variant='SAS-LL';}
+  if(type==='AAS'&&Math.random()<.25){right=RI(0,2);variant='AAS-HA';}
+  if(type==='NEI'){variant=pick(['SSA','SSA','AAA','SS','AA','SA']);}
+  // build marks (sides as [i,j], angles as v)
+  const tk=shuffle([1,2,3]);
+  if(variant==='SSS'){sides=[[0,1],[1,2],[2,0]];}
+  else if(variant==='SAS'){const v=RI(0,2),[p,q]=others(v);sides=[[v,p],[v,q]];angles=[v];}
+  else if(variant==='SAS-LL'){const [p,q]=others(right);sides=[[right,p],[right,q]];boxes=[right];}
+  else if(variant==='ASA'){const [i,j]=shuffle(V).slice(0,2);angles=[i,j];sides=[[i,j]];}
+  else if(variant==='AAS'){const [i,j,k]=shuffle(V);angles=[i,j];sides=[[pick([i,j]),k]];}
+  else if(variant==='AAS-HA'){const [p,q]=others(right);boxes=[right];angles=[p];sides=[[p,q]];}
+  else if(variant==='HL'){const [p,q]=others(right);boxes=[right];sides=[[p,q],[right,pick([p,q])]];}
+  else if(variant==='SSA'){const v=RI(0,2),[p,q]=others(v),adj=pick([p,q]);angles=[v];sides=[[v,adj],[p,q]];}
+  else if(variant==='AAA'){angles=[0,1,2];}
+  else if(variant==='SS'){const [i,j,k]=shuffle(V);sides=[[i,j],[j,k]];}
+  else if(variant==='AA'){angles=shuffle(V).slice(0,2);}
+  else if(variant==='SA'){const v=RI(0,2),[p,q]=others(v);angles=[v];sides=[[p,q]];}
+  const ra=randAngles(right!==null);
+  // put right angle at vertex `right`
+  let ang=ra.ang.slice(); if(right!==null){ang=[0,0,0];const [p,q]=others(right);ang[right]=90;ang[p]=ra.ang[1];ang[q]=ra.ang[2];}
+  const base=triPts(ang[0],ang[1]);
+  const t1=transform(base,R(0,2*Math.PI),false), t2=transform(base,R(0,2*Math.PI),Math.random()<.5);
+  const P=[...fit(t1,[0,0,400,340]),...fit(t2,[400,0,400,340])];
+  const names=[...L1,...L2];
+  const fig={P,names,tris:[[0,1,2,'t1'],[3,4,5,'t2']],sideMarks:[],angMarks:[],boxes:[]};
+  sides.forEach(([i,j],k)=>{fig.sideMarks.push([i,j,tk[k]],[i+3,j+3,tk[k]]);});
+  angles.forEach((v,k)=>{const [p,q]=others(v);fig.angMarks.push([v,p,q,k+1],[v+3,p+3,q+3,k+1]);});
+  boxes.forEach(v=>{const [p,q]=others(v);fig.boxes.push([v,p,q],[v+3,p+3,q+3]);});
+  // description of givens
+  const g=[];
+  sides.forEach(([i,j])=>g.push(`${seg(L1[i],L1[j])} ≅ ${seg(L2[i],L2[j])}`));
+  angles.forEach(v=>g.push(`∠${L1[v]} ≅ ∠${L2[v]}`));
+  boxes.forEach(v=>g.push(`∠${L1[v]} and ∠${L2[v]} are right angles, so ∠${L1[v]} ≅ ∠${L2[v]}`));
+  return {fig,givens:g,answer:type,why:whyText(variant,{L1,sides,angles,boxes,right}),prompt:`Is △ABC ≅ △DEF? If so, which shortcut proves it?`};
+}
+function whyText(v,o){
+  const N=o.L1;
+  switch(v){
+    case 'SSS':return 'All three pairs of sides are congruent, so <b>SSS</b>.';
+    case 'SAS':return `The marked angle ∠${N[o.angles[0]]} is <b>between</b> the two marked sides, so <b>SAS</b>.`;
+    case 'SAS-LL':return `The right angle is between the two marked legs, so <b>SAS</b>.`;
+    case 'ASA':return `The marked side ${seg(N[o.sides[0][0]],N[o.sides[0][1]])} is <b>between</b> the two marked angles, so <b>ASA</b>.`;
+    case 'AAS':return `The marked side is <b>not between</b> the two marked angles, so <b>AAS</b>.`;
+    case 'AAS-HA':return `The right angle and an acute angle are marked, and the marked side (the hypotenuse) is not between them, so <b>AAS</b>.`;
+    case 'HL':return 'They are right triangles with a congruent <b>hypotenuse</b> and a congruent <b>leg</b>, so <b>HL</b>.';
+    case 'SSA':return 'Two sides and an angle are marked, but the angle is <b>not between</b> the sides. That is SSA, which is not a shortcut.';
+    case 'AAA':return 'Only angles are marked. AAA proves the triangles are the same <b>shape</b> (similar), not the same size.';
+    case 'SS':case 'AA':case 'SA':return 'Only two pairs of parts are marked. Every shortcut needs <b>three</b>.';
+  }
+  return '';
+}
+
+// ---------- level 2: shared side (kite) and vertical angles (bowtie) ----------
+function genKite(type){
+  // tri1 = A B C, tri2 = A B D ; D = reflection of C across AB
+  let variant=type;
+  if(type==='NEI')variant=pick(['SSA','SS','SA']);
+  if(type==='SAS')variant=pick(['SAS-A','SAS-B']);
+  if(type==='ASA')variant='ASA';
+  if(type==='AAS')variant=pick(['AAS-A','AAS-B']);
+  let aA,aB;
+  if(variant==='HL'){aA=RI(30,60);aB=90-aA;}
+  else{do{aA=RI(28,70);aB=RI(28,70)}while(Math.abs(aA-aB)<10||Math.abs(180-aA-aB-90)<10);}
+  // A at origin, B at (1,0), C above
+  const tri=triPts(aA,aB), C=tri[2], Dp=[C[0],-C[1]];
+  let pts=transform([[0,0],[1,0],C,Dp],R(0,2*Math.PI),false);
+  const P=fit(pts,[0,0,800,340],40);
+  const names=['A','B','C','D'];
+  const fig={P,names,tris:[[0,1,2,'t1'],[0,1,3,'t2']],sideMarks:[],angMarks:[],boxes:[]};
+  const g=[`${seg('A','B')} ≅ ${seg('A','B')} (shared side, reflexive property)`];
+  const S=(i,j,k,t)=>{fig.sideMarks.push([i,j,k],[i,t,k]);}; // side i-j in tri1 and i-t in tri2
+  const tk=shuffle([1,2]);
+  if(variant==='SSS'){fig.sideMarks.push([0,2,tk[0]],[0,3,tk[0]],[1,2,tk[1]],[1,3,tk[1]]);g.push(`${seg('A','C')} ≅ ${seg('A','D')}`,`${seg('B','C')} ≅ ${seg('B','D')}`);}
+  if(variant==='SAS-A'){fig.sideMarks.push([0,2,1],[0,3,1]);fig.angMarks.push([0,1,2,1],[0,1,3,1]);g.push(`${seg('A','C')} ≅ ${seg('A','D')}`,'∠CAB ≅ ∠DAB');}
+  if(variant==='SAS-B'){fig.sideMarks.push([1,2,1],[1,3,1]);fig.angMarks.push([1,0,2,1],[1,0,3,1]);g.push(`${seg('B','C')} ≅ ${seg('B','D')}`,'∠CBA ≅ ∠DBA');}
+  if(variant==='ASA'){fig.angMarks.push([0,1,2,1],[0,1,3,1],[1,0,2,2],[1,0,3,2]);g.push('∠CAB ≅ ∠DAB','∠CBA ≅ ∠DBA');}
+  if(variant==='AAS-A'){fig.angMarks.push([2,0,1,1],[3,0,1,1],[0,1,2,2],[0,1,3,2]);g.push('∠C ≅ ∠D','∠CAB ≅ ∠DAB');}
+  if(variant==='AAS-B'){fig.angMarks.push([2,0,1,1],[3,0,1,1],[1,0,2,2],[1,0,3,2]);g.push('∠C ≅ ∠D','∠CBA ≅ ∠DBA');}
+  if(variant==='HL'){fig.boxes.push([2,0,1],[3,0,1]);const v=pick([0,1]);fig.sideMarks.push([v,2,1],[v,3,1]);g.push('∠C and ∠D are right angles',`${seg(names[v],'C')} ≅ ${seg(names[v],'D')}`);}
+  if(variant==='SSA'){fig.sideMarks.push([1,2,1],[1,3,1]);fig.angMarks.push([0,1,2,1],[0,1,3,1]);g.push(`${seg('B','C')} ≅ ${seg('B','D')}`,'∠CAB ≅ ∠DAB');}
+  if(variant==='SS'){const v=pick([0,1]);fig.sideMarks.push([v,2,1],[v,3,1]);g.push(`${seg(names[v],'C')} ≅ ${seg(names[v],'D')}`);}
+  if(variant==='SA'){fig.angMarks.push([2,0,1,1],[3,0,1,1]);g.push('∠C ≅ ∠D');}
+  const why={SSS:`With the shared side ${seg('A','B')}, all three pairs of sides are congruent, so <b>SSS</b>.`,
+    'SAS-A':`The marked angle at A is between ${seg('A','C')} and the shared side ${seg('A','B')}, so <b>SAS</b>.`,
+    'SAS-B':`The marked angle at B is between ${seg('B','C')} and the shared side ${seg('A','B')}, so <b>SAS</b>.`,
+    ASA:`The shared side ${seg('A','B')} is between the two marked angles, so <b>ASA</b>.`,
+    'AAS-A':`The shared side ${seg('A','B')} is not between ∠C and ∠CAB, so <b>AAS</b>.`,
+    'AAS-B':`The shared side ${seg('A','B')} is not between ∠C and ∠CBA, so <b>AAS</b>.`,
+    HL:`They are right triangles. The shared side ${seg('A','B')} is the hypotenuse, and a leg is marked, so <b>HL</b>.`,
+    SSA:`Counting the shared side, two sides and an angle are congruent, but ∠CAB is not between ${seg('A','B')} and ${seg('B','C')}. That is SSA, which is not a shortcut.`,
+    SS:'With the shared side, that is only two pairs of sides. Every shortcut needs <b>three</b> pairs of parts.',
+    SA:'With the shared side, that is only one side and one angle. Every shortcut needs <b>three</b> pairs of parts.'}[variant];
+  return {fig,givens:g,answer:type,why,prompt:'Is △ABC ≅ △ABD? If so, which shortcut proves it?'};
+}
+function genBowtie(type){
+  // tri1 = A B E, tri2 = C D E ; C,D = A,B rotated 180° about E
+  let variant=type;
+  if(type==='NEI')variant=pick(['AAA','SA']);
+  if(type==='AAS')variant=pick(['AAS-A','AAS-B']);
+  if(type==='ASA')variant=pick(['ASA-A','ASA-B']);
+  let e,a,b,ok=false,pts;
+  while(!ok){
+    e=RI(45,110);a=R(.75,1.3);b=R(.75,1.3);const t=R(0,2*Math.PI);
+    const A=[a*Math.cos(t),a*Math.sin(t)],B=[b*Math.cos(t+e*D2R),b*Math.sin(t+e*D2R)];
+    pts=[A,B,mul(A,-1),mul(B,-1),[0,0]];
+    const aA=angAt(pts,0,1,4),aB=angAt(pts,1,0,4);ok=aA>30&&aB>30&&Math.abs(aA-aB)>8;
+  }
+  const P=fit(pts,[0,0,800,340],40);
+  const names=['A','B','C','D','E'];
+  const fig={P,names,tris:[[0,1,4,'t1'],[2,3,4,'t2']],sideMarks:[],angMarks:[],boxes:[]};
+  const g=['∠AEB ≅ ∠CED (vertical angles)'];
+  if(variant==='SAS'){fig.sideMarks.push([0,4,1],[2,4,1],[1,4,2],[3,4,2]);g.push(`${seg('A','E')} ≅ ${seg('C','E')}`,`${seg('B','E')} ≅ ${seg('D','E')}`);}
+  if(variant==='ASA-A'){fig.angMarks.push([0,1,4,1],[2,3,4,1]);fig.sideMarks.push([0,4,1],[2,4,1]);g.push('∠A ≅ ∠C',`${seg('A','E')} ≅ ${seg('C','E')}`);}
+  if(variant==='ASA-B'){fig.angMarks.push([1,0,4,1],[3,2,4,1]);fig.sideMarks.push([1,4,1],[3,4,1]);g.push('∠B ≅ ∠D',`${seg('B','E')} ≅ ${seg('D','E')}`);}
+  if(variant==='AAS-A'){fig.angMarks.push([0,1,4,1],[2,3,4,1]);fig.sideMarks.push([1,4,1],[3,4,1]);g.push('∠A ≅ ∠C',`${seg('B','E')} ≅ ${seg('D','E')}`);}
+  if(variant==='AAS-B'){fig.angMarks.push([1,0,4,1],[3,2,4,1]);fig.sideMarks.push([0,4,1],[2,4,1]);g.push('∠B ≅ ∠D',`${seg('A','E')} ≅ ${seg('C','E')}`);}
+  if(variant==='AAA'){fig.angMarks.push([0,1,4,1],[2,3,4,1],[1,0,4,2],[3,2,4,2]);g.push('∠A ≅ ∠C','∠B ≅ ∠D');}
+  if(variant==='SA'){fig.sideMarks.push([0,1,1],[2,3,1]);g.push(`${seg('A','B')} ≅ ${seg('C','D')}`);}
+  const why={SAS:'The vertical angles at E are between the two pairs of marked sides, so <b>SAS</b>.',
+    'ASA-A':`The marked side ${seg('A','E')} is between ∠A and the vertical angle at E, so <b>ASA</b>.`,
+    'ASA-B':`The marked side ${seg('B','E')} is between ∠B and the vertical angle at E, so <b>ASA</b>.`,
+    'AAS-A':`∠A and the vertical angle at E are congruent, and the marked side ${seg('B','E')} is not between them, so <b>AAS</b>.`,
+    'AAS-B':`∠B and the vertical angle at E are congruent, and the marked side ${seg('A','E')} is not between them, so <b>AAS</b>.`,
+    AAA:'With the vertical angles, all three angles match, but AAA only proves the same <b>shape</b>, not the same size.',
+    SA:'With the vertical angles, that is only one side and one angle. Every shortcut needs <b>three</b> pairs of parts.'}[variant];
+  return {fig,givens:g,answer:type,why,prompt:'Is △ABE ≅ △CDE? If so, which shortcut proves it?'};
+}
+function generate(lv){
+  if(lv===1) return genSeparate(pick(['SSS','SAS','ASA','AAS','HL','NEI','NEI']));
+  if(Math.random()<.55) return genKite(pick(['SSS','SAS','ASA','AAS','HL','NEI']));
+  return genBowtie(pick(['SAS','ASA','AAS','NEI']));
+}
+
+// ---------- drawing ----------
+function draw(fig){
+  const P=fig.P; let s='';
+  const cen=t=>[(P[t[0]][0]+P[t[1]][0]+P[t[2]][0])/3,(P[t[0]][1]+P[t[1]][1]+P[t[2]][1])/3];
+  fig.tris.forEach(t=>{s+=`<polygon class="${t[3]}" points="${[0,1,2].map(i=>P[t[i]].join(',')).join(' ')}"/>`;});
+  fig.tris.forEach(t=>{s+=`<polygon class="edge" points="${[0,1,2].map(i=>P[t[i]].join(',')).join(' ')}"/>`;});
+  // right-angle boxes
+  fig.boxes.forEach(([v,a,b])=>{const u=mul(unit(sub(P[a],P[v])),16),w=mul(unit(sub(P[b],P[v])),16);
+    const p1=add(P[v],u),p2=add(add(P[v],u),w),p3=add(P[v],w);s+=`<polyline class="mk" points="${p1.join(',')} ${p2.join(',')} ${p3.join(',')}"/>`;});
+  // angle arcs
+  fig.angMarks.forEach(([v,a,b,n])=>{
+    const u=unit(sub(P[a],P[v])),w=unit(sub(P[b],P[v]));
+    const cross=u[0]*w[1]-u[1]*w[0];
+    for(let k=0;k<n;k++){const r=24+k*7;const p1=add(P[v],mul(u,r)),p2=add(P[v],mul(w,r));
+      s+=`<path class="mk" d="M${p1[0].toFixed(1)},${p1[1].toFixed(1)} A${r},${r} 0 0 ${cross>0?1:0} ${p2[0].toFixed(1)},${p2[1].toFixed(1)}"/>`;}
+  });
+  // tick marks
+  fig.sideMarks.forEach(([i,j,n])=>{
+    const m=mul(add(P[i],P[j]),.5),d=unit(sub(P[j],P[i])),nrm=[-d[1],d[0]];
+    for(let k=0;k<n;k++){const c=add(m,mul(d,(k-(n-1)/2)*7));const p1=add(c,mul(nrm,9)),p2=add(c,mul(nrm,-9));
+      s+=`<line class="mk" x1="${p1[0].toFixed(1)}" y1="${p1[1].toFixed(1)}" x2="${p2[0].toFixed(1)}" y2="${p2[1].toFixed(1)}"/>`;}
+  });
+  // labels: push away from centroid of the triangle(s) using the vertex
+  P.forEach((p,i)=>{
+    const ts=fig.tris.filter(t=>t.slice(0,3).includes(i));
+    let dir=[0,0];ts.forEach(t=>{dir=add(dir,unit(sub(p,cen(t))));});
+    if(len(dir)<.2){const o0=ts[0].slice(0,3).filter(x=>x!==i),o1=ts[1].slice(0,3).filter(x=>x!==i);dir=add(unit(sub(P[o0[0]],p)),unit(sub(P[o1[1]],p)));}
+    const q=add(p,mul(unit(dir),22));
+    s+=`<text class="lbl" x="${q[0].toFixed(1)}" y="${q[1].toFixed(1)}">${fig.names[i]}</text>`;
+  });
+  $('fig').innerHTML=s;
+}
+
+// ---------- state & UI ----------
+let prob=null, done=false;
+const $=id=>document.getElementById(id);
+function renderStats(){
+  const s=stats[level];$('stCorrect').textContent=s.c;$('stTried').textContent=s.t;$('stStreak').textContent=s.s;
+  [1,2].forEach(l=>{const t=stats[l];$('s'+l).textContent=t.t?`${t.c} of ${t.t} correct`:'Not started';});
+}
+function newProblem(){
+  prob=generate(level); done=false; stats[level].pending=true; save();
+  $('prompt').textContent=prob.prompt; draw(prob.fig);
+  const box=$('choices');box.innerHTML='';
+  const sub_={SSS:'side side side',SAS:'side angle side',ASA:'angle side angle',AAS:'angle angle side',HL:'hypotenuse leg',NEI:''};
+  ANS.forEach(a=>{const b=document.createElement('button');b.className='choice';b.dataset.a=a;
+    b.innerHTML=a==='NEI'?'Not enough<small>info</small>':`${a}<small>${sub_[a]}</small>`;b.onclick=()=>answer(a,b);box.appendChild(b);});
+  $('feedback').className='feedback';$('feedback').innerHTML='';
+}
+function abandon(){if(prob&&!done){stats[level].s=0;stats[level].pending=false;save();}}
+function answer(a,btn){
+  if(done)return; done=true; stats[level].pending=false;
+  const ok=a===prob.answer, s=stats[level]; s.t++; if(ok){s.c++;s.s++;}else s.s=0; save(); renderStats();
+  document.querySelectorAll('.choice').forEach(b=>{b.disabled=true;if(b.dataset.a===prob.answer)b.classList.add('right');});
+  if(!ok)btn.classList.add('wrong');
+  const giv='<ul>'+prob.givens.map(x=>`<li>${x}</li>`).join('')+'</ul>';
+  const f=$('feedback');
+  f.className='feedback show '+(ok?'good':'bad');
+  f.innerHTML=`<h3>${ok?'Correct!':`Not quite. The answer is ${ANS_LABEL[prob.answer]}.`}</h3><p>What you know:</p>${giv}<p>${prob.why}</p>`;
+  if(ok){const b=$('board');b.classList.remove('win');void b.offsetWidth;b.classList.add('win');}
+  $('newBtn').focus({preventScroll:true});
+}
+function setLevel(l){
+  abandon(); level=l; save();
+  const b=$('board');b.style.setProperty('--lc',`var(--l${l})`);document.body.style.setProperty('--lc',`var(--l${l})`);
+  document.querySelectorAll('.lvl').forEach(x=>x.setAttribute('aria-pressed',String(+x.dataset.l===l)));
+  $('lvlName').textContent='Level '+l; renderStats(); newProblem();
+}
+document.querySelectorAll('.lvl').forEach(b=>b.onclick=()=>setLevel(+b.dataset.l));
+$('newBtn').onclick=()=>{if(!done&&stats[level].s>0&&!confirm('Skipping this problem resets your streak. Skip anyway?'))return;abandon();renderStats();newProblem();};
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&done&&!e.target.closest('dialog')){e.preventDefault();newProblem();}});
+$('resetBtn').onclick=()=>{if(confirm('Reset your scores for both levels?')){stats={1:{c:0,t:0,s:0},2:{c:0,t:0,s:0}};save();renderStats();}};
+setLevel(level);
+</script>
+</body>
+</html>
