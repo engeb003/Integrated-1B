@@ -11,7 +11,7 @@
 :root{
   --bg:#eef3f1; --panel:#ffffff; --ink:#15262a; --muted:#56686c; --line:#c9d6d3;
   --l1:#b45309; --l2:#0f766e; --l1s:#fbeedc; --l2s:#d5f0ec;
-  --mark:#c2410c; --fig:#15262a; --fill1:#e3edf9; --fill2:#f3e6f4;
+  --mark:#c2410c; --smark:#1d4ed8; --fig:#15262a; --fill1:#e3edf9; --fill2:#f3e6f4;
   --stmt:#e8eef8; --stmtb:#7f9cc6; --rsn:#f5ebdc; --rsnb:#c49a5c;
   --good:#1f7a52; --goods:#d9efe4; --bad:#b4372b; --bads:#f8e0dc; --warn:#9a6a00; --warns:#fbefd2;
   --font:'Lexend','Segoe UI',system-ui,sans-serif;
@@ -22,7 +22,7 @@
   :root:not([data-theme="light"]){
     --bg:#0f1a1c; --panel:#18272a; --ink:#e6efed; --muted:#9db0ad; --line:#2f4447;
     --l1:#f0a85a; --l2:#5fd0c2; --l1s:#3d2a12; --l2s:#123a36;
-    --mark:#fb923c; --fig:#e6efed; --fill1:#1b2f4d; --fill2:#3a1f3c;
+    --mark:#fb923c; --smark:#93c5fd; --fig:#e6efed; --fill1:#1b2f4d; --fill2:#3a1f3c;
     --stmt:#1d2c44; --stmtb:#5a7bb0; --rsn:#3a2c17; --rsnb:#a98048;
     --good:#5fd09a; --goods:#173a2b; --bad:#f2918a; --bads:#46201d; --warn:#f0c35a; --warns:#3d3014;
     color-scheme:dark;
@@ -31,7 +31,7 @@
 :root[data-theme="dark"]{
   --bg:#0f1a1c; --panel:#18272a; --ink:#e6efed; --muted:#9db0ad; --line:#2f4447;
   --l1:#f0a85a; --l2:#5fd0c2; --l1s:#3d2a12; --l2s:#123a36;
-  --mark:#fb923c; --fig:#e6efed; --fill1:#1b2f4d; --fill2:#3a1f3c;
+  --mark:#fb923c; --smark:#93c5fd; --fig:#e6efed; --fill1:#1b2f4d; --fill2:#3a1f3c;
   --stmt:#1d2c44; --stmtb:#5a7bb0; --rsn:#3a2c17; --rsnb:#a98048;
   --good:#5fd09a; --goods:#173a2b; --bad:#f2918a; --bads:#46201d; --warn:#f0c35a; --warns:#3d3014;
   color-scheme:dark;
@@ -64,6 +64,15 @@ header p{margin:0 0 18px;color:var(--muted)}
 .fig .edge{stroke:var(--fig);stroke-width:4;stroke-linejoin:round;fill:none}
 .fig .t1{fill:var(--fill1)} .fig .t2{fill:var(--fill2)}
 .fig .mk{stroke:var(--mark);stroke-width:3.4;fill:none;stroke-linecap:round}
+.fig .smk{stroke:var(--smark);stroke-width:3.4;fill:none;stroke-linecap:round}
+.fig .hit{fill:transparent;stroke:transparent;cursor:pointer;outline:none}
+.fig line.hit{stroke-width:22;stroke-linecap:round}
+.fig line.hit:hover,.fig line.hit:focus-visible{stroke:var(--smark);stroke-opacity:.18}
+.fig path.hit:hover,.fig path.hit:focus-visible{fill:var(--smark);fill-opacity:.16}
+.markbar{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;font-size:14px;color:var(--muted);margin-top:4px}
+.markbar .sw{display:inline-block;width:14px;height:4px;border-radius:2px;vertical-align:middle;margin-right:4px}
+.markbar button{border:2px solid var(--line);background:var(--panel);border-radius:999px;padding:3px 12px;font-weight:600;font-size:14px}
+.markbar button:hover{border-color:var(--smark)}
 .fig .lbl{fill:var(--ink);font-family:var(--font);font-size:30px;font-weight:600;text-anchor:middle;dominant-baseline:central}
 .gp p{margin:6px 0;font-size:18px}
 .gp b{color:var(--lc)}
@@ -142,7 +151,10 @@ footer button{background:none;border:none;color:var(--muted);text-decoration:und
       <div class="stats"><span>Solved <b id="stSolved">0</b></span><span class="streak">First-try streak <b id="stStreak">0</b></span></div>
     </div>
     <div class="top">
-      <svg class="fig" id="fig" viewBox="0 0 800 340" role="img" aria-label="Triangles with congruence markings"></svg>
+      <div>
+        <svg class="fig" id="fig" viewBox="0 0 800 340" role="img" aria-label="Triangles with congruence markings. Tap a side or a corner to add your own marks."></svg>
+        <div class="markbar"><span><span class="sw" style="background:var(--mark)"></span>Given marks</span><span><span class="sw" style="background:var(--smark)"></span>Your marks: tap a side for tick marks, tap inside a corner for arcs. Tap again for more; a 4th tap clears.</span><button type="button" id="clearMarks">Clear my marks</button></div>
+      </div>
       <div class="gp" id="gp"></div>
     </div>
     <div class="work">
@@ -245,7 +257,38 @@ function draw(fig){
     const q=add(p,mul(unit(dir),22));
     s+=`<text class="lbl" x="${q[0].toFixed(1)}" y="${q[1].toFixed(1)}">${fig.names[i]}</text>`;
   });
+  s+=studentLayer(fig);
   $('fig').innerHTML=s;
+  bindHits();
+}
+// ---------- student marks ----------
+let smarks={side:{},ang:{}}, focusKey=null;
+function figSides(fig){const seen=new Set(),out=[];fig.tris.forEach(t=>{[[t[0],t[1]],[t[1],t[2]],[t[2],t[0]]].forEach(([a,b])=>{const k=[a,b].sort((x,y)=>x-y).join('-');if(!seen.has(k)){seen.add(k);out.push([a,b,k]);}});});return out;}
+function figAngles(fig){const out=[];fig.tris.forEach(t=>{[0,1,2].forEach(k=>{const v=t[k],o=[t[(k+1)%3],t[(k+2)%3]];out.push([v,o[0],o[1],v+':'+o.slice().sort((x,y)=>x-y).join('-')]);});});return out;}
+function studentLayer(fig){
+  const P=fig.P,N=fig.names;let s='';
+  figSides(fig).forEach(([i,j,k])=>{const n=smarks.side[k]||0;if(!n)return;
+    const m=mul(add(P[i],P[j]),.5),d=unit(sub(P[j],P[i])),nrm=[-d[1],d[0]],c0=add(m,mul(d,-24));
+    for(let q=0;q<n;q++){const c=add(c0,mul(d,(q-(n-1)/2)*7));const p1=add(c,mul(nrm,10)),p2=add(c,mul(nrm,-10));
+      s+=`<line class="smk" x1="${p1[0].toFixed(1)}" y1="${p1[1].toFixed(1)}" x2="${p2[0].toFixed(1)}" y2="${p2[1].toFixed(1)}"/>`;}});
+  figAngles(fig).forEach(([v,a,b,k])=>{const n=smarks.ang[k]||0;if(!n)return;
+    const u=unit(sub(P[a],P[v])),w=unit(sub(P[b],P[v])),cr=u[0]*w[1]-u[1]*w[0];
+    for(let q=0;q<n;q++){const r=44+q*7,p1=add(P[v],mul(u,r)),p2=add(P[v],mul(w,r));
+      s+=`<path class="smk" d="M${p1[0].toFixed(1)},${p1[1].toFixed(1)} A${r},${r} 0 0 ${cr>0?1:0} ${p2[0].toFixed(1)},${p2[1].toFixed(1)}"/>`;}});
+  // hit targets
+  figSides(fig).forEach(([i,j,k])=>{const d=unit(sub(P[j],P[i])),L=len(sub(P[j],P[i]));if(L<80)return;const a=add(P[i],mul(d,34)),b=add(P[j],mul(d,-34));
+    s+=`<line class="hit" data-kind="side" data-key="${k}" tabindex="0" role="button" aria-label="Side ${N[i]}${N[j]}" x1="${a[0].toFixed(1)}" y1="${a[1].toFixed(1)}" x2="${b[0].toFixed(1)}" y2="${b[1].toFixed(1)}"/>`;});
+  figAngles(fig).forEach(([v,a,b,k])=>{const u=unit(sub(P[a],P[v])),w=unit(sub(P[b],P[v])),cr=u[0]*w[1]-u[1]*w[0],r=58,p1=add(P[v],mul(u,r)),p2=add(P[v],mul(w,r));
+    s+=`<path class="hit" data-kind="ang" data-key="${k}" tabindex="0" role="button" aria-label="Angle ${N[a]}${N[v]}${N[b]}" d="M${P[v][0].toFixed(1)},${P[v][1].toFixed(1)} L${p1[0].toFixed(1)},${p1[1].toFixed(1)} A${r},${r} 0 0 ${cr>0?1:0} ${p2[0].toFixed(1)},${p2[1].toFixed(1)} Z"/>`;});
+  return s;
+}
+function bumpMark(kind,key){const m=smarks[kind];m[key]=((m[key]||0)+1)%4;if(!m[key])delete m[key];focusKey=kind+'|'+key;draw(prob.fig);}
+function bindHits(){
+  document.querySelectorAll('#fig .hit').forEach(h=>{
+    h.addEventListener('click',()=>bumpMark(h.dataset.kind,h.dataset.key));
+    h.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();bumpMark(h.dataset.kind,h.dataset.key);}});
+  });
+  if(focusKey){const [k,key]=focusKey.split('|');const el=document.querySelector(`#fig .hit[data-kind="${k}"][data-key="${key}"]`);if(el)el.focus({preventScroll:true});focusKey=null;}
 }
 
 const seg=(t)=>`<span class="ov">${t}</span>`;
@@ -384,7 +427,7 @@ function newProblem(){
   shuffleOrder=shuffle(stmts.map(s=>s.id));
   rows=Array.from({length:prob.pre?5:4},()=>({s:null,r:null}));
   selected=null;solved=false;firstTry=true;
-  draw(prob.fig);
+  smarks={side:{},ang:{}};draw(prob.fig);
   const givens=[...(prob.pre?[prob.pre.html]:[]),...prob.parts.filter(p=>p.reason==='given').map(p=>p.html)];
   $('gp').innerHTML=`<p><b>Given:</b> ${givens.join(', ')}</p><p><b>Prove:</b> ${prob.prove}</p>`;
   $('feedback').className='feedback';render();
@@ -588,6 +631,7 @@ function fresh(){$('checkBtn').textContent='Check proof';newProblem();}
 document.querySelectorAll('.lvl').forEach(b=>b.onclick=()=>setLevel(+b.dataset.l));
 $('checkBtn').onclick=()=>{if(solved){fresh();}else check();};
 $('hintBtn').onclick=hint;
+$('clearMarks').onclick=()=>{smarks={side:{},ang:{}};draw(prob.fig);};
 $('clearBtn').onclick=()=>{if(solved)return;rows.forEach(r=>{r.s=null;r.r=null});selected=null;$('feedback').className='feedback';render();};
 $('newBtn').onclick=()=>{if(!solved&&placedIds().length&&!confirm('Start a new proof? Your work on this one will be cleared.'))return;if(!solved){stats[level].s=0;save();}fresh();};
 document.addEventListener('keydown',e=>{if(e.key==='Enter'&&solved&&!e.target.closest('.lvl')){e.preventDefault();fresh();}});
