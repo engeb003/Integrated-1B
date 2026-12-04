@@ -9,29 +9,32 @@
 <link href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
 :root{--bg:#f2f4f1;--panel:#fff;--ink:#16232a;--muted:#5a6870;--line:#d3dad6;
-  --ch6:#1f6f5c;--ch6s:#dcefe9;--ch7:#3b4fb8;--ch7s:#e1e5f8;
+  --ch6:#1f6f5c;--ch6s:#dcefe9;--ch7:#3b4fb8;--ch7s:#e1e5f8;--cg:#9a4a0e;--cgs:#fbeadb;
   --font:'Lexend','Segoe UI',system-ui,sans-serif;color-scheme:light;box-sizing:border-box;
   padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
-@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--bg:#10181b;--panel:#18242a;--ink:#e7eeec;--muted:#9fb0b4;--line:#2d3d44;--ch6:#6fd3b8;--ch6s:#16352d;--ch7:#9eadf5;--ch7s:#1f2650;color-scheme:dark}}
-:root[data-theme="dark"]{--bg:#10181b;--panel:#18242a;--ink:#e7eeec;--muted:#9fb0b4;--line:#2d3d44;--ch6:#6fd3b8;--ch6s:#16352d;--ch7:#9eadf5;--ch7s:#1f2650;color-scheme:dark}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--bg:#10181b;--panel:#18242a;--ink:#e7eeec;--muted:#9fb0b4;--line:#2d3d44;--ch6:#6fd3b8;--ch6s:#16352d;--ch7:#9eadf5;--ch7s:#1f2650;--cg:#f0a85a;--cgs:#3d2a12;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#10181b;--panel:#18242a;--ink:#e7eeec;--muted:#9fb0b4;--line:#2d3d44;--ch6:#6fd3b8;--ch6s:#16352d;--ch7:#9eadf5;--ch7s:#1f2650;--cg:#f0a85a;--cgs:#3d2a12;color-scheme:dark}
 *,*::before,*::after{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--font);line-height:1.45}
-main{max-width:900px;margin:0 auto;padding:30px 18px 44px}
+main{max-width:960px;margin:0 auto;padding:30px 18px 44px}
 .kicker{font-size:14px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:0}
 h1{font-size:clamp(30px,5.5vw,44px);font-weight:800;margin:2px 0 6px;letter-spacing:-.015em}
-.sub{color:var(--muted);margin:0 0 26px;font-size:17px;max-width:620px}
+.sub{color:var(--muted);margin:0 0 26px;font-size:17px;max-width:640px}
 section.ch{margin-bottom:26px}
 .chhead{display:flex;align-items:baseline;gap:12px;margin:0 0 10px;border-bottom:3px solid var(--c);padding-bottom:6px}
 .chhead .tag{font-size:13px;font-weight:800;color:var(--panel);background:var(--c);border-radius:8px;padding:3px 9px;letter-spacing:.04em}
 .chhead h2{margin:0;font-size:22px}
-.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
 a.card{position:relative;display:flex;flex-direction:column;gap:6px;background:var(--panel);border:2.5px solid var(--line);border-radius:16px;padding:16px 18px 18px;text-decoration:none;color:var(--ink);transition:border-color .15s,transform .15s}
 a.card:hover,a.card:focus-visible{border-color:var(--c);transform:translateY(-2px);outline:none}
 .step{font-size:13px;font-weight:700;color:var(--c);background:var(--cs);border-radius:999px;padding:2px 10px;align-self:flex-start}
 .card h3{margin:0;font-size:19px}
 .card p{margin:0;color:var(--muted);font-size:15px}
 .card .go{margin-top:auto;padding-top:6px;font-weight:700;color:var(--c);font-size:15px}
-.ch6{--c:var(--ch6);--cs:var(--ch6s)} .ch7{--c:var(--ch7);--cs:var(--ch7s)}
+.pg{--c:#6d28d9;--cs:#ece4fb}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .pg{--c:#b69cf5;--cs:#2c2245}}
+:root[data-theme="dark"] .pg{--c:#b69cf5;--cs:#2c2245}
+.ch6{--c:var(--ch6);--cs:var(--ch6s)} .ch7{--c:var(--ch7);--cs:var(--ch7s)} .cg{--c:var(--cg);--cs:var(--cgs)}
 .tip{color:var(--muted);font-size:14px;margin-top:4px}
 @media (prefers-reduced-motion: reduce){a.card{transition:none}a.card:hover{transform:none}}
 </style>
@@ -54,7 +57,22 @@ a.card:hover,a.card:focus-visible{border-color:var(--c);transform:translateY(-2p
     <div class="cards">
       <a class="card" href="explore/"><span class="step">Step 1 · Explore</span><h3>Shortcut Explorer</h3><p>Build triangles from three parts and find out which shortcuts really prove congruence.</p><span class="go">Start →</span></a>
       <a class="card" href="congruence/"><span class="step">Step 2 · Practice</span><h3>Which Shortcut?</h3><p>Read the marks and choose SSS, SAS, ASA, AAS, HL, or not enough info.</p><span class="go">Start →</span></a>
-      <a class="card" href="proofs/"><span class="step">Step 3 · Prove</span><h3>Proof Puzzles</h3><p>Drag statements and reasons to build two-column congruence proofs.</p><span class="go">Start →</span></a>
+      <a class="card" href="proofs/"><span class="step">Step 3 · Prove</span><h3>Proof Puzzles</h3><p>Build flowchart proofs that two triangles are congruent.</p><span class="go">Start →</span></a>
+      <a class="card" href="flowchart/"><span class="step">Step 4 · CPCTC</span><h3>Flowchart Proofs with CPCTC</h3><p>Prove the triangles congruent, then use CPCTC to prove a side or angle congruent.</p><span class="go">Start →</span></a>
+    </div>
+  </section>
+
+  <section class="ch cg" aria-labelledby="cg">
+    <div class="chhead"><span class="tag">CH 7</span><h2 id="cg">Coordinate Geometry</h2></div>
+    <div class="cards">
+      <a class="card" href="distance/"><span class="step">3 levels</span><h3>Distance Between Two Points</h3><p>Use a right triangle and the Pythagorean theorem to find how far apart two points are.</p><span class="go">Start →</span></a>
+      <a class="card" href="midpoint/"><span class="step">3 levels</span><h3>Midpoint Practice</h3><p>Find the point halfway between two endpoints, then work backward to a missing endpoint.</p><span class="go">Start →</span></a>
+    </div>
+  </section>
+  <section class="ch pg" aria-labelledby="pg">
+    <div class="chhead"><span class="tag">2 PLAYERS</span><h2 id="pg">Partner Game</h2></div>
+    <div class="cards">
+      <a class="card" href="partner/"><span class="step">Talk it out</span><h3>Partner Code Breaker</h3><p>Each partner sees half of every problem. Solve 5 together to unlock a secret phrase for your teacher.</p><span class="go">Start →</span></a>
     </div>
   </section>
   <p class="tip">When you’re ready, take the matching quiz in Canvas.</p>

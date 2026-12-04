@@ -102,6 +102,20 @@ header p{margin:0 0 18px;color:var(--muted)}
 .feedback h3{margin:0 0 4px;font-size:19px}
 .feedback ul{margin:4px 0;padding-left:22px}
 .feedback li{margin:3px 0}
+.flow{margin:4px 0 6px}
+.frow{display:grid;grid-template-columns:minmax(0,1fr);justify-items:center}
+.frow.three{grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.node{width:100%;max-width:330px;display:flex;flex-direction:column;gap:6px;align-items:stretch}
+.node .lab{font-size:13px;font-weight:700;color:var(--muted);display:flex;justify-content:space-between}
+.node .lab .mark{font-size:18px;line-height:1}
+.node .slot.st{border-radius:26px;min-height:56px;justify-content:center}
+.node .slot.rs{min-height:44px;border-style:dotted}
+.node.goal .slot.st{border-color:var(--lc);border-width:3px}
+.arr{display:block;width:100%;height:40px;margin:4px 0}
+.arr line{stroke:var(--muted);stroke-width:2.5}
+.arr polygon{fill:var(--muted)}
+.arrm{display:none;text-align:center;font-size:26px;color:var(--muted);line-height:1;margin:4px 0}
+@media (max-width:640px){.frow.three{grid-template-columns:1fr}.arr{display:none}.arrm{display:block}}
 .howto{font-size:14px;color:var(--muted);margin:2px 0 8px}
 footer{margin-top:18px;color:var(--muted);font-size:14px;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
 footer button{background:none;border:none;color:var(--muted);text-decoration:underline;padding:0}
@@ -117,7 +131,7 @@ footer button{background:none;border:none;color:var(--muted);text-decoration:und
   <header>
     <a class="backlink" href="../">← All activities</a>
     <h1>Triangle Proof Puzzles</h1>
-    <p>Drag statements and reasons into the proof. Each statement needs a reason, and the triangle congruence goes in the last row.</p>
+    <p>Build a flowchart proof. Three facts point to the triangle congruence. Drag a statement into each bubble and its reason underneath.</p>
   </header>
   <div class="levels" role="group" aria-label="Choose a level">
     <button class="lvl lv1" data-l="1"><span class="t">Level 1</span><span class="d">Two separate triangles: givens and a shortcut</span><span class="s" id="s1"></span></button>
@@ -134,8 +148,15 @@ footer button{background:none;border:none;color:var(--muted);text-decoration:und
     </div>
     <div class="work">
       <div>
-        <p class="howto">Drag a block onto a box, or tap a block and then tap a box. Tap a placed block to send it back.</p>
-        <table class="proof"><thead><tr><th></th><th>Statements</th><th>Reasons</th><th></th></tr></thead><tbody id="rows"></tbody></table>
+        <p class="howto">Drag a block onto a box, or tap a block and then tap a box. Tap a placed block to send it back. The three facts can go in any order.</p>
+        <div class="flow" id="flow">
+          <div class="frow three" id="fr0"></div>
+          <svg class="arr arr3" viewBox="0 0 300 44" preserveAspectRatio="none" aria-hidden="true">
+            <line x1="50" y1="2" x2="146" y2="38" vector-effect="non-scaling-stroke"/><line x1="150" y1="2" x2="150" y2="38" vector-effect="non-scaling-stroke"/><line x1="250" y1="2" x2="154" y2="38" vector-effect="non-scaling-stroke"/>
+            <polygon points="143,34 157,34 150,44"/></svg>
+          <div class="arrm" aria-hidden="true">↓</div>
+          <div class="frow" id="fr1"></div>
+        </div>
         <div class="actions">
           <button class="btn main" id="checkBtn">Check proof</button>
           <button class="btn" id="hintBtn">Hint</button>
@@ -153,7 +174,7 @@ footer button{background:none;border:none;color:var(--muted);text-decoration:und
   <footer><span>Reasons you can use: Given, Reflexive property, Vertical angles, SSS, SAS, ASA, AAS, HL.</span><button id="resetBtn">Reset my scores</button></footer>
 </div>
 <script>
-const KEY='proof-puzzles-v1';
+const KEY='proof-flow-v1';
 let stats={1:{c:0,s:0},2:{c:0,s:0}}, level=1;
 try{const o=JSON.parse(localStorage.getItem(KEY));if(o&&o.stats){stats=o.stats;level=o.level||1;}}catch(e){}
 function save(){try{localStorage.setItem(KEY,JSON.stringify({stats,level}))}catch(e){}}
@@ -266,7 +287,7 @@ function genSeparate(type){
   const pool=[];[[0,1],[1,2],[0,2]].forEach(([i,j])=>{if(!used.has([i,j].join('')))pool.push(S(i,j));});
   V.forEach(v=>{if(!used.has('a'+v))pool.push(Ag(v));});
   const wrongOrder=pick([['D','F','E'],['E','D','F'],['F','E','D']]);
-  return {fig,parts,type,distract:[pick(pool)],
+  return {fig,parts,type,distract:[pick(pool)],pool,
     concl:{id:'C',html:'△ABC ≅ △DEF'},wrongConcl:{id:'W',html:`△ABC ≅ △${wrongOrder.join('')}`},
     match:'A ↔ D, B ↔ E, C ↔ F',prove:'△ABC ≅ △DEF'};
 }
@@ -288,7 +309,7 @@ function genKite(type){
   const all={sAC,sBC,aA:aA_,aB:aB_,aC};
   use.forEach(k=>parts.push(all[k])); parts.push(refl);
   Object.keys(all).forEach(k=>{if(!use.includes(k)&&!(type==='HL'&&k==='aC'))pool.push(all[k]);});
-  return {fig,parts,type,distract:[pick(pool)],concl:{id:'C',html:'△ABC ≅ △ABD'},wrongConcl:{id:'W',html:'△ABC ≅ △BAD'},
+  return {fig,parts,type,distract:[pick(pool)],pool,concl:{id:'C',html:'△ABC ≅ △ABD'},wrongConcl:{id:'W',html:'△ABC ≅ △BAD'},
     match:'A ↔ A, B ↔ B, C ↔ D',prove:'△ABC ≅ △ABD'};
 }
 function genBowtie(type){
@@ -307,7 +328,7 @@ function genBowtie(type){
   if(type==='AAS'){if(Math.random()<.5){use=['aA','sBE'];mk.aA(1);mk.sBE(1);}else{use=['aB','sAE'];mk.aB(1);mk.sAE(1);}}
   const parts=use.map(k=>all[k]); parts.push(vert);
   const pool=Object.keys(all).filter(k=>!use.includes(k)).map(k=>all[k]);
-  return {fig,parts,type,distract:[pick(pool)],concl:{id:'C',html:'△ABE ≅ △CDE'},wrongConcl:{id:'W',html:'△ABE ≅ △DCE'},
+  return {fig,parts,type,distract:[pick(pool)],pool,concl:{id:'C',html:'△ABE ≅ △CDE'},wrongConcl:{id:'W',html:'△ABE ≅ △DCE'},
     match:'A ↔ C, B ↔ D, E ↔ E',prove:'△ABE ≅ △CDE'};
 }
 function generate(lv){
@@ -316,13 +337,16 @@ function generate(lv){
 }
 
 // ---------- state ----------
-let prob,rows,stmts,shuffleOrder=[],selected=null,solved=false,firstTry=true;
+let prob,rows,stmts,shuffleOrder=[],selected=null,solved=false,firstTry=true,target,decoy;
 const byId=id=>stmts.find(s=>s.id===id);
+const NODE=['Fact','Fact','Fact','Triangles','Prove'];
 function newProblem(){
   prob=generate(level);
-  stmts=[...prob.parts,...prob.distract,prob.concl,prob.wrongConcl];
+  const tp=pick(prob.pool); target={id:'T',html:tp.html,reason:'cpctc'};
+  decoy=pick(prob.pool.filter(p=>p!==tp));
+  stmts=[...prob.parts,decoy,prob.concl,prob.wrongConcl];
   shuffleOrder=shuffle(stmts.map(s=>s.id));
-  const n=prob.parts.length+1; rows=Array.from({length:n},()=>({s:null,r:null}));
+  rows=Array.from({length:4},()=>({s:null,r:null}));
   selected=null;solved=false;firstTry=true;
   draw(prob.fig);
   const givens=prob.parts.filter(p=>p.reason==='given').map(p=>p.html);
@@ -330,22 +354,25 @@ function newProblem(){
   $('feedback').className='feedback';render();
 }
 function placedIds(){return rows.map(r=>r.s).filter(Boolean);}
+function mkSlot(i,k){
+  const r=rows[i],slot=document.createElement('div');slot.className='slot '+(k==='s'?'st':'rs');slot.dataset.row=i;slot.dataset.kind=k;slot.tabIndex=0;slot.setAttribute('role','button');
+  const nm=i<3?`Fact ${i+1}`:'Prove';
+  slot.setAttribute('aria-label',`${nm} ${k==='s'?'statement':'reason'}`);
+  if(r[k]) slot.appendChild(k==='s'?blockS(byId(r[k]),{row:i}):blockR(r[k],{row:i}));
+  else slot.innerHTML=`<span class="ph">${k==='s'?'statement':'reason'}</span>`;
+  if(selected&&selected.kind===k)slot.classList.add('armed');
+  slot.addEventListener('click',e=>{if(e.target.closest('.block'))return;tapSlot(i,k);});
+  slot.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();tapSlot(i,k);}});
+  return slot;
+}
 function render(){
-  const tb=$('rows');tb.innerHTML='';
+  ['fr0','fr1'].forEach(id=>$(id).innerHTML='');
   rows.forEach((r,i)=>{
-    const tr=document.createElement('tr');
-    tr.innerHTML=`<td class="n">${i+1}</td><td></td><td></td><td class="mark" id="mk${i}"></td>`;
-    ['s','r'].forEach((k,ci)=>{
-      const slot=document.createElement('div');slot.className='slot';slot.dataset.row=i;slot.dataset.kind=k;slot.tabIndex=0;slot.setAttribute('role','button');
-      slot.setAttribute('aria-label',`Row ${i+1} ${k==='s'?'statement':'reason'}`);
-      if(r[k]) slot.appendChild(k==='s'?blockS(byId(r[k]),{row:i}):blockR(r[k],{row:i}));
-      else slot.innerHTML=`<span class="ph">${k==='s'?'statement':'reason'}</span>`;
-      if(selected&&selected.kind===k)slot.classList.add('armed');
-      slot.addEventListener('click',e=>{if(e.target.closest('.block'))return;tapSlot(i,k);});
-      slot.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();tapSlot(i,k);}});
-      tr.children[ci+1].appendChild(slot);
-    });
-    tb.appendChild(tr);
+    const n=document.createElement('div');n.className='node'+(i===3?' goal':'');
+    const lab=i<3?`Fact ${i+1}`:'What you’re proving';
+    n.innerHTML=`<div class="lab"><span>${lab}</span><span class="mark" id="mk${i}"></span></div>`;
+    n.appendChild(mkSlot(i,'s'));n.appendChild(mkSlot(i,'r'));
+    $(i<3?'fr0':'fr1').appendChild(n);
   });
   const ps=$('pileS');ps.innerHTML='';const used=placedIds();
   shuffleOrder.filter(id=>!used.includes(id)).forEach(id=>ps.appendChild(blockS(byId(id),{})));
@@ -432,31 +459,36 @@ function onUp(e){
 }
 
 // ---------- checking ----------
+const SHORT=['SSS','SAS','ASA','AAS','HL'];
+function whyReason(st){return {given:`${st.html} is listed in the Given, so its reason is <i>Given</i>.`,refl:`${st.html} is a side both triangles share, so its reason is <i>Reflexive property</i>.`,vert:`${st.html} are vertical angles, so the reason is <i>Vertical angles</i>.`}[st.reason];}
 function check(){
   if(solved){fresh();return;}
   clearMarks();
-  const msgs=[],bad=new Set(),n=rows.length;
+  const msgs=[],bad=new Set();
   const slotEl=(i,k)=>document.querySelector(`.slot[data-row="${i}"][data-kind="${k}"]`);
-  const flag=(i,k,m)=>{bad.add(i);slotEl(i,k).classList.add('err');if(m)msgs.push(`<li><b>Row ${i+1}:</b> ${m}</li>`);};
+  const nm=i=>i<3?`Fact ${i+1}`:'Bottom bubble';
+  const flag=(i,k,m)=>{bad.add(i);slotEl(i,k).classList.add('err');if(m)msgs.push(`<li><b>${nm(i)}:</b> ${m}</li>`);};
+  const ok=i=>{slotEl(i,'s').classList.add('ok');slotEl(i,'r').classList.add('ok');};
   rows.forEach((r,i)=>{
     if(!r.s||!r.r){flag(i,!r.s?'s':'r',`fill in the ${!r.s&&!r.r?'statement and reason':!r.s?'statement':'reason'}.`);return;}
     const st=byId(r.s);
-    if(r.s==='W'){flag(i,'s',`check the order of the letters. Corresponding vertices must line up: ${prob.match}.`);return;}
-    if(r.s==='C'){
-      if(i!==n-1){flag(i,'s','the triangle congruence goes in the last row, after the parts that prove it.');return;}
-      if(r.r!==prob.type){flag(i,'r',`${RNAME[r.r]} doesn’t fit these parts. ${SHORTCUT_TIP[prob.type].replace(/, so the shortcut is \w+\./,'.')} Which shortcut is that?`);return;}
-      slotEl(i,'s').classList.add('ok');slotEl(i,'r').classList.add('ok');return;
+    if(i<3){
+      if(r.s==='C'||r.s==='W'){flag(i,'s','the triangle congruence goes in the bottom bubble, where the three arrows meet.');return;}
+      if(!prob.parts.includes(st)){flag(i,'s',`nothing in the givens or the figure shows ${st.html}. Take it out.`);return;}
+      if(r.r!==st.reason){
+        const w=whyReason(st);
+        flag(i,'r',SHORT.includes(r.r)?`a shortcut like ${RNAME[r.r]} only proves triangles congruent. ${w}`:w);return;}
+      ok(i);return;
     }
-    if(!prob.parts.includes(st)){flag(i,'s',`nothing in the givens or the figure shows ${st.html}. Take it out.`);return;}
-    if(r.r!==st.reason){
-      const why={given:`${st.html} is listed in the Given, so its reason is <i>Given</i>.`,refl:`${st.html} is a side both triangles share, so its reason is <i>Reflexive property</i>.`,vert:`${st.html} are vertical angles, so the reason is <i>Vertical angles</i>.`}[st.reason];
-      flag(i,'r',['SSS','SAS','ASA','AAS','HL'].includes(r.r)?`a shortcut like ${RNAME[r.r]} only proves triangles congruent. ${why}`:why);return;
+    if(i===3){
+      if(r.s==='W'){flag(i,'s',`check the order of the letters. Corresponding vertices must line up: ${prob.match}.`);return;}
+      if(r.s!=='C'){flag(i,'s','the bottom bubble should say the two triangles are congruent. The three facts above prove it.');return;}
+      if(r.r!==prob.type){flag(i,'r',`${RNAME[r.r]} doesn’t fit these facts. ${SHORTCUT_TIP[prob.type].replace(/, so the shortcut is \w+\./,'.')} Which shortcut is that?`);return;}
+      ok(i);return;
     }
-    slotEl(i,'s').classList.add('ok');slotEl(i,'r').classList.add('ok');
+    ok(i);
   });
-  // last row must be the conclusion
-  if(rows[n-1].s&&rows[n-1].s!=='C'&&rows[n-1].s!=='W'&&!bad.has(n-1)){flag(n-1,'s','the last row should say the triangles are congruent.');}
-  const missing=prob.parts.filter(p=>!placedIds().includes(p.id));
+  const missing=prob.parts.filter(p=>!rows.slice(0,3).some(r=>r.s===p.id));
   if(missing.length&&!msgs.length) msgs.push(`<li>You still need to show ${missing.map(p=>p.html).join(' and ')}.</li>`);
   rows.forEach((r,i)=>{const m=$('mk'+i);m.textContent=bad.has(i)?'✗':(r.s&&r.r?'✓':'');m.style.color=bad.has(i)?'var(--bad)':'var(--good)';});
   const f=$('feedback');
@@ -473,20 +505,15 @@ function check(){
 function hint(){
   if(solved)return;
   firstTry=false;stats[level].s=0;save();
-  // fill the first row that is wrong or empty with a correct step
-  const need=[...prob.parts,prob.concl];
-  const correctPlaced=new Set();
-  rows.forEach((r,i)=>{const st=r.s&&byId(r.s);if(st&&prob.parts.includes(st)&&r.r===st.reason&&i<rows.length-1)correctPlaced.add(st.id);});
-  let i=rows.findIndex((r,idx)=>{const st=r.s&&byId(r.s);if(idx===rows.length-1)return !(r.s==='C'&&r.r===prob.type);return !(st&&prob.parts.includes(st)&&r.r===st.reason);});
+  const goodFact=i=>{const st=rows[i].s&&byId(rows[i].s);return st&&prob.parts.includes(st)&&rows[i].r===st.reason;};
+  let i=-1,step=null,reason=null;
+  for(let k=0;k<3&&i<0;k++)if(!goodFact(k)){i=k;const have=new Set([0,1,2].filter(goodFact).map(j=>rows[j].s));step=prob.parts.find(p=>!have.has(p.id));reason=step.reason;}
+  if(i<0&&!(rows[3].s==='C'&&rows[3].r===prob.type)){i=3;step=prob.concl;reason=prob.type;}
   if(i<0)return;
-  let step=i===rows.length-1?prob.concl:prob.parts.find(p=>!correctPlaced.has(p.id));
-  if(!step)step=prob.concl;
-  // remove that statement from any other row
   rows.forEach(r=>{if(r.s===step.id)r.s=null;});
-  if(step===prob.concl){i=rows.length-1;}
-  rows[i].s=step.id;rows[i].r=step===prob.concl?prob.type:step.reason;
-  render();
-  const f=$('feedback');f.className='feedback show info';f.innerHTML=`<h3>Hint</h3><p>Row ${i+1} is filled in for you. Hints reset your first-try streak.</p>`;
+  rows[i].s=step.id;rows[i].r=reason;render();
+  const nm=i<3?`Fact ${i+1}`:'The bottom bubble';
+  const f=$('feedback');f.className='feedback show info';f.innerHTML=`<h3>Hint</h3><p>${nm} is filled in for you. Hints reset your first-try streak.</p>`;
 }
 
 // ---------- wiring ----------

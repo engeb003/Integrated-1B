@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Partner Code Breaker</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#f3f0fa; --panel:#ffffff; --ink:#1c1830; --muted:#5f5a78; --line:#d8d2ea;
+  --pa:#c2410c; --pas:#fdebdd; --pb:#2563eb; --pbs:#dfe9fd; --acc:#6d28d9; --accs:#ece4fb;
+  --good:#1f7a52; --goods:#d9efe4; --bad:#b4372b; --bads:#f8e0dc; --warn:#9a6a00; --warns:#fbefd2;
+  --font:'Lexend','Segoe UI',system-ui,sans-serif;
+  color-scheme:light; box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#13111c; --panel:#1d1a2b; --ink:#ece9f6; --muted:#a7a1c2; --line:#353049;
+    --pa:#fb923c; --pas:#3d2614; --pb:#7fa8f8; --pbs:#1b2a4d; --acc:#b69cf5; --accs:#2c2245;
+    --good:#5fd09a; --goods:#173a2b; --bad:#f2918a; --bads:#46201d; --warn:#f0c35a; --warns:#3d3014;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#13111c; --panel:#1d1a2b; --ink:#ece9f6; --muted:#a7a1c2; --line:#353049;
+  --pa:#fb923c; --pas:#3d2614; --pb:#7fa8f8; --pbs:#1b2a4d; --acc:#b69cf5; --accs:#2c2245;
+  --good:#5fd09a; --goods:#173a2b; --bad:#f2918a; --bads:#46201d; --warn:#f0c35a; --warns:#3d3014;
+  color-scheme:dark;
+}
+*,*::before,*::after{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--font);font-size:17px;line-height:1.5}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.wrap{max-width:760px;margin:0 auto;padding:22px 18px 48px}
+.backlink{display:inline-flex;align-items:center;gap:6px;font-weight:600;font-size:15px;color:var(--muted);text-decoration:none;margin-bottom:8px;border:2px solid var(--line);border-radius:999px;padding:4px 12px;background:var(--panel)}
+.backlink:hover{color:var(--ink);border-color:var(--ink)}
+h1{font-size:clamp(28px,5vw,40px);font-weight:800;margin:0 0 4px;letter-spacing:-.015em}
+.intro{margin:0 0 18px;color:var(--muted)}
+.card{background:var(--panel);border:2.5px solid var(--line);border-radius:20px;padding:20px 22px}
+.card + .card{margin-top:14px}
+.card h2{margin:0 0 6px;font-size:21px}
+.card p{margin:6px 0}
+.rules{margin:8px 0 0;padding-left:22px}
+.rules li{margin:5px 0}
+.sets{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin:12px 0}
+@media (max-width:520px){.sets{grid-template-columns:1fr}}
+.set{text-align:left;border:2.5px solid var(--line);background:var(--panel);border-radius:14px;padding:11px 14px}
+.set b{display:block;font-size:17px}
+.set span{font-size:14px;color:var(--muted)}
+.set[aria-pressed="true"]{border-color:var(--acc);background:var(--accs)}
+.btn{border:2.5px solid var(--line);background:var(--panel);border-radius:12px;padding:10px 18px;font-weight:700}
+.btn.main{background:var(--acc);border-color:var(--acc);color:var(--panel)}
+.btn:hover:not(:disabled){border-color:var(--acc)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.codein{width:170px;padding:10px 12px;border:2.5px solid var(--line);border-radius:12px;background:var(--bg);font-size:26px;font-weight:800;letter-spacing:.2em;text-transform:uppercase;text-align:center}
+.codein:focus{border-color:var(--acc)}
+.err{color:var(--bad);font-weight:600;font-size:15px;min-height:22px;margin:6px 0 0}
+.or{color:var(--muted);font-weight:700;text-align:center;margin:14px 0;font-size:15px}
+/* game */
+.topbar{display:flex;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:12px}
+.role{font-weight:800;border-radius:999px;padding:5px 14px;color:var(--panel);background:var(--rc)}
+.codechip{font-weight:800;letter-spacing:.12em;border:2.5px dashed var(--line);border-radius:10px;padding:3px 10px}
+.dots{display:flex;gap:6px;margin-left:auto}
+.dot{width:16px;height:16px;border-radius:50%;border:2.5px solid var(--rc);background:transparent}
+.dot.done{background:var(--rc)}
+.dot.cur{box-shadow:0 0 0 3px var(--rcs)}
+.game{border-color:var(--rc)}
+.rtitle{font-size:14px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;margin:0}
+.task{font-size:20px;font-weight:700;margin:4px 0 12px}
+.info{background:var(--rcs);border:2.5px solid var(--rc);border-radius:14px;padding:12px 16px;margin:0 0 12px}
+.info .lab{font-size:13px;font-weight:800;color:var(--rc);text-transform:uppercase;letter-spacing:.06em}
+.info .val{font-size:clamp(21px,4.5vw,27px);font-weight:700;line-height:1.45;font-variant-numeric:tabular-nums}
+.info .val i{font-style:italic;font-weight:600}
+.info .val div{margin:2px 0}
+.ask{background:var(--bg);border:2px dashed var(--line);border-radius:14px;padding:10px 16px;margin:0 0 14px;color:var(--muted);font-size:15px}
+.ask b{color:var(--ink)}
+.ans{display:flex;flex-wrap:wrap;align-items:center;gap:6px;font-size:22px;font-weight:700}
+.ans input{width:86px;padding:6px 8px;border:2.5px solid var(--line);border-radius:10px;background:var(--bg);font-size:22px;font-weight:700;text-align:center}
+.ans input:focus{border-color:var(--rc)}
+.choices{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.choice{border:2.5px solid var(--line);background:var(--panel);border-radius:12px;padding:10px 6px;font-weight:800;font-size:18px}
+.choice:hover{border-color:var(--rc)}
+.fb{margin-top:14px;border-radius:14px;padding:12px 16px;display:none}
+.fb.show{display:block}
+.fb.good{background:var(--goods);border:2px solid var(--good)}
+.fb.bad{background:var(--bads);border:2px solid var(--bad)}
+.fb.info{background:var(--warns);border:2px solid var(--warn)}
+.fb h3{margin:0 0 4px;font-size:19px}
+.fb p{margin:4px 0}
+.actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+.ov{text-decoration:overline}
+/* word */
+.wordbox{margin-top:14px;text-align:center}
+.wordlab{font-size:13px;font-weight:800;color:var(--muted);text-transform:uppercase;letter-spacing:.08em}
+.word{display:flex;justify-content:center;flex-wrap:wrap;gap:6px;margin-top:6px}
+.tile{width:42px;height:50px;border-radius:10px;border:2.5px solid var(--rc);display:grid;place-items:center;font-size:26px;font-weight:800;color:var(--rc);background:var(--panel)}
+.tile.on{background:var(--rc);color:var(--panel);animation:flip .45s ease both}
+@keyframes flip{from{transform:rotateX(90deg)}to{transform:rotateX(0)}}
+.final{text-align:center}
+.final .big{font-size:clamp(40px,10vw,64px);font-weight:800;letter-spacing:.04em;color:var(--rc);margin:6px 0}
+.final .blank{display:inline-block;border-bottom:4px solid var(--muted);min-width:4.5ch;color:var(--muted)}
+.final .phrase{font-size:clamp(20px,4.5vw,26px);font-weight:700;margin:4px 0 12px}
+@media (max-width:520px){.tile{width:34px;height:42px;font-size:21px}.choices{grid-template-columns:repeat(2,1fr)}}
+@media (prefers-reduced-motion: reduce){.tile.on{animation:none}}
+footer{margin-top:16px;color:var(--muted);font-size:14px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <a class="backlink" href="../">← All activities</a>
+  <h1>Partner Code Breaker</h1>
+  <p class="intro">You and a partner each get <b>half</b> of every problem. Talk it out, solve 5 problems together, and unlock a secret two-word phrase to say to your teacher.</p>
+
+  <div id="lobby">
+    <section class="card">
+      <h2>How it works</h2>
+      <ol class="rules">
+        <li>Each partner uses their own device. One partner <b>starts</b> a game, the other <b>joins</b> with the code.</li>
+        <li>Your screen only shows your half of the problem. <b>Read it out loud</b> to your partner. No showing screens!</li>
+        <li>You <b>both</b> type the answer. Each right answer reveals letters of your secret word.</li>
+        <li>After 5 problems, each of you has one word. Say the full phrase to your teacher together.</li>
+      </ol>
+    </section>
+    <section class="card" id="startCard">
+      <h2>Partner A: start a game</h2>
+      <p>Pick what to practice:</p>
+      <div class="sets" id="sets"></div>
+      <button class="btn main" id="startBtn">Start game</button>
+      <p class="or">OR</p>
+      <h2>Partner B: join a game</h2>
+      <p>Type the code on your partner’s screen.</p>
+      <div class="row"><input class="codein" id="joinCode" maxlength="4" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="Game code"><button class="btn main" id="joinBtn">Join</button></div>
+      <p class="err" id="joinErr" role="alert"></p>
+    </section>
+    <section class="card" id="resumeCard" hidden>
+      <h2>Keep going?</h2>
+      <p id="resumeText"></p>
+      <div class="row"><button class="btn main" id="resumeBtn">Continue</button><button class="btn" id="discardBtn">Start over</button></div>
+    </section>
+  </div>
+
+  <div id="gameView" hidden>
+    <div class="topbar">
+      <span class="role" id="roleChip"></span>
+      <span>Code <span class="codechip" id="codeChip"></span></span>
+      <div class="dots" id="dots" aria-label="Progress"></div>
+    </div>
+    <section class="card game" id="gameCard"></section>
+    <footer>Stay on the same problem as your partner. When you both get it, tap <b>Next problem</b> together. <button class="btn" id="quitBtn" style="padding:4px 10px;font-size:14px;margin-left:6px">Leave game</button></footer>
+  </div>
+</div>
+
+<script>
+const KEY='partner-code-breaker-v1';
+const $=id=>document.getElementById(id);
+const M='−';
+const n=v=>v<0?M+Math.abs(v):String(v);
+const pt=p=>`(${n(p[0])}, ${n(p[1])})`;
+const ALPH='ABCDEFGHJKMNPQRSTUVWXYZ';
+const SETS=[
+  {k:'M',name:'Mixed',desc:'Systems, coordinates, and triangles'},
+  {k:'S',name:'Systems of Equations',desc:'Each partner gets one equation'},
+  {k:'C',name:'Distance & Midpoint',desc:'Each partner gets one point'},
+  {k:'T',name:'Congruent Triangles',desc:'Each partner gets some of the facts'}];
+const ADJ=['BRAVE','CLEVER','COSMIC','DIZZY','FEARLESS','FROSTY','FUZZY','GOLDEN','GROOVY','JOLLY','JUMBO','LUCKY','MIGHTY','NOBLE','PLUCKY','ROYAL','SILLY','SNEAKY','SPARKY','STORMY','SUNNY','TURBO','WACKY','ZIPPY'];
+const NOUN=['BADGER','BANJO','COMET','DRAGON','GECKO','HAMSTER','KOALA','LLAMA','MANGO','NACHO','NARWHAL','NOODLE','OTTER','PANDA','PENGUIN','PICKLE','PIRATE','PRETZEL','ROCKET','TOUCAN','WAFFLE','WALRUS','WIZARD','YETI'];
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate();};
+
+// seeded random
+function hashStr(s){let h=1779033703^s.length;for(let i=0;i<s.length;i++){h=Math.imul(h^s.charCodeAt(i),3432918353);h=h<<13|h>>>19;}return h>>>0;}
+function rng(seed){let a=seed>>>0;return()=>{a=a+0x6D2B79F5>>>0;let t=a;t=Math.imul(t^t>>>15,t|1);t^=t+Math.imul(t^t>>>7,t|61);return((t^t>>>14)>>>0)/4294967296;};}
+let R=Math.random;
+const RI=(a,b)=>a+Math.floor(R()*(b-a+1));
+const NZ=(a,b)=>{let v;do{v=RI(a,b)}while(v===0);return v;};
+const pick=a=>a[Math.floor(R()*a.length)];
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(R()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
+
+// equation text
+function term(c,v,first){if(c===0)return '';const a=Math.abs(c),co=a===1?'':a;return first?(c<0?M:'')+co+`<i>${v}</i>`:(c<0?` ${M} `:' + ')+co+`<i>${v}</i>`;}
+const cst=(c)=>c===0?'':(c<0?` ${M} ${Math.abs(c)}`:` + ${c}`);
+const std=(a,b,c)=>{const s=term(a,'x',true);return s+term(b,'y',!s)+' = '+n(c);};
+const slope=(m,b)=>`<i>y</i> = `+term(m,'x',true)+cst(b);
+
+// ---------- round generators: return {kind,title,task,A:{lab,val},B:{lab,val},ask,answer}
+function rSystem(){
+  const x=RI(-6,6),y=RI(-6,6);
+  const mk=()=>{if(R()<.4){const m=NZ(-4,4);return {html:slope(m,y-m*x),co:[-m,1]};}let a,b;do{a=NZ(-5,5);b=NZ(-5,5)}while(false);return {html:std(a,b,a*x+b*y),co:[a,b]};};
+  let e1,e2;do{e1=mk();e2=mk();}while(e1.co[0]*e2.co[1]-e2.co[0]*e1.co[1]===0);
+  return {kind:'pair',title:'Solve the system',task:'Solve the system of equations. Each of you has one equation.',
+    A:{lab:'Equation 1',val:e1.html},B:{lab:'Equation 2',val:e2.html},
+    ask:'Tell your partner your equation and write theirs down. Then solve together.',ans:[x,y],ansLab:'(x, y)'};
+}
+function rMidpoint(){
+  let A,B;do{A=[RI(-9,9),RI(-9,9)];B=[RI(-9,9),RI(-9,9)];}while((A[0]+B[0])%2||(A[1]+B[1])%2||(A[0]===B[0]&&A[1]===B[1]));
+  return {kind:'pair',title:'Midpoint',task:'Find the midpoint of segment AB.',
+    A:{lab:'Point A',val:'A'+pt(A)},B:{lab:'Point B',val:'B'+pt(B)},
+    ask:'Tell your partner your point, then average the x’s and average the y’s.',ans:[(A[0]+B[0])/2,(A[1]+B[1])/2],ansLab:'M = (x, y)'};
+}
+function rEndpoint(){
+  let A,Mp,B;do{A=[RI(-8,8),RI(-8,8)];Mp=[RI(-5,5),RI(-5,5)];B=[2*Mp[0]-A[0],2*Mp[1]-A[1]];}while(A[0]===Mp[0]||A[1]===Mp[1]||Math.abs(B[0])>12||Math.abs(B[1])>12);
+  return {kind:'pair',title:'Missing endpoint',task:'M is the midpoint of segment AB. Find point B.',
+    A:{lab:'Endpoint A',val:'A'+pt(A)},B:{lab:'Midpoint M',val:'M'+pt(Mp)},
+    ask:'Share your point. B is as far past M as A is before it.',ans:B,ansLab:'B = (x, y)'};
+}
+function rDistance(){
+  let A,B,d;do{const t=pick([[3,4,5],[6,8,10],[5,12,13],[8,6,10],[4,3,5],[12,5,13]]);const dx=t[0]*pick([1,-1]),dy=t[1]*pick([1,-1]);A=[RI(-8,8),RI(-8,8)];B=[A[0]+dx,A[1]+dy];d=t[2];}while([...A,...B].some(v=>Math.abs(v)>10));
+  return {kind:'num',title:'Distance',task:'Find the distance between A and B.',
+    A:{lab:'Point A',val:'A'+pt(A)},B:{lab:'Point B',val:'B'+pt(B)},
+    ask:'Share your point. Find the change in x and in y, then use the Pythagorean theorem.',ans:d,ansLab:'d ='};
+}
+const SHORT=['SSS','SAS','ASA','AAS','HL','Not enough info'];
+function rTriangle(){
+  const L1='ABC',L2='DEF',V=[0,1,2],oth=v=>V.filter(x=>x!==v);
+  const S=(i,j)=>`<span class="ov">${L1[i]}${L1[j]}</span> ≅ <span class="ov">${L2[i]}${L2[j]}</span>`;
+  const Ag=v=>`∠${L1[v]} ≅ ∠${L2[v]}`;
+  const type=pick(['SSS','SAS','ASA','AAS','HL','NEI','NEI']);let facts=[],ans=type;
+  if(type==='SSS')facts=[S(0,1),S(1,2),S(2,0)];
+  if(type==='SAS'){const v=RI(0,2),[p,q]=oth(v);facts=[S(v,p),Ag(v),S(v,q)];}
+  if(type==='ASA'){const [i,j]=shuffle(V);facts=[Ag(i),S(i,j),Ag(j)];}
+  if(type==='AAS'){const [i,j,k]=shuffle(V);facts=[Ag(i),Ag(j),S(pick([i,j]),k)];}
+  if(type==='HL'){const r=RI(0,2),[p,q]=oth(r);facts=[`∠${L1[r]} and ∠${L2[r]} are right angles`,S(p,q),S(r,pick([p,q]))];}
+  if(type==='NEI'){ans='Not enough info';if(R()<.6){const v=RI(0,2),[p,q]=oth(v),adj=pick([p,q]);facts=[Ag(v),S(v,adj),S(p,q)];}else facts=[Ag(0),Ag(1),Ag(2)];}
+  facts=shuffle(facts);const k=R()<.5?1:2;
+  return {kind:'choice',title:'Congruent triangles',task:'Can you prove △ABC ≅ △DEF? Which shortcut?',
+    A:{lab:'Your facts',val:facts.slice(0,k).map(f=>`<div>${f}</div>`).join('')},B:{lab:'Your facts',val:facts.slice(k).map(f=>`<div>${f}</div>`).join('')},
+    ask:'Read your facts to your partner. Sketch both triangles and mark everything you know.',ans};
+}
+const PLAN={M:[rSystem,rMidpoint,rTriangle,rDistance,rTriangle],S:[rSystem,rSystem,rSystem,rSystem,rSystem],C:[rMidpoint,rDistance,rEndpoint,rDistance,rMidpoint],T:[rTriangle,rTriangle,rTriangle,rTriangle,rTriangle]};
+
+function buildGame(code){
+  R=rng(hashStr(code+'|'+today()));
+  const rounds=PLAN[code[0]].map(f=>f());
+  const words=[pick(ADJ),pick(NOUN)];
+  R=Math.random;
+  return {rounds,words};
+}
+function newCode(setK){let c=setK;for(let i=0;i<3;i++)c+=ALPH[Math.floor(Math.random()*ALPH.length)];return c;}
+
+// ---------- state ----------
+let st=null, G=null;
+function save(){try{localStorage.setItem(KEY,JSON.stringify({...st,day:today()}))}catch(e){}}
+function load(){try{const o=JSON.parse(localStorage.getItem(KEY));if(o&&o.code&&o.day===today())return o;}catch(e){}return null;}
+function clearSave(){try{localStorage.removeItem(KEY)}catch(e){}}
+
+// lobby
+let chosen='M';
+function renderSets(){$('sets').innerHTML=SETS.map(s=>`<button class="set" data-k="${s.k}" aria-pressed="${s.k===chosen}"><b>${s.name}</b><span>${s.desc}</span></button>`).join('');
+  document.querySelectorAll('.set').forEach(b=>b.onclick=()=>{chosen=b.dataset.k;renderSets();});}
+function begin(code,role){st={code,role,round:0,solved:[false,false,false,false,false]};G=buildGame(code);save();showGame();}
+$('startBtn').onclick=()=>begin(newCode(chosen),'A');
+$('joinBtn').onclick=()=>{
+  const c=$('joinCode').value.trim().toUpperCase().replace(/[^A-Z]/g,'');
+  if(c.length!==4||!PLAN[c[0]]||[...c.slice(1)].some(ch=>!ALPH.includes(ch))){$('joinErr').textContent='That code doesn’t look right. Check the 4 letters on your partner’s screen.';return;}
+  $('joinErr').textContent='';begin(c,'B');
+};
+$('joinCode').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();$('joinBtn').click();}});
+$('resumeBtn').onclick=()=>{G=buildGame(st.code);showGame();};
+$('discardBtn').onclick=()=>{clearSave();st=null;$('resumeCard').hidden=true;$('startCard').hidden=false;};
+$('quitBtn').onclick=()=>{if(!confirm('Leave this game? Your progress will be lost.'))return;clearSave();st=null;G=null;$('gameView').hidden=true;$('lobby').hidden=false;$('resumeCard').hidden=true;$('startCard').hidden=false;};
+
+// ---------- game ----------
+function showGame(){
+  $('lobby').hidden=true;$('gameView').hidden=false;
+  const r=st.role;document.body.style.setProperty('--rc',`var(--p${r.toLowerCase()})`);document.body.style.setProperty('--rcs',`var(--p${r.toLowerCase()}s)`);
+  $('roleChip').textContent='Partner '+r;$('codeChip').textContent=st.code;
+  render();
+}
+function myWord(){return G.words[st.role==='A'?0:1];}
+function lettersShown(){const w=myWord(),k=st.solved.filter(Boolean).length;return Math.round(w.length*k/5);}
+function wordHtml(newly){
+  const w=myWord(),show=lettersShown();
+  return `<div class="wordbox"><div class="wordlab">Your secret word</div><div class="word">${[...w].map((ch,i)=>`<span class="tile ${i<show?'on':''}" style="${i<show&&newly&&i>=newly?`animation-delay:${(i-newly)*.08}s`:'animation:none'}">${i<show?ch:''}</span>`).join('')}</div></div>`;
+}
+function render(prevShown){
+  $('dots').innerHTML=st.solved.map((s,i)=>`<span class="dot ${s?'done':''} ${i===st.round&&st.round<5?'cur':''}" title="Problem ${i+1}"></span>`).join('');
+  const card=$('gameCard');
+  if(st.round>=5){
+    const w=myWord(),first=st.role==='A';
+    card.innerHTML=`<div class="final"><p class="rtitle">Code cracked!</p><div class="big">${w}</div>
+      <p>Your partner has the other word. Put them together:</p>
+      <p class="phrase">${first?`${w} <span class="blank">??????</span>`:`<span class="blank">??????</span> ${w}`}</p>
+      <p>Walk up to your teacher <b>with your partner</b> and say the full phrase. Partner A’s word goes first.</p>
+      <div class="actions" style="justify-content:center"><button class="btn" id="againBtn">Play another game</button></div></div>`;
+    $('againBtn').onclick=()=>{clearSave();st=null;G=null;$('gameView').hidden=true;$('lobby').hidden=false;$('resumeCard').hidden=true;$('startCard').hidden=false;};
+    return;
+  }
+  const q=G.rounds[st.round],mine=st.role==='A'?q.A:q.B,solved=st.solved[st.round];
+  let ans='';
+  if(q.kind==='pair')ans=`<div class="ans">${q.ansLab.split('(')[0]}( <input id="ax" inputmode="decimal" autocomplete="off" aria-label="x"> , <input id="ay" inputmode="decimal" autocomplete="off" aria-label="y"> )</div>`;
+  if(q.kind==='num')ans=`<div class="ans">${q.ansLab} <input id="ax" inputmode="decimal" autocomplete="off" aria-label="answer"></div>`;
+  if(q.kind==='choice')ans=`<div class="choices">${SHORT.map(s=>`<button class="choice" data-c="${s}">${s}</button>`).join('')}</div>`;
+  card.innerHTML=`<p class="rtitle">Problem ${st.round+1} of 5 · ${q.title}</p><p class="task">${q.task}</p>
+    <div class="info"><div class="lab">${mine.lab} (only you can see this)</div><div class="val">${mine.val}</div></div>
+    <div class="ask">🗣️ <b>Talk:</b> ${q.ask}</div>
+    ${solved?'':ans}
+    ${solved?'':'<div class="actions">'+(q.kind==='choice'?'':'<button class="btn main" id="checkBtn">Check</button>')+'</div>'}
+    <div class="fb" id="fb" role="status" aria-live="polite"></div>
+    ${solved?'<div class="actions"><button class="btn main" id="nextBtn">Next problem →</button></div>':''}
+    ${wordHtml(prevShown)}`;
+  if(solved){fb('good',`<h3>Solved!</h3><p>Make sure your partner got it too, then go to the next problem together.</p>`);$('nextBtn').onclick=()=>{st.round++;save();render();};$('nextBtn').focus({preventScroll:true});return;}
+  if(q.kind==='choice')document.querySelectorAll('.choice').forEach(b=>b.onclick=()=>submit(b.dataset.c));
+  else{$('checkBtn').onclick=()=>submit();card.querySelectorAll('input').forEach(i=>i.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();submit();}}));}
+}
+function fb(k,h){const f=$('fb');f.className='fb show '+k;f.innerHTML=h;}
+function num(s){s=(s||'').trim().replace(/[−–—]/g,'-');if(s==='')return null;const m=s.match(/^(-?\d+)\/(\d+)$/);if(m)return +m[1]/+m[2];return /^-?(\d+\.?\d*|\.\d+)$/.test(s)?parseFloat(s):NaN;}
+function submit(choice){
+  const q=G.rounds[st.round];let ok=false;
+  if(q.kind==='choice')ok=choice===q.ans;
+  else if(q.kind==='num'){const v=num($('ax').value);if(v===null||isNaN(v)){fb('info','<p>Type a number.</p>');return;}ok=Math.abs(v-q.ans)<1e-9;}
+  else{const x=num($('ax').value),y=num($('ay').value);if(x===null||y===null||isNaN(x)||isNaN(y)){fb('info','<p>Type both x and y.</p>');return;}ok=Math.abs(x-q.ans[0])<1e-9&&Math.abs(y-q.ans[1])<1e-9;}
+  if(!ok){fb('bad',`<h3>Not yet</h3><p>Talk it through again. Did you both write down the same information? Compare your work step by step.</p>`);return;}
+  const before=lettersShown();st.solved[st.round]=true;save();render(before);
+}
+
+// init
+renderSets();
+st=load();
+if(st){$('resumeCard').hidden=false;$('startCard').hidden=true;$('resumeText').innerHTML=`You were <b>Partner ${st.role}</b> in game <b>${st.code}</b>, on problem ${Math.min(st.round+1,5)} of 5.`;}
+</script>
+</body>
+</html>

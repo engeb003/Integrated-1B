@@ -1,0 +1,406 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Distance Between Two Points</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#eef3f1; --panel:#ffffff; --ink:#15262a; --muted:#56686c; --line:#c9d6d3; --grid:#e2e9e6; --axis:#8a9a9c;
+  --l1:#1f7a52; --l2:#2a5fa8; --l3:#8a3b8f; --l1s:#d9efe4; --l2s:#dce7f6; --l3s:#f1dff2;
+  --pa:#c2410c; --pb:#2a5fa8; --pm:#8a3b8f;
+  --good:#1f7a52; --goods:#d9efe4; --bad:#b4372b; --bads:#f8e0dc; --warn:#9a6a00; --warns:#fbefd2;
+  --font:'Lexend','Segoe UI',system-ui,sans-serif;
+  color-scheme:light; box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#0f1a1c; --panel:#18272a; --ink:#e6efed; --muted:#9db0ad; --line:#2f4447; --grid:#22343a; --axis:#6f8589;
+    --l1:#5fd09a; --l2:#82b4f2; --l3:#d99ade; --l1s:#173a2b; --l2s:#1b2f4d; --l3s:#3a1f3c;
+    --pa:#fb923c; --pb:#82b4f2; --pm:#d99ade;
+    --good:#5fd09a; --goods:#173a2b; --bad:#f2918a; --bads:#46201d; --warn:#f0c35a; --warns:#3d3014;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0f1a1c; --panel:#18272a; --ink:#e6efed; --muted:#9db0ad; --line:#2f4447; --grid:#22343a; --axis:#6f8589;
+  --l1:#5fd09a; --l2:#82b4f2; --l3:#d99ade; --l1s:#173a2b; --l2s:#1b2f4d; --l3s:#3a1f3c;
+  --pa:#fb923c; --pb:#82b4f2; --pm:#d99ade;
+  --good:#5fd09a; --goods:#173a2b; --bad:#f2918a; --bads:#46201d; --warn:#f0c35a; --warns:#3d3014;
+  color-scheme:dark;
+}
+*,*::before,*::after{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--font);font-size:17px;line-height:1.5}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--lc,var(--l2));outline-offset:2px}
+.wrap{max-width:920px;margin:0 auto;padding:22px 18px 48px}
+.backlink{display:inline-flex;align-items:center;gap:6px;font-weight:600;font-size:15px;color:var(--muted);text-decoration:none;margin-bottom:8px;border:2px solid var(--line);border-radius:999px;padding:4px 12px;background:var(--panel)}
+.backlink:hover{color:var(--ink);border-color:var(--ink)}
+header h1{font-size:clamp(26px,4.5vw,36px);font-weight:800;margin:0 0 4px;letter-spacing:-.01em}
+header p{margin:0 0 18px;color:var(--muted)}
+.levels{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:18px}
+@media (max-width:620px){.levels{grid-template-columns:1fr}}
+.lvl{text-align:left;border:2.5px solid var(--line);background:var(--panel);border-radius:14px;padding:12px 14px;display:flex;flex-direction:column;gap:2px}
+.lvl .t{font-weight:700;font-size:18px;color:var(--c)}
+.lvl .d{font-size:14px;color:var(--muted);line-height:1.35}
+.lvl .s{font-size:13px;color:var(--muted);margin-top:4px}
+.lvl[aria-pressed="true"]{border-color:var(--c);background:var(--cs)}
+.lv1{--c:var(--l1);--cs:var(--l1s)} .lv2{--c:var(--l2);--cs:var(--l2s)} .lv3{--c:var(--l3);--cs:var(--l3s)}
+.board{background:var(--panel);border:2.5px solid var(--lc);border-radius:20px;padding:20px 22px 22px}
+.board-top{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px}
+.board-top h2{margin:0;font-size:18px;color:var(--lc)}
+.stats{margin-left:auto;display:flex;gap:14px;font-size:15px;color:var(--muted)}
+.stats b{color:var(--ink);font-variant-numeric:tabular-nums}
+.streak{color:var(--warn)!important}
+.prob{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px;align-items:start}
+.prob.nograph{grid-template-columns:1fr}
+@media (max-width:720px){.prob{grid-template-columns:1fr}}
+.graph{width:100%;max-width:420px;height:auto;display:block;margin:0 auto;background:var(--panel)}
+.graph .gl{stroke:var(--grid);stroke-width:1}
+.graph .ax{stroke:var(--axis);stroke-width:2}
+.graph .tk{fill:var(--muted);font-family:var(--font);font-size:11px;text-anchor:middle;dominant-baseline:central}
+.graph .seg{stroke:var(--ink);stroke-width:3;stroke-linecap:round}
+.graph .leg{stroke:var(--warn);stroke-width:2.5;stroke-dasharray:6 5}
+.graph .legl{fill:var(--warn);font-family:var(--font);font-size:15px;font-weight:700;text-anchor:middle;dominant-baseline:central}
+.graph .plbl{font-family:var(--font);font-size:15px;font-weight:700;dominant-baseline:central}
+.prompt{margin:0 0 8px;font-size:19px;font-weight:600}
+.pts{font-size:clamp(22px,4vw,28px);font-weight:600;margin:6px 0 14px;font-variant-numeric:tabular-nums;line-height:1.5}
+.pts .a{color:var(--pa)} .pts .b{color:var(--pb)} .pts .m{color:var(--pm)}
+.ans{display:flex;flex-wrap:wrap;align-items:center;gap:6px;font-size:24px;font-weight:600}
+.ans input{width:88px;padding:6px 8px;border:2.5px solid var(--line);border-radius:10px;background:var(--bg);font-size:22px;font-weight:600;text-align:center}
+.ans input.small{width:64px}
+.ans input:focus{border-color:var(--lc)}
+.ans .rad{display:inline-flex;align-items:center}
+.ans .rad span{font-size:30px;font-weight:400;margin-right:-2px}
+.ans .rad input{border-top-width:3px;border-top-color:var(--ink);border-radius:2px 10px 10px 2px}
+.note{font-size:14px;color:var(--muted);margin:6px 0 0}
+.actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
+.btn{border:2.5px solid var(--line);background:var(--panel);border-radius:12px;padding:9px 16px;font-weight:600}
+.btn.main{background:var(--lc);border-color:var(--lc);color:var(--panel)}
+.btn:hover{border-color:var(--lc)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.feedback{margin-top:16px;border-radius:14px;padding:12px 16px;display:none}
+.feedback.show{display:block}
+.feedback.good{background:var(--goods);border:2px solid var(--good)}
+.feedback.bad{background:var(--bads);border:2px solid var(--bad)}
+.feedback.info{background:var(--warns);border:2px solid var(--warn)}
+.feedback h3{margin:0 0 4px;font-size:19px}
+.feedback p{margin:4px 0}
+.steps{margin-top:14px;border-top:2px dashed var(--line);padding-top:10px;display:none}
+.steps.show{display:block}
+.steps h3{margin:0 0 6px;font-size:18px}
+.steps ol{margin:0;padding-left:24px}
+.steps li{margin:6px 0;font-variant-numeric:tabular-nums}
+.steps b{white-space:nowrap}
+footer{margin-top:18px;color:var(--muted);font-size:14px;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+footer button{background:none;border:none;color:var(--muted);text-decoration:underline;padding:0}
+@keyframes pop{0%{transform:scale(1)}40%{transform:scale(1.02)}100%{transform:scale(1)}}
+.board.win{animation:pop .35s ease}
+@media (prefers-reduced-motion: reduce){.board.win{animation:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <a class="backlink" href="../">← All activities</a>
+    <h1>Distance Between Two Points</h1>
+    <p>Find how far apart two points are. Draw a right triangle with the segment as the hypotenuse, then use the Pythagorean theorem.</p>
+  </header>
+  <div class="levels" role="group" aria-label="Choose a level">
+    <button class="lvl lv1" data-l="1"><span class="t">Level 1</span><span class="d">Whole-number distances on a graph</span><span class="s" id="s1"></span></button>
+    <button class="lvl lv2" data-l="2"><span class="t">Level 2</span><span class="d">Exact answers as simplified radicals</span><span class="s" id="s2"></span></button>
+    <button class="lvl lv3" data-l="3"><span class="t">Level 3</span><span class="d">No graph, bigger numbers, round to the nearest tenth</span><span class="s" id="s3"></span></button>
+  </div>
+  <main class="board" id="board">
+    <div class="board-top">
+      <h2 id="lvlName">Level 1</h2>
+      <div class="stats"><span>Correct <b id="stCorrect">0</b> of <b id="stTried">0</b></span><span class="streak">Streak <b id="stStreak">0</b> / 10</span></div>
+    </div>
+    <div class="prob" id="probBox">
+      <div>
+        <p class="prompt" id="prompt"></p>
+        <div class="pts" id="pts"></div>
+        <div class="ans" id="ans"></div>
+        <p class="note" id="note"></p>
+        <div class="actions">
+          <button class="btn main" id="checkBtn">Check answer</button>
+          <button class="btn" id="hintBtn">Hint</button>
+          <button class="btn" id="showBtn">Show solution</button>
+          <button class="btn" id="newBtn">New problem</button>
+        </div>
+      </div>
+      <svg class="graph" id="graph" viewBox="0 0 420 420" role="img" aria-label="Coordinate grid with the points plotted"></svg>
+    </div>
+    <div class="feedback" id="feedback" role="status" aria-live="polite"></div>
+    <div class="steps" id="steps"></div>
+  </main>
+  <footer><span>Try for 10 in a row. A wrong answer, skipping, or showing the solution resets your streak. Press Enter to check, then Enter again for a new problem.</span><button id="resetBtn">Reset my scores</button></footer>
+</div>
+<script>
+const MODE='distance';
+const KEY='coord-'+MODE+'-v1';
+const M='−';
+let stats={1:{c:0,t:0,s:0},2:{c:0,t:0,s:0},3:{c:0,t:0,s:0}}, level=1;
+try{const o=JSON.parse(localStorage.getItem(KEY));if(o&&o.stats){stats=o.stats;level=o.level||1;}}catch(e){}
+[1,2,3].forEach(l=>{if(stats[l].pending){stats[l].s=0;stats[l].pending=false;}});
+function save(){try{localStorage.setItem(KEY,JSON.stringify({stats,level}))}catch(e){}}
+const $=id=>document.getElementById(id);
+const RI=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const n=v=>v<0?M+Math.abs(v):String(v);
+const pt=(p)=>`(${n(p[0])}, ${n(p[1])})`;
+const par=v=>v<0?`(${M}${Math.abs(v)})`:String(v);
+function fracStr(num,den){ // num/den reduced, den 1 or 2
+  if(num%den===0)return n(num/den);
+  const v=num/den; return n(v); // halves shown as decimals like 3.5
+}
+function parseNum(s){
+  s=(s||'').trim().replace(/[−–—]/g,'-').replace(/\s+/g,'');
+  if(s==='')return null;
+  let m=s.match(/^(-?\d+)\/(\d+)$/); if(m){const d=+m[2];return d?(+m[1])/d:NaN;}
+  if(/^-?(\d+\.?\d*|\.\d+)$/.test(s))return parseFloat(s);
+  return NaN;
+}
+const close=(a,b,t=1e-9)=>Math.abs(a-b)<=t;
+
+// ---------- radicals ----------
+function simplifyRad(N){let a=1,b=N;for(let k=Math.floor(Math.sqrt(N));k>1;k--){if(b%(k*k)===0){a*=k;b/=k*k;break;}}
+  // repeat in case
+  for(let k=2;k*k<=b;k++)while(b%(k*k)===0){a*=k;b/=k*k;}
+  return [a,b];}
+const radStr=(a,b)=>b===1?String(a):`${a===1?'':a}√${b}`;
+const isSquareFree=b=>{for(let k=2;k*k<=b;k++)if(b%(k*k)===0)return false;return true;};
+
+// ---------- generators ----------
+function distinctPts(r){let A,B;do{A=[RI(-r,r),RI(-r,r)];B=[RI(-r,r),RI(-r,r)];}while(A[0]===B[0]&&A[1]===B[1]);return [A,B];}
+function genDistance(lv){
+  let A,B,dx,dy;
+  if(lv===1){
+    const TR=[[3,4],[6,8],[5,12],[0,0]]; let ok=false;
+    while(!ok){
+      const t=pick([[3,4],[4,3],[6,8],[8,6],[5,12],[12,5],'h','v']);
+      if(t==='h'){dx=RI(2,9)*pick([1,-1]);dy=0;}else if(t==='v'){dx=0;dy=RI(2,9)*pick([1,-1]);}
+      else{dx=t[0]*pick([1,-1]);dy=t[1]*pick([1,-1]);}
+      A=[RI(-8,8),RI(-8,8)];B=[A[0]+dx,A[1]+dy];
+      ok=[...A,...B].every(v=>Math.abs(v)<=9);
+    }
+  }else if(lv===2){
+    let N;do{[A,B]=distinctPts(8);dx=B[0]-A[0];dy=B[1]-A[1];N=dx*dx+dy*dy;}while(Math.sqrt(N)%1===0||dx===0||dy===0||Math.abs(dx)>12||Math.abs(dy)>12);
+  }else{
+    let N;do{[A,B]=distinctPts(18);dx=B[0]-A[0];dy=B[1]-A[1];N=dx*dx+dy*dy;}while(Math.sqrt(N)%1===0||Math.abs(dx)<4||Math.abs(dy)<4||Math.abs(dx)>30||Math.abs(dy)>30);
+  }
+  const N=dx*dx+dy*dy,[ra,rb]=simplifyRad(N);
+  return {A,B,dx,dy,N,ra,rb,d:Math.sqrt(N)};
+}
+function genMidpoint(lv){
+  let A,B,Mp;
+  if(lv===1){do{[A,B]=distinctPts(9);}while((A[0]+B[0])%2||(A[1]+B[1])%2);Mp=[(A[0]+B[0])/2,(A[1]+B[1])/2];return {A,B,Mp,find:'M'};}
+  if(lv===2){do{[A,B]=distinctPts(9);}while(!((A[0]+B[0])%2||(A[1]+B[1])%2)||A[0]===B[0]||A[1]===B[1]);Mp=[(A[0]+B[0])/2,(A[1]+B[1])/2];return {A,B,Mp,find:'M'};}
+  do{A=[RI(-9,9),RI(-9,9)];Mp=[RI(-6,6),RI(-6,6)];B=[2*Mp[0]-A[0],2*Mp[1]-A[1]];}while((A[0]===Mp[0]&&A[1]===Mp[1])||Math.abs(B[0])>12||Math.abs(B[1])>12||A[0]===Mp[0]||A[1]===Mp[1]);
+  return {A,B,Mp,find:'B'};
+}
+
+// ---------- graph ----------
+function drawGraph(p,reveal){
+  const svg=$('graph');
+  const xs=[p.A[0],p.B[0],p.Mp?p.Mp[0]:p.A[0]],ys=[p.A[1],p.B[1],p.Mp?p.Mp[1]:p.A[1]];
+  let lo=Math.min(-1,...xs,...ys)-1, hi=Math.max(1,...xs,...ys)+1; lo=Math.max(lo,-13);hi=Math.min(hi,13);
+  // square window around 0 covering points
+  const R=Math.max(Math.abs(lo),Math.abs(hi),5)+1, W=420, pad=16, s=(W-2*pad)/(2*R);
+  const X=x=>pad+(x+R)*s, Y=y=>pad+(R-y)*s;
+  let g='';
+  for(let i=-R;i<=R;i++){g+=`<line class="gl" x1="${X(i)}" y1="${Y(-R)}" x2="${X(i)}" y2="${Y(R)}"/><line class="gl" x1="${X(-R)}" y1="${Y(i)}" x2="${X(R)}" y2="${Y(i)}"/>`;}
+  g+=`<line class="ax" x1="${X(-R)}" y1="${Y(0)}" x2="${X(R)}" y2="${Y(0)}"/><line class="ax" x1="${X(0)}" y1="${Y(-R)}" x2="${X(0)}" y2="${Y(R)}"/>`;
+  const step=R>8?4:2;
+  for(let i=-R+((R)%step);i<=R;i+=step){if(i===0)continue;g+=`<text class="tk" x="${X(i)}" y="${Y(0)+11}">${n(i)}</text><text class="tk" x="${X(0)-12}" y="${Y(i)}">${n(i)}</text>`;}
+  const showB=!(MODE==='midpoint'&&p.find==='B'&&!reveal);
+  const showM=MODE==='midpoint'&&(p.find==='B'||reveal);
+  if(MODE==='distance'&&reveal&&p.dx&&p.dy){
+    const C=[p.B[0],p.A[1]];
+    g+=`<line class="leg" x1="${X(p.A[0])}" y1="${Y(p.A[1])}" x2="${X(C[0])}" y2="${Y(C[1])}"/><line class="leg" x1="${X(C[0])}" y1="${Y(C[1])}" x2="${X(p.B[0])}" y2="${Y(p.B[1])}"/>`;
+    const lx=(p.A[0]+C[0])/2, ly=C[1]+(p.B[1]>p.A[1]?-.8:.8)*(R/8), mx=C[0]+(p.B[0]>p.A[0]?.9:-.9)*(R/8), my=(C[1]+p.B[1])/2;
+    g+=`<text class="legl" x="${X(lx)}" y="${Y(ly)}">${Math.abs(p.dx)}</text><text class="legl" x="${X(mx)}" y="${Y(my)}">${Math.abs(p.dy)}</text>`;
+  }
+  if(showB||MODE==='distance')g+=`<line class="seg" x1="${X(p.A[0])}" y1="${Y(p.A[1])}" x2="${X(p.B[0])}" y2="${Y(p.B[1])}"/>`;
+  else g+=`<line class="seg" x1="${X(p.A[0])}" y1="${Y(p.A[1])}" x2="${X(p.Mp[0])}" y2="${Y(p.Mp[1])}" style="opacity:.6"/>`;
+  const dot=(P,col,lab,others)=>{
+    let dx=0,dy=0;others.forEach(O=>{dx+=P[0]-O[0];dy+=P[1]-O[1];});const L=Math.hypot(dx,dy)||1;
+    const tx=X(P[0])+dx/L*18, ty=Y(P[1])-dy/L*18;
+    g+=`<circle cx="${X(P[0])}" cy="${Y(P[1])}" r="6.5" fill="var(${col})" stroke="var(--panel)" stroke-width="2"/><text class="plbl" x="${tx}" y="${ty}" fill="var(${col})" text-anchor="middle">${lab}</text>`;};
+  const others=[p.A,p.B];
+  dot(p.A,'--pa','A',[p.B]);
+  if(showB)dot(p.B,'--pb','B',[p.A]);
+  if(showM)dot(p.Mp,'--pm','M',[p.A,[p.Mp[0]+(p.B[1]-p.A[1]),p.Mp[1]-(p.B[0]-p.A[0])]]);
+  svg.innerHTML=g;
+}
+
+// ---------- problem UI ----------
+let prob=null,done=false,revealed=false,tries=0;
+const CFG={
+  distance:{
+    gen:genDistance,
+    prompt:lv=>lv===1?'Find the distance between the points.':lv===2?'Find the exact distance. Write it as a simplified radical.':'Find the distance between the points. Round to the nearest tenth.',
+    note:lv=>lv===2?'Example: for √50, type 5 in the first box and 2 under the radical. If it doesn’t simplify, leave the first box blank.':lv===3?'No graph this time. Sketch one if it helps.':'Tip: make a right triangle with the segment as the hypotenuse.',
+    graph:lv=>lv<3},
+  midpoint:{
+    gen:genMidpoint,
+    prompt:lv=>lv<3?'Find the midpoint M of segment AB.':'M is the midpoint of segment AB. Find the other endpoint B.',
+    note:lv=>lv===2?'Some answers are halves. Type 3.5 or 7/2.':lv===3?'Hint: B is as far past M as A is before it.':'Tip: average the x-coordinates, then average the y-coordinates.',
+    graph:()=>true}
+}[MODE];
+
+function newProblem(){
+  prob=CFG.gen(level); done=false; revealed=false; tries=0;
+  stats[level].pending=true; save();
+  $('prompt').textContent=CFG.prompt(level);
+  $('note').textContent=CFG.note(level);
+  if(MODE==='distance') $('pts').innerHTML=`<span class="a">A${pt(prob.A)}</span> and <span class="b">B${pt(prob.B)}</span>`;
+  else if(prob.find==='M') $('pts').innerHTML=`<span class="a">A${pt(prob.A)}</span> and <span class="b">B${pt(prob.B)}</span>`;
+  else $('pts').innerHTML=`<span class="a">A${pt(prob.A)}</span> and midpoint <span class="m">M${pt(prob.Mp)}</span>`;
+  const a=$('ans');
+  if(MODE==='distance'){
+    if(level===2) a.innerHTML=`d = <input id="i1" class="small" inputmode="numeric" autocomplete="off" aria-label="Number in front of the radical"><span class="rad"><span>√</span><input id="i2" class="small" inputmode="numeric" autocomplete="off" aria-label="Number under the radical"></span>`;
+    else a.innerHTML=`d = <input id="i1" inputmode="decimal" autocomplete="off" aria-label="Distance">`;
+  }else{
+    const L=prob.find==='M'?'M':'B';
+    a.innerHTML=`${L} = ( <input id="i1" inputmode="decimal" autocomplete="off" aria-label="x-coordinate"> , <input id="i2" inputmode="decimal" autocomplete="off" aria-label="y-coordinate"> )`;
+  }
+  a.querySelectorAll('input').forEach(inp=>inp.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();e.stopPropagation();check();}}));
+  const g=CFG.graph(level); $('graph').style.display=g?'':'none'; $('probBox').classList.toggle('nograph',!g);
+  if(g)drawGraph(prob,false);
+  $('feedback').className='feedback';$('feedback').innerHTML='';
+  $('steps').className='steps';$('steps').innerHTML='';
+  $('checkBtn').textContent='Check answer';$('hintBtn').disabled=false;
+  const f=a.querySelector('input'); if(f)f.focus({preventScroll:true});
+}
+function fb(kind,html){const f=$('feedback');f.className='feedback show '+kind;f.innerHTML=html;}
+function record(ok){const s=stats[level];s.t++;if(ok){s.c++;s.s++;}else s.s=0;save();renderStats();}
+function renderStats(){const s=stats[level];$('stCorrect').textContent=s.c;$('stTried').textContent=s.t;$('stStreak').textContent=s.s;
+  [1,2,3].forEach(l=>{const t=stats[l];$('s'+l).textContent=t.t?`${t.c} of ${t.t} correct`:'Not started';});}
+
+function stepsHtml(){
+  const p=prob;
+  if(MODE==='distance'){
+    const dx=p.dx,dy=p.dy;
+    const L=[`Find the change in x: <b>${n(p.B[0])} ${M} ${par(p.A[0])} = ${n(dx)}</b>`,
+      `Find the change in y: <b>${n(p.B[1])} ${M} ${par(p.A[1])} = ${n(dy)}</b>`,
+      `Use the Pythagorean theorem: <b>d² = ${par(dx)}² + ${par(dy)}² = ${dx*dx} + ${dy*dy} = ${p.N}</b>`,
+      `Take the square root: <b>d = √${p.N}</b>`];
+    if(Math.sqrt(p.N)%1===0) L.push(`<b>d = ${Math.sqrt(p.N)}</b>`);
+    else{
+      if(p.ra>1) L.push(`Simplify: <b>√${p.N} = √(${p.ra*p.ra} · ${p.rb}) = ${radStr(p.ra,p.rb)}</b>`);
+      L.push(`As a decimal: <b>d ≈ ${p.d.toFixed(1)}</b>`);
+    }
+    return L;
+  }
+  if(p.find==='M'){
+    const sx=p.A[0]+p.B[0],sy=p.A[1]+p.B[1];
+    return [`Add the x-coordinates and divide by 2: <b>(${n(p.A[0])} + ${par(p.B[0])}) ÷ 2 = ${n(sx)} ÷ 2 = ${fracStr(sx,2)}</b>`,
+      `Add the y-coordinates and divide by 2: <b>(${n(p.A[1])} + ${par(p.B[1])}) ÷ 2 = ${n(sy)} ÷ 2 = ${fracStr(sy,2)}</b>`,
+      `The midpoint is <b>M${pt([sx/2,sy/2])}</b>`];
+  }
+  const ox=p.Mp[0]-p.A[0],oy=p.Mp[1]-p.A[1];
+  return [`From A to M, x changes by <b>${n(p.Mp[0])} ${M} ${par(p.A[0])} = ${n(ox)}</b> and y changes by <b>${n(p.Mp[1])} ${M} ${par(p.A[1])} = ${n(oy)}</b>`,
+    `Go the same amount again from M: <b>x = ${n(p.Mp[0])} + ${par(ox)} = ${n(p.B[0])}</b>, <b>y = ${n(p.Mp[1])} + ${par(oy)} = ${n(p.B[1])}</b>`,
+    `So <b>B${pt(p.B)}</b>. Check: the midpoint of A and B is ((${n(p.A[0])} + ${par(p.B[0])}) ÷ 2, (${n(p.A[1])} + ${par(p.B[1])}) ÷ 2) = ${pt(p.Mp)} ✓`];
+}
+function showSteps(){$('steps').className='steps show';$('steps').innerHTML=`<h3>Worked solution</h3><ol>${stepsHtml().map(x=>`<li>${x}</li>`).join('')}</ol>`;if(CFG.graph(level))drawGraph(prob,true);}
+
+// grade -> {ok, msg, kind}
+function grade(){
+  const p=prob;
+  if(MODE==='distance'){
+    if(level===2){
+      const s1=$('i1').value.trim(),s2=$('i2').value.trim();
+      if(!s1&&!s2)return {empty:true};
+      const a=s1===''?1:parseNum(s1), b=s2===''?null:parseNum(s2);
+      if(isNaN(a)||(b!==null&&isNaN(b))||a%1||(b!==null&&b%1))return {bad:'Use whole numbers in each box.'};
+      if(b===null){ if(close(a,p.d))return {ok:true}; if(close(a,p.N))return {no:`That’s d², not d. Take the square root of ${p.N}.`}; return {no:'This distance isn’t a whole number. Use the radical box.'};}
+      if(a*a*b===p.N){ if(isSquareFree(b))return {ok:true}; return {almost:`${radStr(a,b)} is equal to the answer, but it isn’t fully simplified. Look for a perfect square that divides ${b}.`};}
+      if(a===1&&b===p.N)return {ok:true};
+      return {no:wrongDist(a*Math.sqrt(b))};
+    }
+    const v=parseNum($('i1').value); if(v===null)return {empty:true}; if(isNaN(v))return {bad:'Type a number, like 5 or 7.2.'};
+    if(level===1){ if(close(v,p.d))return {ok:true}; return {no:wrongDist(v)}; }
+    if(Math.abs(v-p.d)<=0.051)return {ok:true};
+    if(Math.abs(v-p.d)<=0.15)return {almost:'Close! Check your rounding to the nearest tenth.'};
+    return {no:wrongDist(v)};
+  }
+  const x=parseNum($('i1').value),y=parseNum($('i2').value);
+  if(x===null||y===null)return {empty:true};
+  if(isNaN(x)||isNaN(y))return {bad:'Type numbers like 3, −2, 3.5, or 7/2.'};
+  const T=p.find==='M'?p.Mp:p.B;
+  if(close(x,T[0])&&close(y,T[1]))return {ok:true};
+  if(close(x,T[1])&&close(y,T[0]))return {no:'Your numbers are right but in the wrong order. Write (x, y).'};
+  if(p.find==='M'){
+    const sx=p.A[0]+p.B[0],sy=p.A[1]+p.B[1];
+    if(close(x,sx)&&close(y,sy))return {no:'You added the coordinates. Now divide each sum by 2.'};
+    if((close(x,(p.B[0]-p.A[0])/2)||close(x,(p.A[0]-p.B[0])/2))&&(close(y,(p.B[1]-p.A[1])/2)||close(y,(p.A[1]-p.B[1])/2)))return {no:'It looks like you subtracted. For the midpoint, <b>add</b> the coordinates, then divide by 2.'};
+    if(close(x,T[0]))return {no:'Your x is right. Recheck y.'};
+    if(close(y,T[1]))return {no:'Your y is right. Recheck x.'};
+    return {no:'Check your signs, then average the x’s and average the y’s.'};
+  }
+  const av=[(p.A[0]+p.Mp[0])/2,(p.A[1]+p.Mp[1])/2];
+  if(close(x,av[0])&&close(y,av[1]))return {no:'That point is halfway between A and M. But M is the midpoint, so B has to be on the <b>other side</b> of M, just as far away.'};
+  if(close(x,T[0]))return {no:'Your x is right. Recheck y.'};
+  if(close(y,T[1]))return {no:'Your y is right. Recheck x.'};
+  return {no:'Find how far x and y change from A to M, then go that same amount again from M.'};
+}
+function wrongDist(v){
+  const p=prob,dx=Math.abs(p.dx),dy=Math.abs(p.dy);
+  if(close(v,p.N,.051))return `That’s d², not d. Take the square root of ${p.N}.`;
+  if(close(v,dx+dy,.051))return 'You added the two legs. The distance is the hypotenuse, so use the Pythagorean theorem.';
+  const sx=p.A[0]+p.B[0],sy=p.A[1]+p.B[1];
+  if(close(v,Math.hypot(sx,sy),.051))return 'It looks like you added coordinates. <b>Subtract</b> to find how far apart they are.';
+  if(close(v,Math.sqrt(dx+dy),.051))return 'Square each leg before adding them.';
+  return 'Not quite. Find the change in x and the change in y, then use the Pythagorean theorem.';
+}
+function check(){
+  if(done){newProblem();return;}
+  const r=grade();
+  if(r.empty){fb('info','<h3>Enter an answer</h3><p>Fill in the box'+(MODE==='midpoint'?'es for x and y':'')+'.</p>');return;}
+  if(r.bad){fb('info',`<h3>Check the format</h3><p>${r.bad}</p>`);return;}
+  if(r.almost){fb('info',`<h3>Almost</h3><p>${r.almost}</p>`);return;}
+  tries++;const first=tries===1&&!revealed;
+  if(r.ok){
+    done=true;stats[level].pending=false;if(first)record(true);else save();
+    fb('good',`<h3>${first?'Correct!':'Correct, nice fix!'}</h3><p>Press Enter or click <b>New problem</b> for another.</p>`);
+    showSteps();$('checkBtn').textContent='Next problem';$('hintBtn').disabled=true;
+    const b=$('board');b.classList.remove('win');void b.offsetWidth;b.classList.add('win');
+    if(first&&stats[level].s===10)fb('good',`<h3>10 in a row on Level ${level}!</h3><p>Nice work. Try the next level, or keep your streak going.</p>`);
+    return;
+  }
+  if(first)record(false);
+  fb('bad',`<h3>Not quite</h3><p>${r.no}</p>`);
+}
+function hint(){
+  const p=prob;let h;
+  if(MODE==='distance')h=`The legs of the right triangle are ${Math.abs(p.dx)} (across) and ${Math.abs(p.dy)} (up or down). Square each, add, then take the square root.`;
+  else if(p.find==='M')h=`Average the x-coordinates: (${n(p.A[0])} + ${par(p.B[0])}) ÷ 2. Then do the same for y.`;
+  else h=`From A to M, x changes by ${n(p.Mp[0]-p.A[0])}. B is that same change past M.`;
+  fb('info',`<h3>Hint</h3><p>${h}</p>`);
+}
+function abandon(){if(prob&&!done){if(stats[level].s>0)stats[level].s=0;stats[level].pending=false;save();}}
+function setLevel(l){
+  if(prob)abandon(); level=l; save();
+  document.body.style.setProperty('--lc',`var(--l${l})`);$('board').style.setProperty('--lc',`var(--l${l})`);
+  document.querySelectorAll('.lvl').forEach(x=>x.setAttribute('aria-pressed',String(+x.dataset.l===l)));
+  $('lvlName').textContent='Level '+l; renderStats(); newProblem();
+}
+document.querySelectorAll('.lvl').forEach(b=>b.onclick=()=>setLevel(+b.dataset.l));
+$('checkBtn').onclick=check;
+$('hintBtn').onclick=hint;
+$('showBtn').onclick=()=>{if(!done&&!revealed){revealed=true;if(stats[level].s>0){stats[level].s=0;save();renderStats();}}showSteps();};
+$('newBtn').onclick=()=>{if(!done&&stats[level].s>0&&!confirm('Skipping this problem resets your streak. Skip anyway?'))return;abandon();renderStats();newProblem();};
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&done&&!e.target.closest('button')){e.preventDefault();newProblem();}});
+$('resetBtn').onclick=()=>{if(confirm('Reset your scores for all three levels?')){stats={1:{c:0,t:0,s:0},2:{c:0,t:0,s:0},3:{c:0,t:0,s:0}};save();renderStats();}};
+setLevel(level);
+</script>
+</body>
+</html>
