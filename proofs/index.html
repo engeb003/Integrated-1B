@@ -131,15 +131,11 @@ footer button{background:none;border:none;color:var(--muted);text-decoration:und
   <header>
     <a class="backlink" href="../">← All activities</a>
     <h1>Triangle Proof Puzzles</h1>
-    <p>Build a flowchart proof. Three facts point to the triangle congruence. Drag a statement into each bubble and its reason underneath.</p>
+    <p>Build a flowchart proof. Three facts point to the triangle congruence. Watch for a shared side (reflexive property) or vertical angles: they count as one of your facts even though they aren’t given.</p>
   </header>
-  <div class="levels" role="group" aria-label="Choose a level">
-    <button class="lvl lv1" data-l="1"><span class="t">Level 1</span><span class="d">Two separate triangles: givens and a shortcut</span><span class="s" id="s1"></span></button>
-    <button class="lvl lv2" data-l="2"><span class="t">Level 2</span><span class="d">Add a shared side (reflexive) or vertical angles</span><span class="s" id="s2"></span></button>
-  </div>
   <main class="board" id="board">
     <div class="board-top">
-      <h2 id="lvlName">Level 1</h2>
+      <h2 id="lvlName">Shared sides and vertical angles</h2>
       <div class="stats"><span>Solved <b id="stSolved">0</b></span><span class="streak">First-try streak <b id="stStreak">0</b></span></div>
     </div>
     <div class="top">
@@ -175,8 +171,8 @@ footer button{background:none;border:none;color:var(--muted);text-decoration:und
 </div>
 <script>
 const KEY='proof-flow-v1';
-let stats={1:{c:0,s:0},2:{c:0,s:0}}, level=1;
-try{const o=JSON.parse(localStorage.getItem(KEY));if(o&&o.stats){stats=o.stats;level=o.level||1;}}catch(e){}
+let stats={1:{c:0,s:0},2:{c:0,s:0}}, level=2;
+try{const o=JSON.parse(localStorage.getItem(KEY));if(o&&o.stats){stats=o.stats;}}catch(e){}
 function save(){try{localStorage.setItem(KEY,JSON.stringify({stats,level}))}catch(e){}}
 const $=id=>document.getElementById(id);
 const RI=(a,b)=>Math.floor(Math.random()*(b-a+1))+a;
@@ -343,8 +339,7 @@ const NODE=['Fact','Fact','Fact','Triangles','Prove'];
 function newProblem(){
   prob=generate(level);
   const tp=pick(prob.pool); target={id:'T',html:tp.html,reason:'cpctc'};
-  decoy=pick(prob.pool.filter(p=>p!==tp));
-  stmts=[...prob.parts,decoy,prob.concl,prob.wrongConcl];
+  stmts=[...prob.parts,...prob.pool,prob.concl,prob.wrongConcl,...extraDecoys(prob)];
   shuffleOrder=shuffle(stmts.map(s=>s.id));
   rows=Array.from({length:4},()=>({s:null,r:null}));
   selected=null;solved=false;firstTry=true;
@@ -352,6 +347,16 @@ function newProblem(){
   const givens=prob.parts.filter(p=>p.reason==='given').map(p=>p.html);
   $('gp').innerHTML=`<p><b>Given:</b> ${givens.join(', ')}</p><p><b>Prove:</b> ${prob.prove}</p>`;
   $('feedback').className='feedback';render();
+}
+function extraDecoys(p){
+  const m=p.concl.html.match(/△(\w{3}) ≅ △(\w{3})/),L=m[1],Rt=m[2];
+  const perms=['012','021','102','120','201','210'].map(o=>[...o].map(k=>Rt[+k]).join('')).filter(x=>x!==Rt&&`△${L} ≅ △${x}`!==p.wrongConcl.html);
+  const out=[{id:'W2',html:`△${L} ≅ △${pick(perms)}`}];
+  const side={id:'X1',html:`${seg(L[0]+L[1])} ≅ ${seg(Rt[1]+Rt[2])}`};
+  const ang={id:'X2',html:`∠${L[0]} ≅ ∠${Rt[1]}`};
+  const have=new Set([...p.parts,...p.pool].map(x=>x.html.replace(/<[^>]+>/g,'')));
+  [side,ang].forEach(d=>{const t=d.html.replace(/<[^>]+>/g,'');if(!have.has(t)&&L[0]!==Rt[1])out.push(d);});
+  return out;
 }
 function placedIds(){return rows.map(r=>r.s).filter(Boolean);}
 function mkSlot(i,k){
@@ -391,7 +396,6 @@ function mkBlock(cls,html,info){
 }
 function renderStats(){
   $('stSolved').textContent=stats[level].c;$('stStreak').textContent=stats[level].s;
-  [1,2].forEach(l=>$('s'+l).textContent=stats[l].c?`${stats[l].c} solved`:'Not started');
 }
 function clearMarks(){document.querySelectorAll('.slot').forEach(s=>s.classList.remove('ok','err'));}
 
@@ -473,7 +477,8 @@ function check(){
     if(!r.s||!r.r){flag(i,!r.s?'s':'r',`fill in the ${!r.s&&!r.r?'statement and reason':!r.s?'statement':'reason'}.`);return;}
     const st=byId(r.s);
     if(i<3){
-      if(r.s==='C'||r.s==='W'){flag(i,'s','the triangle congruence goes in the bottom bubble, where the three arrows meet.');return;}
+      if(r.s==='C'||r.s.startsWith('W')){flag(i,'s','the triangle congruence goes in the bottom bubble, where the three arrows meet.');return;}
+      if(r.s.startsWith('X')){flag(i,'s',`${st.html} pairs parts that don’t correspond. Corresponding vertices line up like this: ${prob.match}.`);return;}
       if(!prob.parts.includes(st)){flag(i,'s',`nothing in the givens or the figure shows ${st.html}. Take it out.`);return;}
       if(r.r!==st.reason){
         const w=whyReason(st);
@@ -481,7 +486,7 @@ function check(){
       ok(i);return;
     }
     if(i===3){
-      if(r.s==='W'){flag(i,'s',`check the order of the letters. Corresponding vertices must line up: ${prob.match}.`);return;}
+      if(r.s.startsWith('W')){flag(i,'s',`check the order of the letters. Corresponding vertices must line up: ${prob.match}.`);return;}
       if(r.s!=='C'){flag(i,'s','the bottom bubble should say the two triangles are congruent. The three facts above prove it.');return;}
       if(r.r!==prob.type){flag(i,'r',`${RNAME[r.r]} doesn’t fit these facts. ${SHORTCUT_TIP[prob.type].replace(/, so the shortcut is \w+\./,'.')} Which shortcut is that?`);return;}
       ok(i);return;
@@ -521,7 +526,7 @@ function setLevel(l){
   level=l;save();
   document.body.style.setProperty('--lc',`var(--l${l})`);$('board').style.setProperty('--lc',`var(--l${l})`);
   document.querySelectorAll('.lvl').forEach(x=>x.setAttribute('aria-pressed',String(+x.dataset.l===l)));
-  $('lvlName').textContent='Level '+l; fresh();
+  fresh();
 }
 function fresh(){$('checkBtn').textContent='Check proof';newProblem();}
 document.querySelectorAll('.lvl').forEach(b=>b.onclick=()=>setLevel(+b.dataset.l));
@@ -530,8 +535,8 @@ $('hintBtn').onclick=hint;
 $('clearBtn').onclick=()=>{if(solved)return;rows.forEach(r=>{r.s=null;r.r=null});selected=null;$('feedback').className='feedback';render();};
 $('newBtn').onclick=()=>{if(!solved&&placedIds().length&&!confirm('Start a new proof? Your work on this one will be cleared.'))return;if(!solved){stats[level].s=0;save();}fresh();};
 document.addEventListener('keydown',e=>{if(e.key==='Enter'&&solved&&!e.target.closest('.lvl')){e.preventDefault();fresh();}});
-$('resetBtn').onclick=()=>{if(confirm('Reset your scores for both levels?')){stats={1:{c:0,s:0},2:{c:0,s:0}};save();renderStats();}};
-setLevel(level);
+$('resetBtn').onclick=()=>{if(confirm('Reset your scores?')){stats={1:{c:0,s:0},2:{c:0,s:0}};save();renderStats();}};
+setLevel(2);
 </script>
 </body>
 </html>
