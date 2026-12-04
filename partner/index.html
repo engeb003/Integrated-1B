@@ -70,6 +70,8 @@ h1{font-size:clamp(28px,5vw,40px);font-weight:800;margin:0 0 4px;letter-spacing:
 .dot{width:16px;height:16px;border-radius:50%;border:2.5px solid var(--rc);background:transparent}
 .dot.done{background:var(--rc)}
 .dot.cur{box-shadow:0 0 0 3px var(--rcs)}
+.ver{display:inline-block;font-size:13px;font-weight:800;color:var(--rc);background:var(--rcs);border-radius:999px;padding:2px 10px;margin-left:6px;letter-spacing:.04em}
+.btn.small{font-size:14px;padding:8px 12px}
 .game{border-color:var(--rc)}
 .rtitle{font-size:14px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;margin:0}
 .task{font-size:20px;font-weight:700;margin:4px 0 12px}
@@ -123,7 +125,7 @@ footer{margin-top:16px;color:var(--muted);font-size:14px}
       <ol class="rules">
         <li>Each partner uses their own device. One partner <b>starts</b> a game, the other <b>joins</b> with the code.</li>
         <li>Your screen only shows your half of the problem. <b>Read it out loud</b> to your partner. No showing screens!</li>
-        <li>You <b>both</b> type the answer. Each right answer reveals letters of your secret word.</li>
+        <li>You <b>both</b> type the answer. Get it right on your <b>first try</b> to earn letters of your secret word. Miss it and you <b>both</b> press <b>New problem</b> (check that your version numbers match), then try again for the letters.</li>
         <li>After 5 problems, each of you has one word. Say the full phrase to your teacher together.</li>
       </ol>
     </section>
@@ -233,6 +235,10 @@ function rTriangle(){
 }
 const PLAN={M:[rSystem,rMidpoint,rTriangle,rDistance,rTriangle],S:[rSystem,rSystem,rSystem,rSystem,rSystem],C:[rMidpoint,rDistance,rEndpoint,rDistance,rMidpoint],T:[rTriangle,rTriangle,rTriangle,rTriangle,rTriangle]};
 
+function roundQ(r,v){
+  if(v<=1)return G.rounds[r];
+  R=rng(hashStr(st.code+'|'+today()+'|r'+r+'|v'+v));const q=PLAN[st.code[0]][r]();R=Math.random;return q;
+}
 function buildGame(code){
   R=rng(hashStr(code+'|'+today()));
   const rounds=PLAN[code[0]].map(f=>f());
@@ -252,7 +258,7 @@ function clearSave(){try{localStorage.removeItem(KEY)}catch(e){}}
 let chosen='M';
 function renderSets(){$('sets').innerHTML=SETS.map(s=>`<button class="set" data-k="${s.k}" aria-pressed="${s.k===chosen}"><b>${s.name}</b><span>${s.desc}</span></button>`).join('');
   document.querySelectorAll('.set').forEach(b=>b.onclick=()=>{chosen=b.dataset.k;renderSets();});}
-function begin(code,role){st={code,role,round:0,solved:[false,false,false,false,false]};G=buildGame(code);save();showGame();}
+function begin(code,role){st={code,role,round:0,solved:[false,false,false,false,false],ver:[1,1,1,1,1],wrong:[0,0,0,0,0],help:false};G=buildGame(code);save();showGame();}
 $('startBtn').onclick=()=>begin(newCode(chosen),'A');
 $('joinBtn').onclick=()=>{
   const c=$('joinCode').value.trim().toUpperCase().replace(/[^A-Z]/g,'');
@@ -269,8 +275,9 @@ function showGame(){
   $('lobby').hidden=true;$('gameView').hidden=false;
   const r=st.role;document.body.style.setProperty('--rc',`var(--p${r.toLowerCase()})`);document.body.style.setProperty('--rcs',`var(--p${r.toLowerCase()}s)`);
   $('roleChip').textContent='Partner '+r;$('codeChip').textContent=st.code;
-  render();
+  fixSt();render();
 }
+function fixSt(){if(!st.ver)st.ver=[1,1,1,1,1];if(!st.wrong)st.wrong=[0,0,0,0,0];}
 function myWord(){return G.words[st.role==='A'?0:1];}
 function lettersShown(){const w=myWord(),k=st.solved.filter(Boolean).length;return Math.round(w.length*k/5);}
 function wordHtml(newly){
@@ -290,32 +297,41 @@ function render(prevShown){
     $('againBtn').onclick=()=>{clearSave();st=null;G=null;$('gameView').hidden=true;$('lobby').hidden=false;$('resumeCard').hidden=true;$('startCard').hidden=false;};
     return;
   }
-  const q=G.rounds[st.round],mine=st.role==='A'?q.A:q.B,solved=st.solved[st.round];
+  const r=st.round,v=st.ver[r],q=roundQ(r,v),mine=st.role==='A'?q.A:q.B,solved=st.solved[r]&&!st.help,missedThis=st.wrong[r]===v;
   let ans='';
   if(q.kind==='pair')ans=`<div class="ans">${q.ansLab.split('(')[0]}( <input id="ax" inputmode="decimal" autocomplete="off" aria-label="x"> , <input id="ay" inputmode="decimal" autocomplete="off" aria-label="y"> )</div>`;
   if(q.kind==='num')ans=`<div class="ans">${q.ansLab} <input id="ax" inputmode="decimal" autocomplete="off" aria-label="answer"></div>`;
   if(q.kind==='choice')ans=`<div class="choices">${SHORT.map(s=>`<button class="choice" data-c="${s}">${s}</button>`).join('')}</div>`;
-  card.innerHTML=`<p class="rtitle">Problem ${st.round+1} of 5 · ${q.title}</p><p class="task">${q.task}</p>
+  card.innerHTML=`<p class="rtitle">Problem ${st.round+1} of 5 · ${q.title}<span class="ver">Version ${v}</span></p><p class="task">${q.task}</p>
     <div class="info"><div class="lab">${mine.lab} (only you can see this)</div><div class="val">${mine.val}</div></div>
     <div class="ask">🗣️ <b>Talk:</b> ${q.ask}</div>
-    ${solved?'':ans}
-    ${solved?'':'<div class="actions">'+(q.kind==='choice'?'':'<button class="btn main" id="checkBtn">Check</button>')+'</div>'}
+    ${solved||missedThis?'':ans}
+    ${solved||missedThis?'':'<div class="actions">'+(q.kind==='choice'?'':'<button class="btn main" id="checkBtn">Check</button>')+'</div>'}
     <div class="fb" id="fb" role="status" aria-live="polite"></div>
-    ${solved?'<div class="actions"><button class="btn main" id="nextBtn">Next problem →</button></div>':''}
+    ${missedThis?`<div class="actions"><button class="btn main" id="newBtn">New problem (Version ${v+1}) →</button></div>`:''}
+    ${solved?`<div class="actions"><button class="btn main" id="nextBtn">Next problem →</button><button class="btn small" id="helpBtn">My partner needs a new problem</button></div>`:''}
     ${wordHtml(prevShown)}`;
-  if(solved){fb('good',`<h3>Solved!</h3><p>Make sure your partner got it too, then go to the next problem together.</p>`);$('nextBtn').onclick=()=>{st.round++;save();render();};$('nextBtn').focus({preventScroll:true});return;}
+  if(missedThis){fb('bad',`<h3>Not quite</h3><p>No letters for this version. Talk about what went wrong, then you <b>both</b> press <b>New problem</b> and try again for the letters. Make sure your version numbers match.</p>`);
+    $('newBtn').onclick=()=>{st.ver[r]=v+1;save();render();};$('newBtn').focus({preventScroll:true});return;}
+  if(solved){fb('good',`<h3>Solved on the first try!</h3><p>You earned your letters. Make sure your partner got it too, then go to the next problem together.</p>`);
+    $('nextBtn').onclick=()=>{st.round++;st.help=false;save();render();};
+    $('helpBtn').onclick=()=>{st.ver[r]=v+1;st.help=true;save();render();};
+    $('nextBtn').focus({preventScroll:true});return;}
+  if(st.help&&st.solved[r])fb('info',`<p>You already earned these letters. Read your new information to your partner and help them solve Version ${v}.</p>`);
   if(q.kind==='choice')document.querySelectorAll('.choice').forEach(b=>b.onclick=()=>submit(b.dataset.c));
   else{$('checkBtn').onclick=()=>submit();card.querySelectorAll('input').forEach(i=>i.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();submit();}}));}
 }
 function fb(k,h){const f=$('fb');f.className='fb show '+k;f.innerHTML=h;}
 function num(s){s=(s||'').trim().replace(/[−–—]/g,'-');if(s==='')return null;const m=s.match(/^(-?\d+)\/(\d+)$/);if(m)return +m[1]/+m[2];return /^-?(\d+\.?\d*|\.\d+)$/.test(s)?parseFloat(s):NaN;}
 function submit(choice){
-  const q=G.rounds[st.round];let ok=false;
+  const q=roundQ(st.round,st.ver[st.round]);let ok=false;
   if(q.kind==='choice')ok=choice===q.ans;
   else if(q.kind==='num'){const v=num($('ax').value);if(v===null||isNaN(v)){fb('info','<p>Type a number.</p>');return;}ok=Math.abs(v-q.ans)<1e-9;}
   else{const x=num($('ax').value),y=num($('ay').value);if(x===null||y===null||isNaN(x)||isNaN(y)){fb('info','<p>Type both x and y.</p>');return;}ok=Math.abs(x-q.ans[0])<1e-9&&Math.abs(y-q.ans[1])<1e-9;}
-  if(!ok){fb('bad',`<h3>Not yet</h3><p>Talk it through again. Did you both write down the same information? Compare your work step by step.</p>`);return;}
-  const before=lettersShown();st.solved[st.round]=true;save();render(before);
+  const r=st.round;
+  if(!ok){st.wrong[r]=st.ver[r];save();render();return;}
+  if(st.solved[r]){st.help=false;save();render();return;}
+  const before=lettersShown();st.solved[r]=true;save();render(before);
 }
 
 // init
