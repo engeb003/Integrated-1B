@@ -116,6 +116,9 @@ header p{margin:0 0 18px;color:var(--muted)}
 .arr polygon{fill:var(--muted)}
 .arrm{display:none;text-align:center;font-size:26px;color:var(--muted);line-height:1;margin:4px 0}
 @media (max-width:640px){.frow.three{grid-template-columns:1fr}.arr{display:none}.arrm{display:block}}
+.parr{text-align:center;font-size:26px;color:var(--muted);line-height:1;margin:4px 0}
+#frp:empty{display:none}
+#frp{margin-bottom:4px}
 .howto{font-size:14px;color:var(--muted);margin:2px 0 8px}
 footer{margin-top:18px;color:var(--muted);font-size:14px;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
 footer button{background:none;border:none;color:var(--muted);text-decoration:underline;padding:0}
@@ -131,11 +134,11 @@ footer button{background:none;border:none;color:var(--muted);text-decoration:und
   <header>
     <a class="backlink" href="../">← All activities</a>
     <h1>Triangle Proof Puzzles</h1>
-    <p>Build a flowchart proof. Three facts point to the triangle congruence. Watch for a shared side (reflexive property) or vertical angles: they count as one of your facts even though they aren’t given.</p>
+    <p>Build a flowchart proof. Three facts point to the triangle congruence. Watch for a shared side (reflexive property), vertical angles, or parallel lines (alternate interior angles): they give you facts that aren’t listed in the Given.</p>
   </header>
   <main class="board" id="board">
     <div class="board-top">
-      <h2 id="lvlName">Shared sides and vertical angles</h2>
+      <h2 id="lvlName">Shared sides, vertical angles, and parallel lines</h2>
       <div class="stats"><span>Solved <b id="stSolved">0</b></span><span class="streak">First-try streak <b id="stStreak">0</b></span></div>
     </div>
     <div class="top">
@@ -144,8 +147,9 @@ footer button{background:none;border:none;color:var(--muted);text-decoration:und
     </div>
     <div class="work">
       <div>
-        <p class="howto">Drag a block onto a box, or tap a block and then tap a box. Tap a placed block to send it back. The three facts can go in any order.</p>
+        <p class="howto">Drag a block onto a box, or tap a block and then tap a box. Tap a placed block to send it back. The three facts can go in any order. When lines are parallel, the parallel lines go in the top bubble and the angles they give you go in Fact 1.</p>
         <div class="flow" id="flow">
+          <div class="frow three" id="frp"></div>
           <div class="frow three" id="fr0"></div>
           <svg class="arr arr3" viewBox="0 0 300 44" preserveAspectRatio="none" aria-hidden="true">
             <line x1="50" y1="2" x2="146" y2="38" vector-effect="non-scaling-stroke"/><line x1="150" y1="2" x2="150" y2="38" vector-effect="non-scaling-stroke"/><line x1="250" y1="2" x2="154" y2="38" vector-effect="non-scaling-stroke"/>
@@ -167,7 +171,7 @@ footer button{background:none;border:none;color:var(--muted);text-decoration:und
       </div>
     </div>
   </main>
-  <footer><span>Reasons you can use: Given, Reflexive property, Vertical angles, SSS, SAS, ASA, AAS, HL.</span><button id="resetBtn">Reset my scores</button></footer>
+  <footer><span>Reasons you can use: Given, Reflexive property, Vertical angles, Alternate interior angles, SSS, SAS, ASA, AAS, HL.</span><button id="resetBtn">Reset my scores</button></footer>
 </div>
 <script>
 const KEY='proof-flow-v1';
@@ -230,6 +234,9 @@ function draw(fig){
     for(let k=0;k<n;k++){const c=add(m,mul(d,(k-(n-1)/2)*7));const p1=add(c,mul(nrm,9)),p2=add(c,mul(nrm,-9));
       s+=`<line class="mk" x1="${p1[0].toFixed(1)}" y1="${p1[1].toFixed(1)}" x2="${p2[0].toFixed(1)}" y2="${p2[1].toFixed(1)}"/>`;}
   });
+  (fig.par||[]).forEach(([i,j])=>{const m=mul(add(P[i],P[j]),.5),d=unit(sub(P[j],P[i])),nrm=[-d[1],d[0]];
+    const c=add(m,mul(d,26)),t=add(c,mul(d,6)),b1=add(add(c,mul(d,-6)),mul(nrm,9)),b2=add(add(c,mul(d,-6)),mul(nrm,-9));
+    s+=`<polyline class="mk" points="${b1.map(v=>v.toFixed(1)).join(',')} ${t.map(v=>v.toFixed(1)).join(',')} ${b2.map(v=>v.toFixed(1)).join(',')}"/>`;});
   // labels: push away from centroid of the triangle(s) using the vertex
   P.forEach((p,i)=>{
     const ts=fig.tris.filter(t=>t.slice(0,3).includes(i));
@@ -242,7 +249,7 @@ function draw(fig){
 }
 
 const seg=(t)=>`<span class="ov">${t}</span>`;
-const REASONS=[['given','Given'],['refl','Reflexive property'],['vert','Vertical angles'],['SSS','SSS'],['SAS','SAS'],['ASA','ASA'],['AAS','AAS'],['HL','HL']];
+const REASONS=[['given','Given'],['refl','Reflexive property'],['vert','Vertical angles'],['alt','Alternate interior angles'],['SSS','SSS'],['SAS','SAS'],['ASA','ASA'],['AAS','AAS'],['HL','HL']];
 const RNAME=Object.fromEntries(REASONS);
 const SHORTCUT_TIP={
   SSS:'All three pairs of sides are congruent, so the shortcut is SSS.',
@@ -327,9 +334,43 @@ function genBowtie(type){
   return {fig,parts,type,distract:[pick(pool)],pool,concl:{id:'C',html:'△ABE ≅ △CDE'},wrongConcl:{id:'W',html:'△ABE ≅ △DCE'},
     match:'A ↔ C, B ↔ D, E ↔ E',prove:'△ABE ≅ △CDE'};
 }
+function parP(a,b,id){return {id:id||'P',html:`${seg(a)} ∥ ${seg(b)}`,reason:'given',pre:true};}
+function genZ(type){ // parallelogram ABCD with AB ∥ DC and diagonal BD
+  let pts,ok=false;
+  while(!ok){const w=R(1.25,1.8),h=R(.7,1),sh=R(-.6,.6);pts=[[0,0],[w,0],[w+sh,h],[sh,h]];const a=angAt(pts,0,1,3);ok=a>48&&a<132&&Math.abs(a-90)>9;}
+  const P=fit(transform(pts,R(-.35,.35),false),[0,0,800,340],40);
+  const fig={P,names:['A','B','C','D'],tris:[[0,1,3,'t1'],[2,3,1,'t2']],sideMarks:[],angMarks:[],boxes:[],par:[[0,1],[3,2]]};
+  const alt=angP('ABD','CDB','alt'),refl=sideP('BD','BD','refl');
+  const all={sAB:sideP('AB','CD','given'),sAD:sideP('AD','CB','given'),aA:angP('A','C','given'),aD:angP('ADB','CBD','given')};
+  const g=type==='SAS'?'sAB':type==='AAS'?'aA':'aD';
+  ({sAB:()=>fig.sideMarks.push([0,1,1],[2,3,1]),aA:()=>fig.angMarks.push([0,1,3,1],[2,3,1,1]),aD:()=>fig.angMarks.push([3,0,1,1],[1,2,3,1])})[g]();
+  const pool=Object.keys(all).filter(k=>k!==g).map(k=>all[k]);
+  return {fig,parts:[alt,all[g],refl],pre:parP('AB','DC'),preDecoy:parP('AD','BC','P2'),type,pool,distract:[pick(pool)],
+    concl:{id:'C',html:'△ABD ≅ △CDB'},wrongConcl:{id:'W',html:'△ABD ≅ △CBD'},match:'A ↔ C, B ↔ D, D ↔ B',prove:'△ABD ≅ △CDB'};
+}
+function genBowtiePar(type){ // AB ∥ CD, segments AC and BD cross at E
+  let pts,ok=false;
+  while(!ok){const e=RI(45,110),a=R(.75,1.3),b=R(.75,1.3),t=R(0,2*Math.PI);
+    const A=[a*Math.cos(t),a*Math.sin(t)],B=[b*Math.cos(t+e*D2R),b*Math.sin(t+e*D2R)];
+    pts=[A,B,mul(A,-1),mul(B,-1),[0,0]];const x=angAt(pts,0,1,4),y=angAt(pts,1,0,4);ok=x>30&&y>30&&Math.abs(x-y)>8;}
+  const P=fit(pts,[0,0,800,340],40);
+  const fig={P,names:['A','B','C','D','E'],tris:[[0,1,4,'t1'],[2,3,4,'t2']],sideMarks:[],angMarks:[],boxes:[],par:[[0,1],[3,2]]};
+  const vert=angP('AEB','CED','vert');
+  const sides={sAE:sideP('AE','CE','given'),sBE:sideP('BE','DE','given'),sAB:sideP('AB','CD','given')};
+  const mk={sAE:()=>fig.sideMarks.push([0,4,1],[2,4,1]),sBE:()=>fig.sideMarks.push([1,4,1],[3,4,1]),sAB:()=>fig.sideMarks.push([0,1,1],[2,3,1])};
+  const atA=Math.random()<.5, alt=atA?angP('A','C','alt'):angP('B','D','alt');
+  const g=type==='ASA'?(atA?'sAE':'sBE'):pick(atA?['sBE','sAB']:['sAE','sAB']); mk[g]();
+  const pool=Object.keys(sides).filter(k=>k!==g).map(k=>sides[k]);
+  return {fig,parts:[alt,sides[g],vert],pre:parP('AB','CD'),preDecoy:parP('AC','BD','P2'),type,pool,distract:[pick(pool)],
+    concl:{id:'C',html:'△ABE ≅ △CDE'},wrongConcl:{id:'W',html:'△ABE ≅ △DCE'},match:'A ↔ C, B ↔ D, E ↔ E',prove:'△ABE ≅ △CDE'};
+}
 function generate(lv){
   if(lv===1)return genSeparate(pick(['SSS','SAS','ASA','AAS','HL']));
-  return Math.random()<.55?genKite(pick(['SSS','SAS','ASA','AAS','HL'])):genBowtie(pick(['SAS','ASA','AAS']));
+  const r=Math.random();
+  if(r<.35)return genKite(pick(['SSS','SAS','ASA','AAS','HL']));
+  if(r<.6)return genBowtie(pick(['SAS','ASA','AAS']));
+  if(r<.82)return genZ(pick(['SAS','ASA','AAS']));
+  return genBowtiePar(pick(['ASA','AAS']));
 }
 
 // ---------- state ----------
@@ -339,12 +380,12 @@ const NODE=['Fact','Fact','Fact','Triangles','Prove'];
 function newProblem(){
   prob=generate(level);
   const tp=pick(prob.pool); target={id:'T',html:tp.html,reason:'cpctc'};
-  stmts=[...prob.parts,...prob.pool,prob.concl,prob.wrongConcl,...extraDecoys(prob)];
+  stmts=[...prob.parts,...prob.pool,prob.concl,prob.wrongConcl,...extraDecoys(prob),...(prob.pre?[prob.pre,prob.preDecoy]:[])];
   shuffleOrder=shuffle(stmts.map(s=>s.id));
-  rows=Array.from({length:4},()=>({s:null,r:null}));
+  rows=Array.from({length:prob.pre?5:4},()=>({s:null,r:null}));
   selected=null;solved=false;firstTry=true;
   draw(prob.fig);
-  const givens=prob.parts.filter(p=>p.reason==='given').map(p=>p.html);
+  const givens=[...(prob.pre?[prob.pre.html]:[]),...prob.parts.filter(p=>p.reason==='given').map(p=>p.html)];
   $('gp').innerHTML=`<p><b>Given:</b> ${givens.join(', ')}</p><p><b>Prove:</b> ${prob.prove}</p>`;
   $('feedback').className='feedback';render();
 }
@@ -358,10 +399,11 @@ function extraDecoys(p){
   [side,ang].forEach(d=>{const t=d.html.replace(/<[^>]+>/g,'');if(!have.has(t)&&L[0]!==Rt[1])out.push(d);});
   return out;
 }
+const PIDX=()=>prob&&prob.pre?rows.length-1:-1;
 function placedIds(){return rows.map(r=>r.s).filter(Boolean);}
 function mkSlot(i,k){
   const r=rows[i],slot=document.createElement('div');slot.className='slot '+(k==='s'?'st':'rs');slot.dataset.row=i;slot.dataset.kind=k;slot.tabIndex=0;slot.setAttribute('role','button');
-  const nm=i<3?`Fact ${i+1}`:'Prove';
+  const nm=i===PIDX()?'Parallel lines':i<3?`Fact ${i+1}`:'Prove';
   slot.setAttribute('aria-label',`${nm} ${k==='s'?'statement':'reason'}`);
   if(r[k]) slot.appendChild(k==='s'?blockS(byId(r[k]),{row:i}):blockR(r[k],{row:i}));
   else slot.innerHTML=`<span class="ph">${k==='s'?'statement':'reason'}</span>`;
@@ -371,12 +413,13 @@ function mkSlot(i,k){
   return slot;
 }
 function render(){
-  ['fr0','fr1'].forEach(id=>$(id).innerHTML='');
+  ['frp','fr0','fr1'].forEach(id=>$(id).innerHTML='');
   rows.forEach((r,i)=>{
     const n=document.createElement('div');n.className='node'+(i===3?' goal':'');
-    const lab=i<3?`Fact ${i+1}`:'What you’re proving';
+    const lab=i===PIDX()?'Given parallel lines':i<3?`Fact ${i+1}`:'What you’re proving';
     n.innerHTML=`<div class="lab"><span>${lab}</span><span class="mark" id="mk${i}"></span></div>`;
     n.appendChild(mkSlot(i,'s'));n.appendChild(mkSlot(i,'r'));
+    if(i===PIDX()){const cell=document.createElement('div');cell.appendChild(n);cell.insertAdjacentHTML('beforeend','<div class="parr" aria-hidden="true">↓</div>');$('frp').append(cell,document.createElement('div'),document.createElement('div'));return;}
     $(i<3?'fr0':'fr1').appendChild(n);
   });
   const ps=$('pileS');ps.innerHTML='';const used=placedIds();
@@ -464,25 +507,34 @@ function onUp(e){
 
 // ---------- checking ----------
 const SHORT=['SSS','SAS','ASA','AAS','HL'];
-function whyReason(st){return {given:`${st.html} is listed in the Given, so its reason is <i>Given</i>.`,refl:`${st.html} is a side both triangles share, so its reason is <i>Reflexive property</i>.`,vert:`${st.html} are vertical angles, so the reason is <i>Vertical angles</i>.`}[st.reason];}
+function whyReason(st){return {given:`${st.html} is listed in the Given, so its reason is <i>Given</i>.`,refl:`${st.html} is a side both triangles share, so its reason is <i>Reflexive property</i>.`,vert:`${st.html} are vertical angles, so the reason is <i>Vertical angles</i>.`,alt:`${st.html} are alternate interior angles formed by the parallel lines, so the reason is <i>Alternate interior angles</i>.`}[st.reason];}
 function check(){
   if(solved){fresh();return;}
   clearMarks();
   const msgs=[],bad=new Set();
   const slotEl=(i,k)=>document.querySelector(`.slot[data-row="${i}"][data-kind="${k}"]`);
-  const nm=i=>i<3?`Fact ${i+1}`:'Bottom bubble';
+  const nm=i=>i===PIDX()?'Top bubble':i<3?`Fact ${i+1}`:'Bottom bubble';
   const flag=(i,k,m)=>{bad.add(i);slotEl(i,k).classList.add('err');if(m)msgs.push(`<li><b>${nm(i)}:</b> ${m}</li>`);};
   const ok=i=>{slotEl(i,'s').classList.add('ok');slotEl(i,'r').classList.add('ok');};
   rows.forEach((r,i)=>{
     if(!r.s||!r.r){flag(i,!r.s?'s':'r',`fill in the ${!r.s&&!r.r?'statement and reason':!r.s?'statement':'reason'}.`);return;}
     const st=byId(r.s);
+    if(i===PIDX()){
+      if(r.s!=='P'){flag(i,'s',r.s==='P2'?`${st.html} isn’t given. The given parallel lines are ${prob.pre.html}.`:`this top bubble is for the given parallel lines, ${prob.pre.html}. The angles they give you go in Fact 1 below it.`);return;}
+      if(r.r!=='given'){flag(i,'r',`${prob.pre.html} is listed in the Given, so its reason is <i>Given</i>.`);return;}
+      ok(i);return;
+    }
     if(i<3){
+      if(r.s==='P'||r.s==='P2'){flag(i,'s',prob.pre&&r.s==='P'?`${st.html} isn’t a congruence fact. It goes in the top bubble, and the angles it gives you go in Fact 1.`:`nothing tells you ${st.html}. ${prob.pre?`The given parallel lines are ${prob.pre.html}, and they go in the top bubble.`:''}`);return;}
       if(r.s==='C'||r.s.startsWith('W')){flag(i,'s','the triangle congruence goes in the bottom bubble, where the three arrows meet.');return;}
       if(r.s.startsWith('X')){flag(i,'s',`${st.html} pairs parts that don’t correspond. Corresponding vertices line up like this: ${prob.match}.`);return;}
       if(!prob.parts.includes(st)){flag(i,'s',`nothing in the givens or the figure shows ${st.html}. Take it out.`);return;}
       if(r.r!==st.reason){
         const w=whyReason(st);
         flag(i,'r',SHORT.includes(r.r)?`a shortcut like ${RNAME[r.r]} only proves triangles congruent. ${w}`:w);return;}
+      if(prob.pre){const isAlt=st.reason==='alt';
+        if(isAlt&&i!==0){flag(i,'s',`${st.html} comes from the parallel lines, so it goes in Fact 1, right under ${prob.pre.html}.`);return;}
+        if(!isAlt&&i===0){flag(i,'s','this bubble comes from the parallel lines above it. Which angles are alternate interior angles?');return;}}
       ok(i);return;
     }
     if(i===3){
@@ -494,6 +546,8 @@ function check(){
     ok(i);
   });
   const missing=prob.parts.filter(p=>!rows.slice(0,3).some(r=>r.s===p.id));
+  msgs.sort((x,y)=>(y.startsWith('<li><b>Top')?1:0)-(x.startsWith('<li><b>Top')?1:0));
+  if(prob.pre&&rows[PIDX()].s!=='P')missing.push(prob.pre);
   if(missing.length&&!msgs.length) msgs.push(`<li>You still need to show ${missing.map(p=>p.html).join(' and ')}.</li>`);
   rows.forEach((r,i)=>{const m=$('mk'+i);m.textContent=bad.has(i)?'✗':(r.s&&r.r?'✓':'');m.style.color=bad.has(i)?'var(--bad)':'var(--good)';});
   const f=$('feedback');
@@ -510,14 +564,16 @@ function check(){
 function hint(){
   if(solved)return;
   firstTry=false;stats[level].s=0;save();
-  const goodFact=i=>{const st=rows[i].s&&byId(rows[i].s);return st&&prob.parts.includes(st)&&rows[i].r===st.reason;};
+  const fits=(k,p)=>!prob.pre||((k===0)===(p.reason==='alt'));
+  const goodFact=i=>{const st=rows[i].s&&byId(rows[i].s);return st&&prob.parts.includes(st)&&rows[i].r===st.reason&&fits(i,st);};
   let i=-1,step=null,reason=null;
-  for(let k=0;k<3&&i<0;k++)if(!goodFact(k)){i=k;const have=new Set([0,1,2].filter(goodFact).map(j=>rows[j].s));step=prob.parts.find(p=>!have.has(p.id));reason=step.reason;}
+  const pi=PIDX(); if(pi>=0&&!(rows[pi].s==='P'&&rows[pi].r==='given')){i=pi;step=prob.pre;reason='given';}
+  for(let k=0;k<3&&i<0;k++)if(!goodFact(k)){i=k;const have=new Set([0,1,2].filter(goodFact).map(j=>rows[j].s));step=prob.parts.find(p=>!have.has(p.id)&&fits(k,p));reason=step.reason;}
   if(i<0&&!(rows[3].s==='C'&&rows[3].r===prob.type)){i=3;step=prob.concl;reason=prob.type;}
   if(i<0)return;
   rows.forEach(r=>{if(r.s===step.id)r.s=null;});
   rows[i].s=step.id;rows[i].r=reason;render();
-  const nm=i<3?`Fact ${i+1}`:'The bottom bubble';
+  const nm=i===PIDX()?'The top bubble':i<3?`Fact ${i+1}`:'The bottom bubble';
   const f=$('feedback');f.className='feedback show info';f.innerHTML=`<h3>Hint</h3><p>${nm} is filled in for you. Hints reset your first-try streak.</p>`;
 }
 
