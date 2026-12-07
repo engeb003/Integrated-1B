@@ -170,8 +170,8 @@ const SETS=[
   {k:'S',name:'Systems of Equations',desc:'Each partner gets one equation'},
   {k:'C',name:'Distance & Midpoint',desc:'Each partner gets one point'},
   {k:'T',name:'Congruent Triangles',desc:'Each partner gets some of the facts'}];
-const ADJ=['BRAVE','CLEVER','COSMIC','DIZZY','FEARLESS','FROSTY','FUZZY','GOLDEN','GROOVY','JOLLY','JUMBO','LUCKY','MIGHTY','NOBLE','PLUCKY','ROYAL','SILLY','SNEAKY','SPARKY','STORMY','SUNNY','TURBO','WACKY','ZIPPY'];
-const NOUN=['BADGER','BANJO','COMET','DRAGON','GECKO','HAMSTER','KOALA','LLAMA','MANGO','NACHO','NARWHAL','NOODLE','OTTER','PANDA','PENGUIN','PICKLE','PIRATE','PRETZEL','ROCKET','TOUCAN','WAFFLE','WALRUS','WIZARD','YETI'];
+const ADJ=['BRAVE','COMIC','DIZZY','FANCY','FUZZY','GIANT','JOLLY','JUMBO','LUCKY','NOBLE','PEPPY','PROUD','QUICK','ROYAL','SHINY','SILLY','SOLAR','SPICY','SUNNY','SUPER','SWIFT','TURBO','WACKY','ZIPPY'];
+const NOUN=['BAGEL','BANJO','BISON','CAMEL','COMET','EAGLE','GECKO','HIPPO','KOALA','LEMUR','LLAMA','MANGO','MOOSE','NACHO','OTTER','PANDA','PIANO','PIZZA','RHINO','ROBOT','SLOTH','TIGER','WHALE','ZEBRA'];
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate();};
 
 // seeded random
@@ -291,7 +291,7 @@ function render(prevShown){
     const w=myWord(),first=st.role==='A';
     card.innerHTML=`<div class="final"><p class="rtitle">Code cracked!</p><div class="big">${w}</div>
       <p>Your partner has the other word. Put them together:</p>
-      <p class="phrase">${first?`${w} <span class="blank">??????</span>`:`<span class="blank">??????</span> ${w}`}</p>
+      <p class="phrase">${first?`${w} <span class="blank">?????</span>`:`<span class="blank">?????</span> ${w}`}</p>
       <p>Walk up to your teacher <b>with your partner</b> and say the full phrase. Partner A’s word goes first.</p>
       <div class="actions" style="justify-content:center"><button class="btn" id="againBtn">Play another game</button></div></div>`;
     $('againBtn').onclick=()=>{clearSave();st=null;G=null;$('gameView').hidden=true;$('lobby').hidden=false;$('resumeCard').hidden=true;$('startCard').hidden=false;};
