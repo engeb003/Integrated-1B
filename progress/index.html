@@ -202,7 +202,7 @@ function hash(s){let h=2166136261;for(const ch of s){h^=ch.charCodeAt(0);h=Math.
 function code(s){const A='ABCDEFGHJKMNPQRSTUVWXYZ23456789';let h=hash(s),o='';for(let i=0;i<8;i++){o+=A[h%A.length];h=(Math.floor(h/A.length)^hash(o+s))>>>0;if(i===3)o+='-';}return o;}
 let LOG=DEMO?demoLog():readLog();
 function weeks(){const set=new Map();const now=monday(new Date());set.set(+now,now);
-  LOG.forEach(e=>{const m=monday(e.t);set.set(+m,m);});return [...set.values()].sort((a,b)=>b-a).slice(0,8);}
+  LOG.forEach(e=>{const m=monday(e.t);set.set(+m,m);});return [...set.values()].sort((a,b)=>b-a).slice(0,13);}
 function render(){
   const w0=new Date(+$('wk').value),w1=new Date(w0);w1.setDate(w0.getDate()+7);
   const ev=LOG.filter(e=>e.t>=+w0&&e.t<+w1).sort((a,b)=>a.t-b.t);
