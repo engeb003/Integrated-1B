@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Multiplier Match</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#eef3f1; --panel:#ffffff; --ink:#15262a; --muted:#56686c; --line:#c9d6d3; --grid:#e2e9e6; --axis:#8a9a9c;
+  --l1:#1f7a52; --l2:#2a5fa8; --l3:#8a3b8f; --l1s:#d9efe4; --l2s:#dce7f6; --l3s:#f1dff2;
+  --pa:#c2410c; --pb:#2a5fa8; --pm:#8a3b8f;
+  --good:#1f7a52; --goods:#d9efe4; --bad:#b4372b; --bads:#f8e0dc; --warn:#9a6a00; --warns:#fbefd2;
+  --font:'Lexend','Segoe UI',system-ui,sans-serif;
+  color-scheme:light; box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#0f1a1c; --panel:#18272a; --ink:#e6efed; --muted:#9db0ad; --line:#2f4447; --grid:#22343a; --axis:#6f8589;
+    --l1:#5fd09a; --l2:#82b4f2; --l3:#d99ade; --l1s:#173a2b; --l2s:#1b2f4d; --l3s:#3a1f3c;
+    --pa:#fb923c; --pb:#82b4f2; --pm:#d99ade;
+    --good:#5fd09a; --goods:#173a2b; --bad:#f2918a; --bads:#46201d; --warn:#f0c35a; --warns:#3d3014;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0f1a1c; --panel:#18272a; --ink:#e6efed; --muted:#9db0ad; --line:#2f4447; --grid:#22343a; --axis:#6f8589;
+  --l1:#5fd09a; --l2:#82b4f2; --l3:#d99ade; --l1s:#173a2b; --l2s:#1b2f4d; --l3s:#3a1f3c;
+  --pa:#fb923c; --pb:#82b4f2; --pm:#d99ade;
+  --good:#5fd09a; --goods:#173a2b; --bad:#f2918a; --bads:#46201d; --warn:#f0c35a; --warns:#3d3014;
+  color-scheme:dark;
+}
+*,*::before,*::after{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--font);font-size:17px;line-height:1.5}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--lc,var(--l2));outline-offset:2px}
+.wrap{max-width:920px;margin:0 auto;padding:22px 18px 48px}
+.backlink{display:inline-flex;align-items:center;gap:6px;font-weight:600;font-size:15px;color:var(--muted);text-decoration:none;margin-bottom:8px;border:2px solid var(--line);border-radius:999px;padding:4px 12px;background:var(--panel)}
+.backlink:hover{color:var(--ink);border-color:var(--ink)}
+header h1{font-size:clamp(26px,4.5vw,36px);font-weight:800;margin:0 0 4px;letter-spacing:-.01em}
+header p{margin:0 0 18px;color:var(--muted)}
+.levels{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:18px}
+@media (max-width:620px){.levels{grid-template-columns:1fr}}
+.lvl{text-align:left;border:2.5px solid var(--line);background:var(--panel);border-radius:14px;padding:12px 14px;display:flex;flex-direction:column;gap:2px}
+.lvl .t{font-weight:700;font-size:18px;color:var(--c)}
+.lvl .d{font-size:14px;color:var(--muted);line-height:1.35}
+.lvl .s{font-size:13px;color:var(--muted);margin-top:4px}
+.lvl[aria-pressed="true"]{border-color:var(--c);background:var(--cs)}
+.lv1{--c:var(--l1);--cs:var(--l1s)} .lv2{--c:var(--l2);--cs:var(--l2s)} .lv3{--c:var(--l3);--cs:var(--l3s)}
+.board{background:var(--panel);border:2.5px solid var(--lc);border-radius:20px;padding:20px 22px 22px}
+.board-top{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px}
+.board-top h2{margin:0;font-size:18px;color:var(--lc)}
+.stats{margin-left:auto;display:flex;gap:14px;font-size:15px;color:var(--muted)}
+.stats b{color:var(--ink);font-variant-numeric:tabular-nums}
+.streak{color:var(--warn)!important}
+.prob{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px;align-items:start}
+.prob.nograph{grid-template-columns:1fr}
+@media (max-width:720px){.prob{grid-template-columns:1fr}}
+.graph{width:100%;max-width:420px;height:auto;display:block;margin:0 auto;background:var(--panel)}
+.graph .gl{stroke:var(--grid);stroke-width:1}
+.graph .ax{stroke:var(--axis);stroke-width:2}
+.graph .tk{fill:var(--muted);font-family:var(--font);font-size:11px;text-anchor:middle;dominant-baseline:central}
+.graph .seg{stroke:var(--ink);stroke-width:3;stroke-linecap:round}
+.graph .leg{stroke:var(--warn);stroke-width:2.5;stroke-dasharray:6 5}
+.graph .legl{fill:var(--warn);font-family:var(--font);font-size:15px;font-weight:700;text-anchor:middle;dominant-baseline:central}
+.graph .plbl{font-family:var(--font);font-size:15px;font-weight:700;dominant-baseline:central}
+.prompt{margin:0 0 8px;font-size:19px;font-weight:600}
+.pts{font-size:clamp(22px,4vw,28px);font-weight:600;margin:6px 0 14px;font-variant-numeric:tabular-nums;line-height:1.5}
+.pts .a{color:var(--pa)} .pts .b{color:var(--pb)} .pts .m{color:var(--pm)}
+.ans{display:flex;flex-wrap:wrap;align-items:center;gap:6px;font-size:24px;font-weight:600}
+.ans input{width:88px;padding:6px 8px;border:2.5px solid var(--line);border-radius:10px;background:var(--bg);font-size:22px;font-weight:600;text-align:center}
+.ans input.small{width:64px}
+.ans input:focus{border-color:var(--lc)}
+.ans .rad{display:inline-flex;align-items:center}
+.ans .rad span{font-size:30px;font-weight:400;margin-right:-2px}
+.ans .rad input{border-top-width:3px;border-top-color:var(--ink);border-radius:2px 10px 10px 2px}
+.note{font-size:14px;color:var(--muted);margin:6px 0 0}
+.actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
+.btn{border:2.5px solid var(--line);background:var(--panel);border-radius:12px;padding:9px 16px;font-weight:600}
+.btn.main{background:var(--lc);border-color:var(--lc);color:var(--panel)}
+.btn:hover{border-color:var(--lc)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.feedback{margin-top:16px;border-radius:14px;padding:12px 16px;display:none}
+.feedback.show{display:block}
+.feedback.good{background:var(--goods);border:2px solid var(--good)}
+.feedback.bad{background:var(--bads);border:2px solid var(--bad)}
+.feedback.info{background:var(--warns);border:2px solid var(--warn)}
+.feedback h3{margin:0 0 4px;font-size:19px}
+.feedback p{margin:4px 0}
+.steps{margin-top:14px;border-top:2px dashed var(--line);padding-top:10px;display:none}
+.steps.show{display:block}
+.steps h3{margin:0 0 6px;font-size:18px}
+.steps ol{margin:0;padding-left:24px}
+.steps li{margin:6px 0;font-variant-numeric:tabular-nums}
+.steps b{white-space:nowrap}
+footer{margin-top:18px;color:var(--muted);font-size:14px;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+footer button{background:none;border:none;color:var(--muted);text-decoration:underline;padding:0}
+@keyframes pop{0%{transform:scale(1)}40%{transform:scale(1.02)}100%{transform:scale(1)}}
+.board.win{animation:pop .35s ease}
+@media (prefers-reduced-motion: reduce){.board.win{animation:none}}
+
+
+.eqn{font-size:clamp(22px,4vw,28px);font-weight:600;font-variant-numeric:tabular-nums}
+.eqn sup{font-size:.62em}
+table.tb{border-collapse:collapse;font-variant-numeric:tabular-nums;font-size:19px;margin:4px 0 12px}
+table.tb th,table.tb td{border:2px solid var(--line);padding:5px 14px;text-align:center}
+table.tb th{background:var(--bg);color:var(--muted);font-size:15px}
+.story{font-size:19px;line-height:1.55;margin:0 0 12px}
+.ans .lab{font-size:18px;color:var(--muted);font-weight:600}
+.ans input.wide{width:130px}
+.row{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;margin:8px 0}
+
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+@media (max-width:520px){.grid{grid-template-columns:repeat(3,1fr)}}
+.mc{position:relative;aspect-ratio:4/3;border:none;background:none;padding:0;perspective:700px}
+.mc .in{position:absolute;inset:0;transition:transform .35s;transform-style:preserve-3d}
+.mc.up .in,.mc.done .in{transform:rotateY(180deg)}
+.mc .f,.mc .b{position:absolute;inset:0;border-radius:14px;display:flex;align-items:center;justify-content:center;backface-visibility:hidden;-webkit-backface-visibility:hidden;padding:6px;text-align:center}
+.mc .f{background:var(--lc);color:var(--panel);font-size:28px;font-weight:800;border:3px solid var(--lc)}
+.mc .b{transform:rotateY(180deg);font-weight:700;font-size:clamp(14px,2.6vw,19px);line-height:1.25;border:3px solid}
+.mc .b.pct{background:var(--l2s);border-color:var(--l2);color:var(--ink)}
+.mc .b.mul{background:var(--warns);border-color:var(--warn);color:var(--ink);font-size:clamp(18px,3.4vw,26px)}
+.mc.done .b{opacity:.55}
+.mc.done .b::after{content:'✓';position:absolute;top:4px;right:8px;color:var(--good);font-size:18px}
+.kpct{color:var(--l2)} .kmul{color:var(--warn)}
+.stars{font-size:30px;color:var(--warn);letter-spacing:4px}
+@media (prefers-reduced-motion: reduce){.mc .in{transition:none}}
+
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <a class="backlink" href="../">← All activities</a><a class="backlink" href="../progress/" style="margin-left:6px">📊 My progress</a>
+    <h1>Multiplier Match</h1>
+    <p>A memory game. Every percent change has a multiplier: an increase of 6% is × 1.06, and a decrease of 6% is × 0.94. Find all the pairs.</p>
+  </header>
+<div class="levels" style="margin-bottom:14px" role="group" aria-label="Choose a level"><button class="lvl lv1" data-l="1"><span class="t">Level 1</span><span class="d">4 pairs: whole-number percents</span><span class="s" id="s1"></span></button><button class="lvl lv2" data-l="2"><span class="t">Level 2</span><span class="d">6 pairs: increases and decreases mixed</span><span class="s" id="s2"></span></button><button class="lvl lv3" data-l="3"><span class="t">Level 3</span><span class="d">8 pairs: tricky ones like 1.5% and 150%</span><span class="s" id="s3"></span></button></div>
+  <main class="board" id="board">
+    <div class="board-top"><h2 id="lvlName">Level 1</h2>
+      <div class="stats"><span>Moves <b id="mv">0</b></span><span>Pairs <b id="pr">0</b> / <b id="tot">0</b></span><span>Time <b id="tm">0:00</b></span></div></div>
+    <p class="note" style="margin:0 0 10px">Flip two cards. Match each percent change with its multiplier. <span class="kpct">■</span> = percent change &nbsp; <span class="kmul">■</span> = multiplier</p>
+    <div class="grid" id="grid"></div>
+    <div class="feedback" id="feedback" role="status" aria-live="polite"></div>
+    <div class="actions"><button class="btn" id="newBtn">New board</button></div>
+  </main>
+  <footer><span>Fewer moves earns more stars. Your best for each level is saved on this device.</span><button id="resetBtn">Reset my bests</button></footer>
+</div>
+<script>
+const KEY='mult-match-v1';
+
+// ---- weekly progress log (read by ../progress/) ----
+const ACTKEY=(()=>{const p=location.pathname.split('/').filter(Boolean);if(p.length&&/\.html?$/.test(p[p.length-1]))p.pop();return p.pop()||'hub';})();
+function phLog(a,l,ok,extra){try{const k='ph-log-v1';const L=JSON.parse(localStorage.getItem(k)||'[]');L.push(Object.assign({t:Date.now(),a,l,ok},extra||{}));while(L.length>6000)L.shift();localStorage.setItem(k,JSON.stringify(L));}catch(e){}}
+const $=id=>document.getElementById(id);
+const RI=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
+const MN='−';
+const r2=x=>Math.round(x*100)/100;
+function fmt(x,dp){if(dp===undefined){const v=Math.round(x*1e6)/1e6;return (v<0?MN:'')+Math.abs(v).toLocaleString('en-US',{maximumFractionDigits:6});}
+  return (x<0?MN:'')+Math.abs(x).toLocaleString('en-US',{minimumFractionDigits:dp,maximumFractionDigits:dp});}
+const money=x=>'$'+Math.abs(x).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
+// parse a typed number: allows $, commas, %, fractions like 1/2, minus signs
+function num(s){s=(s||'').trim().replace(/[−–—]/g,'-').replace(/[$,\s]/g,'').replace(/%$/,'');if(s==='')return null;
+  const m=s.match(/^(-?\d*\.?\d+)\/(\d*\.?\d+)$/);if(m)return +m[1]/+m[2];return /^-?(\d+\.?\d*|\.\d+)$/.test(s)?parseFloat(s):NaN;}
+const near=(a,b,t)=>Math.abs(a-b)<=(t===undefined?1e-6:t);
+const bstr=b=>{const f={0.5:'0.5',0.25:'0.25'};return fmt(b);};
+const expEq=(a,b,v)=>`<i>y</i> = ${fmt(a)}(${fmt(b)})<sup><i>${v||'x'}</i></sup>`;
+
+let bests={};try{bests=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){}
+let level=1,cards=[],open=[],moves=0,pairs=0,t0=0,clock=null,busy=false;
+function pool(lv){
+  const P=[];
+  let tricky=false;const add=(txt,m,why)=>P.push({txt,m,why,t:tricky});
+  const inc=r=>add(`increase ${fmt(r)}%`,1+r/100,`1 + ${fmt(r/100)} = ${fmt(1+r/100)}`),dec=r=>add(`decrease ${fmt(r)}%`,1-r/100,`1 − ${fmt(r/100)} = ${fmt(1-r/100)}`);
+  if(lv===1){[3,5,8,10,15,20,25,30].forEach(inc);}
+  if(lv>=2){[2,4,6,7,12,15,18,20,25,35,40].forEach(r=>{inc(r);dec(r);});add('doubles',2,'doubling multiplies by 2');add('is cut in half',0.5,'half means × 0.5');add('triples',3,'tripling multiplies by 3');}
+  if(lv===3){tricky=true;[1.5,2.5,0.5,150,200].forEach(inc);[0.5,1.5,75,90].forEach(dec);add('grows 100%',2,'1 + 1 = 2 (same as doubling)');}
+  return P;
+}
+function build(){
+  const P0=shuffle(pool(level)),P=level===3?[...P0.filter(p=>p.t).slice(0,4),...P0.filter(p=>!p.t)]:P0,n=[4,6,8][level-1],pick=[],seen=new Set();
+  // make sure tricky look-alikes appear together on higher levels
+  for(const p of P){const k=p.m.toFixed(4);if(seen.has(k))continue;seen.add(k);pick.push(p);if(pick.length===n)break;}
+  if(level>=2){ // add a confuser: same percent, opposite direction
+    const base=pick.find(p=>/increase|decrease/.test(p.txt));if(base){const r=parseFloat(base.txt.split(' ')[1]),up=/increase/.test(base.txt);
+      const twin={txt:`${up?'decrease':'increase'} ${fmt(r)}%`,m:up?1-r/100:1+r/100,why:`1 ${up?'−':'+'} ${fmt(r/100)} = ${fmt(up?1-r/100:1+r/100)}`};
+      if(!seen.has(twin.m.toFixed(4))&&twin.m>0){pick[pick.length-1]=twin;}}}
+  cards=shuffle(pick.flatMap((p,i)=>[{id:i,kind:'pct',txt:p.txt,why:p.why,m:p.m},{id:i,kind:'mul',txt:'× '+fmt(p.m),why:p.why,m:p.m}]));
+  open=[];moves=0;pairs=0;busy=false;t0=0;clearInterval(clock);clock=null;
+  $('grid').innerHTML=cards.map((c,i)=>`<button class="mc" data-i="${i}" aria-label="Card ${i+1}, face down"><span class="in"><span class="f">?</span><span class="b ${c.kind}">${c.txt}</span></span></button>`).join('');
+  document.querySelectorAll('.mc').forEach(b=>b.onclick=()=>flip(+b.dataset.i));
+  $('tot').textContent=pick.length;upd();$('feedback').className='feedback';
+  $('lvlName').textContent='Level '+level;document.body.style.setProperty('--lc',`var(--l${level})`);$('board').style.setProperty('--lc',`var(--l${level})`);
+  document.querySelectorAll('.lvl').forEach(x=>x.setAttribute('aria-pressed',String(+x.dataset.l===level)));
+  [1,2,3].forEach(l=>{const b=bests[l];$('s'+l).textContent=b?`Best: ${b.moves} moves, ${b.time}`:'Not played yet';});
+}
+const tstr=s=>`${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`;
+function upd(){$('mv').textContent=moves;$('pr').textContent=pairs;$('tm').textContent=tstr(t0?Math.floor((Date.now()-t0)/1000):0);}
+function el(i){return document.querySelector(`.mc[data-i="${i}"]`);}
+function flip(i){
+  if(busy)return;const c=cards[i];if(c.done||open.includes(i))return;
+  if(!t0){t0=Date.now();clock=setInterval(upd,500);}
+  open.push(i);const e=el(i);e.classList.add('up');e.setAttribute('aria-label',`${c.txt}`);
+  if(open.length<2)return;
+  moves++;upd();const [a,b]=open.map(k=>cards[k]);
+  if(a.id===b.id&&a.kind!==b.kind){
+    a.done=b.done=true;open.forEach(k=>{el(k).classList.add('done');el(k).classList.remove('up');});open=[];pairs++;upd();
+    const p=a.kind==='pct'?a:b;fb('good',`<b>Match!</b> ${p.txt} → ${p.why}`);
+    if(pairs===cards.length/2)win();
+  }else{
+    busy=true;fb('bad',a.kind===b.kind?`Those are both ${a.kind==='pct'?'percent changes':'multipliers'}. Match a percent change with a multiplier.`:`<b>Not a match.</b> ${a.kind==='pct'?a.txt:b.txt} is × ${fmt(a.kind==='pct'?a.m:b.m)}.`);
+    setTimeout(()=>{open.forEach(k=>{el(k).classList.remove('up');el(k).setAttribute('aria-label','Card face down');});open=[];busy=false;},1100);
+  }
+}
+function fb(k,h){const f=$('feedback');f.className='feedback show '+(k==='good'?'good':'info');f.innerHTML=h;}
+function win(){
+  clearInterval(clock);phLog(ACTKEY,level,null,{g:1,s:null});const secs=Math.floor((Date.now()-t0)/1000),n=cards.length/2;
+  const stars=moves<=n+2?3:moves<=n*2?2:1;const b=bests[level];
+  const better=!b||moves<b.moves||(moves===b.moves&&secs<b.secs);
+  if(better){bests[level]={moves,secs,time:tstr(secs)};try{localStorage.setItem(KEY,JSON.stringify(bests))}catch(e){}}
+  $('feedback').className='feedback show good';
+  $('feedback').innerHTML=`<h3>Board cleared!</h3><div class="stars">${'★'.repeat(stars)}${'☆'.repeat(3-stars)}</div><p>${moves} moves in ${tstr(secs)}.${better?' New best!':''}</p><p>${level<3?'Try the next level, or click':'Click'} <b>New board</b> to play again.</p>`;
+  [1,2,3].forEach(l=>{const bb=bests[l];$('s'+l).textContent=bb?`Best: ${bb.moves} moves, ${bb.time}`:'Not played yet';});
+  const bd=$('board');bd.classList.remove('win');void bd.offsetWidth;bd.classList.add('win');
+}
+document.querySelectorAll('.lvl').forEach(b=>b.onclick=()=>{level=+b.dataset.l;build();});
+$('newBtn').onclick=build;
+$('resetBtn').onclick=()=>{if(confirm('Reset your best scores?')){bests={};try{localStorage.setItem(KEY,'{}')}catch(e){}build();}};
+build();
+
+</script>
+</body>
+</html>

@@ -110,7 +110,7 @@ footer button{background:none;border:none;color:var(--muted);text-decoration:und
 <body>
 <div class="wrap">
   <header>
-    <a class="backlink" href="../">← All activities</a>
+    <a class="backlink" href="../">← All activities</a><a class="backlink" href="../progress/" style="margin-left:6px">📊 My progress</a>
     <h1>Congruence Shortcut Explorer</h1>
     <p>Pick three parts of a triangle. Build a triangle with those parts, then try to build a <b>different</b> triangle with the exact same three parts. If you can, those parts don’t prove congruence.</p>
   </header>
@@ -152,6 +152,10 @@ footer button{background:none;border:none;color:var(--muted);text-decoration:und
 </div>
 
 <script>
+
+// ---- weekly progress log (read by ../progress/) ----
+const ACTKEY=(()=>{const p=location.pathname.split('/').filter(Boolean);if(p.length&&/\.html?$/.test(p[p.length-1]))p.pop();return p.pop()||'hub';})();
+function phLog(a,l,ok,extra){try{const k='ph-log-v1';const L=JSON.parse(localStorage.getItem(k)||'[]');L.push(Object.assign({t:Date.now(),a,l,ok},extra||{}));while(L.length>6000)L.shift();localStorage.setItem(k,JSON.stringify(L));}catch(e){}}
 const $=id=>document.getElementById(id);
 const D=Math.PI/180, U=40, OX=60, OY=340; // px per unit, origin of A
 const PARTS=[['AB','side'],['BC','side'],['CA','side'],['A','angle'],['B','angle'],['C','angle']];

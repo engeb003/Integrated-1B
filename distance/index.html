@@ -108,7 +108,7 @@ footer button{background:none;border:none;color:var(--muted);text-decoration:und
 <body>
 <div class="wrap">
   <header>
-    <a class="backlink" href="../">← All activities</a>
+    <a class="backlink" href="../">← All activities</a><a class="backlink" href="../progress/" style="margin-left:6px">📊 My progress</a>
     <h1>Distance Between Two Points</h1>
     <p>Find how far apart two points are. Draw a right triangle with the segment as the hypotenuse, then use the Pythagorean theorem.</p>
   </header>
@@ -143,6 +143,10 @@ footer button{background:none;border:none;color:var(--muted);text-decoration:und
   <footer><span>Try for 10 in a row. A wrong answer, skipping, or showing the solution resets your streak. Press Enter to check, then Enter again for a new problem.</span><button id="resetBtn">Reset my scores</button></footer>
 </div>
 <script>
+
+// ---- weekly progress log (read by ../progress/) ----
+const ACTKEY=(()=>{const p=location.pathname.split('/').filter(Boolean);if(p.length&&/\.html?$/.test(p[p.length-1]))p.pop();return p.pop()||'hub';})();
+function phLog(a,l,ok,extra){try{const k='ph-log-v1';const L=JSON.parse(localStorage.getItem(k)||'[]');L.push(Object.assign({t:Date.now(),a,l,ok},extra||{}));while(L.length>6000)L.shift();localStorage.setItem(k,JSON.stringify(L));}catch(e){}}
 const MODE='distance';
 const KEY='coord-'+MODE+'-v1';
 const M='−';
@@ -280,7 +284,7 @@ function newProblem(){
   const f=a.querySelector('input'); if(f)f.focus({preventScroll:true});
 }
 function fb(kind,html){const f=$('feedback');f.className='feedback show '+kind;f.innerHTML=html;}
-function record(ok){const s=stats[level];s.t++;if(ok){s.c++;s.s++;}else s.s=0;save();renderStats();}
+function record(ok){phLog(ACTKEY,level,ok);const s=stats[level];s.t++;if(ok){s.c++;s.s++;}else s.s=0;save();renderStats();}
 function renderStats(){const s=stats[level];$('stCorrect').textContent=s.c;$('stTried').textContent=s.t;$('stStreak').textContent=s.s;
   [1,2,3].forEach(l=>{const t=stats[l];$('s'+l).textContent=t.t?`${t.c} of ${t.t} correct`:'Not started';});}
 

@@ -34,8 +34,13 @@ a.card:hover,a.card:focus-visible{border-color:var(--c);transform:translateY(-2p
 .pg{--c:#6d28d9;--cs:#ece4fb}
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .pg{--c:#b69cf5;--cs:#2c2245}}
 :root[data-theme="dark"] .pg{--c:#b69cf5;--cs:#2c2245}
+.ch8{--c:#a3324f;--cs:#f7e1e7}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .ch8{--c:#f2a3b8;--cs:#3d1a24}}
+:root[data-theme="dark"] .ch8{--c:#f2a3b8;--cs:#3d1a24}
 .ch6{--c:var(--ch6);--cs:var(--ch6s)} .ch7{--c:var(--ch7);--cs:var(--ch7s)} .cg{--c:var(--cg);--cs:var(--cgs)}
 .tip{color:var(--muted);font-size:14px;margin-top:4px}
+.progbtn{display:inline-flex;align-items:center;gap:8px;font-weight:700;font-size:16px;color:var(--ch7);text-decoration:none;border:2.5px solid var(--ch7);border-radius:999px;padding:7px 16px;background:var(--panel);margin:-12px 0 24px}
+.progbtn:hover{background:var(--ch7s)}
 @media (prefers-reduced-motion: reduce){a.card{transition:none}a.card:hover{transform:none}}
 </style>
 </head>
@@ -44,6 +49,7 @@ a.card:hover,a.card:focus-visible{border-color:var(--c);transform:translateY(-2p
   <p class="kicker">Mt. Carmel · Integrated Math 1B</p>
   <h1>Practice Hub</h1>
   <p class="sub">Pick an activity. Every activity gives you new problems each time and instant feedback, and has an “← All activities” button to come back here.</p>
+  <a class="progbtn" href="progress/">📊 My weekly progress</a>
 
   <section class="ch ch6" aria-labelledby="ch6">
     <div class="chhead"><span class="tag">CH 6</span><h2 id="ch6">Systems of Equations</h2></div>
@@ -70,10 +76,20 @@ a.card:hover,a.card:focus-visible{border-color:var(--c);transform:translateY(-2p
       <a class="card" href="midpoint/"><span class="step">3 levels</span><h3>Midpoint Practice</h3><p>Find the point halfway between two endpoints, then work backward to a missing endpoint.</p><span class="go">Start →</span></a>
     </div>
   </section>
+  <section class="ch ch8" aria-labelledby="ch8">
+    <div class="chhead"><span class="tag">CH 8</span><h2 id="ch8">Exponential Functions</h2></div>
+    <div class="cards">
+      <a class="card" href="expsort/"><span class="step">🎮 Game</span><h3>Linear or Exponential?</h3><p>Sort tables, graphs, equations, and stories against the clock. Don’t lose all three hearts!</p><span class="go">Play →</span></a>
+      <a class="card" href="multmatch/"><span class="step">🎮 Game</span><h3>Multiplier Match</h3><p>A memory game: match each percent increase or decrease with its multiplier.</p><span class="go">Play →</span></a>
+      <a class="card" href="expequation/"><span class="step">3 levels</span><h3>Write y = a · b<sup>x</sup></h3><p>Find the starting value and the multiplier from a table, a graph, or two points.</p><span class="go">Start →</span></a>
+      <a class="card" href="expword/"><span class="step">3 levels</span><h3>Exponential Word Problems</h3><p>Interest, depreciation, population, doubling, and half-life.</p><span class="go">Start →</span></a>
+      <a class="card" href="expequal/"><span class="step">3 levels</span><h3>When Are They Equal?</h3><p>Find where two functions meet, and when the exponential one pulls ahead.</p><span class="go">Start →</span></a>
+    </div>
+  </section>
   <section class="ch pg" aria-labelledby="pg">
     <div class="chhead"><span class="tag">2 PLAYERS</span><h2 id="pg">Partner Game</h2></div>
     <div class="cards">
-      <a class="card" href="partner/"><span class="step">Talk it out</span><h3>Partner Code Breaker</h3><p>Each partner sees half of every problem. Solve 5 together to unlock a secret phrase for your teacher.</p><span class="go">Start →</span></a>
+      <a class="card" href="partner/"><span class="step">Talk it out</span><h3>Partner Code Breaker</h3><p>Each partner sees half of every problem. Solve 5 together to unlock a secret phrase for your teacher. Now with a Ch 8 exponential set.</p><span class="go">Start →</span></a>
     </div>
   </section>
   <p class="tip">When you’re ready, take the matching quiz in Canvas.</p>

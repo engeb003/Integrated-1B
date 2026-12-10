@@ -86,6 +86,7 @@ h1{font-size:clamp(28px,5vw,40px);font-weight:800;margin:0 0 4px;letter-spacing:
 .ans input{width:86px;padding:6px 8px;border:2.5px solid var(--line);border-radius:10px;background:var(--bg);font-size:22px;font-weight:700;text-align:center}
 .ans input:focus{border-color:var(--rc)}
 .choices{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.mt{border-collapse:collapse;font-variant-numeric:tabular-nums;margin:2px 0}.mt th,.mt td{border:2px solid var(--line);padding:4px 14px;text-align:center}.mt th{color:var(--muted);font-size:15px}
 .choice{border:2.5px solid var(--line);background:var(--panel);border-radius:12px;padding:10px 6px;font-weight:800;font-size:18px}
 .choice:hover{border-color:var(--rc)}
 .fb{margin-top:14px;border-radius:14px;padding:12px 16px;display:none}
@@ -115,7 +116,7 @@ footer{margin-top:16px;color:var(--muted);font-size:14px}
 </head>
 <body>
 <div class="wrap">
-  <a class="backlink" href="../">← All activities</a>
+  <a class="backlink" href="../">← All activities</a><a class="backlink" href="../progress/" style="margin-left:6px">📊 My progress</a>
   <h1>Partner Code Breaker</h1>
   <p class="intro">You and a partner each get <b>half</b> of every problem. Talk it out, solve 5 problems together, and unlock a secret two-word phrase to say to your teacher.</p>
 
@@ -159,6 +160,10 @@ footer{margin-top:16px;color:var(--muted);font-size:14px}
 </div>
 
 <script>
+
+// ---- weekly progress log (read by ../progress/) ----
+const ACTKEY=(()=>{const p=location.pathname.split('/').filter(Boolean);if(p.length&&/\.html?$/.test(p[p.length-1]))p.pop();return p.pop()||'hub';})();
+function phLog(a,l,ok,extra){try{const k='ph-log-v1';const L=JSON.parse(localStorage.getItem(k)||'[]');L.push(Object.assign({t:Date.now(),a,l,ok},extra||{}));while(L.length>6000)L.shift();localStorage.setItem(k,JSON.stringify(L));}catch(e){}}
 const KEY='partner-code-breaker-v1';
 const $=id=>document.getElementById(id);
 const M='−';
@@ -169,7 +174,8 @@ const SETS=[
   {k:'M',name:'Mixed',desc:'Systems, coordinates, and triangles'},
   {k:'S',name:'Systems of Equations',desc:'Each partner gets one equation'},
   {k:'C',name:'Distance & Midpoint',desc:'Each partner gets one point'},
-  {k:'T',name:'Congruent Triangles',desc:'Each partner gets some of the facts'}];
+  {k:'T',name:'Congruent Triangles',desc:'Each partner gets some of the facts'},
+  {k:'E',name:'Exponential Functions',desc:'Ch 8: multipliers, tables, and y = a·bˣ'}];
 const ADJ=['BRAVE','COMIC','DIZZY','FANCY','FUZZY','GIANT','JOLLY','JUMBO','LUCKY','NOBLE','PEPPY','PROUD','QUICK','ROYAL','SHINY','SILLY','SOLAR','SPICY','SUNNY','SUPER','SWIFT','TURBO','WACKY','ZIPPY'];
 const NOUN=['BAGEL','BANJO','BISON','CAMEL','COMET','EAGLE','GECKO','HIPPO','KOALA','LEMUR','LLAMA','MANGO','MOOSE','NACHO','OTTER','PANDA','PIANO','PIZZA','RHINO','ROBOT','SLOTH','TIGER','WHALE','ZEBRA'];
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate();};
@@ -233,7 +239,42 @@ function rTriangle(){
     A:{lab:'Your facts',val:facts.slice(0,k).map(f=>`<div>${f}</div>`).join('')},B:{lab:'Your facts',val:facts.slice(k).map(f=>`<div>${f}</div>`).join('')},
     ask:'Read your facts to your partner. Sketch both triangles and mark everything you know.',ans};
 }
-const PLAN={M:[rSystem,rMidpoint,rTriangle,rDistance,rTriangle],S:[rSystem,rSystem,rSystem,rSystem,rSystem],C:[rMidpoint,rDistance,rEndpoint,rDistance,rMidpoint],T:[rTriangle,rTriangle,rTriangle,rTriangle,rTriangle]};
+// ---------- Chapter 8: exponential functions ----------
+const fx=v=>{const r=Math.round(v*1e6)/1e6;return r.toLocaleString('en-US',{maximumFractionDigits:6});};
+const supx='ˣ';
+const LINEXP=['Linear','Exponential growth','Exponential decay'];
+function rLinExp(){
+  const kind=pick(['lin','gro','dec']);let ys;
+  if(kind==='lin'){const m=pick([-8,-6,-5,-4,-3,3,4,5,6,8,10]),c=m<0?RI(40,70):RI(1,20);ys=[0,1,2,3].map(x=>c+m*x);}
+  if(kind==='gro'){const b=pick([2,3]),a=pick([2,3,4,5,6]);ys=[0,1,2,3].map(x=>a*b**x);}
+  if(kind==='dec'){const a=pick([160,240,320,400,640]);ys=[0,1,2,3].map(x=>a*0.5**x);}
+  const row=(xs)=>`<table class="mt"><tr><th>x</th>${xs.map(x=>`<td>${x}</td>`).join('')}</tr><tr><th>y</th>${xs.map(x=>`<td>${fx(ys[x])}</td>`).join('')}</tr></table>`;
+  return {kind:'choice',choices:LINEXP,title:'Linear or exponential?',task:'Together you have a table for x = 0, 1, 2, 3. Is the function linear, exponential growth, or exponential decay?',
+    A:{lab:'Your rows',val:row([0,1])},B:{lab:'Your rows',val:row([2,3])},
+    ask:'Read your values to your partner and write the whole table. Is y adding the same amount or multiplying by the same number?',ans:LINEXP[{lin:0,gro:1,dec:2}[kind]]};
+}
+function rMultPct(){
+  const up=R()<.5,r=up?pick([4,5,6,8,10,12,15,20,25]):pick([5,8,10,12,15,20,25,30]),a=pick([200,400,500,800,1000,1200,2000,2500]),b=1+(up?r:-r)/100;
+  return {kind:'num',title:'Find the multiplier',task:'Find the multiplier: what was the value multiplied by in one year?',
+    A:{lab:'Start of the year',val:`$${a.toLocaleString()}`},B:{lab:'End of the year',val:`$${(Math.round(a*b*100)/100).toLocaleString('en-US',{minimumFractionDigits:2})}`},
+    ask:'Share your amount. Divide the end value by the start value. Then say how many percent it went up or down.',ans:b,tol:0.0005,ansLab:'multiplier ='};
+}
+function rEqChoice(){
+  const b=pick([2,3,4,0.5]),a=b===0.5?pick([32,48,64,80]):pick([2,3,4,5,6]),k=pick([1,2]),y=a*b**k;
+  const eq=(A,B)=>`y = ${fx(A)}(${fx(B)})${supx}`;
+  const opts=[eq(a,b),eq(y,b),eq(a,b*b===b?b+1:(k===2?b*b:b+1)),`y = ${fx(a)} + ${fx((y-a)/k)}x`];
+  const uniq=[...new Set(opts)];while(uniq.length<4)uniq.push(eq(a,b+uniq.length));
+  return {kind:'choice',choices:shuffle(uniq),title:'Which equation?',task:'Your two points are on the graph of an exponential function y = a · bˣ. Which equation is it?',
+    A:{lab:'Point 1',val:`(0, ${fx(a)})`},B:{lab:'Point 2',val:`(${k}, ${fx(y)})`},
+    ask:`Share your point. The point with x = 0 gives a. ${k===2?'Going from x = 0 to x = 2 multiplies by b twice.':'Divide to find b.'}`,ans:eq(a,b)};
+}
+function rGrowVal(){
+  const up=R()<.6,r=up?pick([5,10,20,25,50]):pick([10,20,25,50]),a=pick([100,200,400,500,800,1000]),n=pick([2,3,4]),v=a*(1+(up?r:-r)/100)**n;
+  return {kind:'num',title:'Grow it',task:'Find the value after the given number of years. Round to the nearest whole number.',
+    A:{lab:'Starting value',val:`${a.toLocaleString()} and it ${up?'grows':'shrinks'} ${r}% each year`},B:{lab:'Time',val:`${n} years`},
+    ask:'Share what you know. Write y = a · bˣ together, then substitute.',ans:Math.round(v),tol:0.51,ansLab:'value ='};
+}
+const PLAN={M:[rSystem,rMidpoint,rTriangle,rDistance,rTriangle],S:[rSystem,rSystem,rSystem,rSystem,rSystem],C:[rMidpoint,rDistance,rEndpoint,rDistance,rMidpoint],T:[rTriangle,rTriangle,rTriangle,rTriangle,rTriangle],E:[rLinExp,rMultPct,rEqChoice,rGrowVal,rLinExp]};
 
 function roundQ(r,v){
   if(v<=1)return G.rounds[r];
@@ -288,6 +329,7 @@ function render(prevShown){
   $('dots').innerHTML=st.solved.map((s,i)=>`<span class="dot ${s?'done':''} ${i===st.round&&st.round<5?'cur':''}" title="Problem ${i+1}"></span>`).join('');
   const card=$('gameCard');
   if(st.round>=5){
+    if(!st.logged){st.logged=true;save();phLog(ACTKEY,0,null,{g:1,s:null});}
     const w=myWord(),first=st.role==='A';
     card.innerHTML=`<div class="final"><p class="rtitle">Code cracked!</p><div class="big">${w}</div>
       <p>Your partner has the other word. Put them together:</p>
@@ -301,7 +343,7 @@ function render(prevShown){
   let ans='';
   if(q.kind==='pair')ans=`<div class="ans">${q.ansLab.split('(')[0]}( <input id="ax" inputmode="decimal" autocomplete="off" aria-label="x"> , <input id="ay" inputmode="decimal" autocomplete="off" aria-label="y"> )</div>`;
   if(q.kind==='num')ans=`<div class="ans">${q.ansLab} <input id="ax" inputmode="decimal" autocomplete="off" aria-label="answer"></div>`;
-  if(q.kind==='choice')ans=`<div class="choices">${SHORT.map(s=>`<button class="choice" data-c="${s}">${s}</button>`).join('')}</div>`;
+  if(q.kind==='choice')ans=`<div class="choices">${(q.choices||SHORT).map(s=>`<button class="choice" data-c="${s}">${s}</button>`).join('')}</div>`;
   card.innerHTML=`<p class="rtitle">Problem ${st.round+1} of 5 · ${q.title}<span class="ver">Version ${v}</span></p><p class="task">${q.task}</p>
     <div class="info"><div class="lab">${mine.lab} (only you can see this)</div><div class="val">${mine.val}</div></div>
     <div class="ask">🗣️ <b>Talk:</b> ${q.ask}</div>
@@ -322,11 +364,11 @@ function render(prevShown){
   else{$('checkBtn').onclick=()=>submit();card.querySelectorAll('input').forEach(i=>i.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();submit();}}));}
 }
 function fb(k,h){const f=$('fb');f.className='fb show '+k;f.innerHTML=h;}
-function num(s){s=(s||'').trim().replace(/[−–—]/g,'-');if(s==='')return null;const m=s.match(/^(-?\d+)\/(\d+)$/);if(m)return +m[1]/+m[2];return /^-?(\d+\.?\d*|\.\d+)$/.test(s)?parseFloat(s):NaN;}
+function num(s){s=(s||'').trim().replace(/[−–—]/g,'-').replace(/[$,\s]/g,'');if(s==='')return null;const m=s.match(/^(-?\d+)\/(\d+)$/);if(m)return +m[1]/+m[2];return /^-?(\d+\.?\d*|\.\d+)$/.test(s)?parseFloat(s):NaN;}
 function submit(choice){
   const q=roundQ(st.round,st.ver[st.round]);let ok=false;
   if(q.kind==='choice')ok=choice===q.ans;
-  else if(q.kind==='num'){const v=num($('ax').value);if(v===null||isNaN(v)){fb('info','<p>Type a number.</p>');return;}ok=Math.abs(v-q.ans)<1e-9;}
+  else if(q.kind==='num'){const v=num($('ax').value);if(v===null||isNaN(v)){fb('info','<p>Type a number.</p>');return;}ok=Math.abs(v-q.ans)<=(q.tol||1e-9);}
   else{const x=num($('ax').value),y=num($('ay').value);if(x===null||y===null||isNaN(x)||isNaN(y)){fb('info','<p>Type both x and y.</p>');return;}ok=Math.abs(x-q.ans[0])<1e-9&&Math.abs(y-q.ans[1])<1e-9;}
   const r=st.round;
   if(!ok){st.wrong[r]=st.ver[r];save();render();return;}

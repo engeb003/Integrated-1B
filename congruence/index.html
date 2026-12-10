@@ -106,7 +106,7 @@ footer button{background:none;border:none;color:var(--muted);text-decoration:und
 <body>
 <div class="wrap">
   <header>
-    <a class="backlink" href="../">← All activities</a>
+    <a class="backlink" href="../">← All activities</a><a class="backlink" href="../progress/" style="margin-left:6px">📊 My progress</a>
     <h1>Congruent Triangles Practice</h1>
     <p>Use only the marks on the figure. Pick the shortcut that proves the triangles congruent, or “Not enough info.” Try for 10 in a row. A wrong answer or skipping resets your streak.</p>
   </header>
@@ -132,6 +132,10 @@ footer button{background:none;border:none;color:var(--muted);text-decoration:und
 
 
 <script>
+
+// ---- weekly progress log (read by ../progress/) ----
+const ACTKEY=(()=>{const p=location.pathname.split('/').filter(Boolean);if(p.length&&/\.html?$/.test(p[p.length-1]))p.pop();return p.pop()||'hub';})();
+function phLog(a,l,ok,extra){try{const k='ph-log-v1';const L=JSON.parse(localStorage.getItem(k)||'[]');L.push(Object.assign({t:Date.now(),a,l,ok},extra||{}));while(L.length>6000)L.shift();localStorage.setItem(k,JSON.stringify(L));}catch(e){}}
 const KEY='congruence-practice-v1';
 let stats={1:{c:0,t:0,s:0},2:{c:0,t:0,s:0},3:{c:0,t:0,s:0}}, level=1;
 try{const o=JSON.parse(localStorage.getItem(KEY));if(o&&o.stats){stats=o.stats;level=o.level||1;}}catch(e){}
@@ -404,7 +408,7 @@ function newProblem(){
 function abandon(){if(prob&&!done){stats[level].s=0;stats[level].pending=false;save();}}
 function answer(a,btn){
   if(done)return; done=true; stats[level].pending=false;
-  const good=[prob.answer,...(prob.also||[])], ok=good.includes(a), s=stats[level]; s.t++; if(ok){s.c++;s.s++;}else s.s=0; save(); renderStats();
+  const good=[prob.answer,...(prob.also||[])], ok=good.includes(a), s=stats[level]; phLog(ACTKEY,level,ok); s.t++; if(ok){s.c++;s.s++;}else s.s=0; save(); renderStats();
   document.querySelectorAll('.choice').forEach(b=>{b.disabled=true;if(good.includes(b.dataset.a))b.classList.add('right');});
   if(!ok)btn.classList.add('wrong');
   const giv='<ul>'+prob.givens.map(x=>`<li>${x}</li>`).join('')+'</ul>';

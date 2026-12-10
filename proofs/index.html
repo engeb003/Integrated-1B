@@ -141,7 +141,7 @@ footer button{background:none;border:none;color:var(--muted);text-decoration:und
 <body>
 <div class="wrap">
   <header>
-    <a class="backlink" href="../">← All activities</a>
+    <a class="backlink" href="../">← All activities</a><a class="backlink" href="../progress/" style="margin-left:6px">📊 My progress</a>
     <h1>Triangle Proof Puzzles</h1>
     <p>Build a flowchart proof. Three facts point to the triangle congruence. Watch for a shared side (reflexive property), vertical angles, or parallel lines (alternate interior angles): they give you facts that aren’t listed in the Given.</p>
   </header>
@@ -186,6 +186,10 @@ footer button{background:none;border:none;color:var(--muted);text-decoration:und
   <footer><span>Reasons you can use: Given, Reflexive property, Vertical angles, Alternate interior angles, SSS, SAS, ASA, AAS, HL.</span><button id="resetBtn">Reset my scores</button></footer>
 </div>
 <script>
+
+// ---- weekly progress log (read by ../progress/) ----
+const ACTKEY=(()=>{const p=location.pathname.split('/').filter(Boolean);if(p.length&&/\.html?$/.test(p[p.length-1]))p.pop();return p.pop()||'hub';})();
+function phLog(a,l,ok,extra){try{const k='ph-log-v1';const L=JSON.parse(localStorage.getItem(k)||'[]');L.push(Object.assign({t:Date.now(),a,l,ok},extra||{}));while(L.length>6000)L.shift();localStorage.setItem(k,JSON.stringify(L));}catch(e){}}
 const KEY='proof-flow-v1';
 let stats={1:{c:0,s:0},2:{c:0,s:0}}, level=2;
 try{const o=JSON.parse(localStorage.getItem(KEY));if(o&&o.stats){stats=o.stats;}}catch(e){}
@@ -423,6 +427,7 @@ function generate(lv){
 }
 
 // ---------- state ----------
+let logged=false;
 let prob,rows,stmts,shuffleOrder=[],selected=null,solved=false,firstTry=true,target,decoy;
 const byId=id=>stmts.find(s=>s.id===id);
 const NODE=['Fact','Fact','Fact','Triangles','Prove'];
@@ -432,7 +437,7 @@ function newProblem(){
   stmts=[...prob.parts,...(prob.extra||[]),...prob.pool,prob.concl,prob.wrongConcl,...extraDecoys(prob),...(prob.pre?[prob.pre,prob.preDecoy]:[])];
   shuffleOrder=shuffle(stmts.map(s=>s.id));
   rows=Array.from({length:prob.pre?5:4},()=>({s:null,r:null}));
-  selected=null;solved=false;firstTry=true;
+  selected=null;solved=false;firstTry=true;logged=false;
   smarks={side:{},ang:{}};draw(prob.fig);
   const givens=[...(prob.pre?[prob.pre.html]:[]),...prob.parts.filter(p=>p.reason==='given').map(p=>p.html)];
   $('gp').innerHTML=`<p><b>Given:</b> ${givens.join(', ')}</p><p><b>Prove:</b> ${prob.prove}</p>`;
@@ -608,6 +613,7 @@ function check(){
   if(missing.length&&!msgs.length) msgs.push(`<li>You still need to show ${missing.map(p=>p.html).join(' and ')}.</li>`);
   rows.forEach((r,i)=>{const m=$('mk'+i);m.textContent=bad.has(i)?'✗':(r.s&&r.r?'✓':'');m.style.color=bad.has(i)?'var(--bad)':'var(--good)';});
   const f=$('feedback');
+  if(!logged){logged=true;phLog(ACTKEY,level,!bad.size&&!missing.length&&firstTry);}
   if(!bad.size&&!missing.length){
     solved=true;const s=stats[level];s.c++;s.s=firstTry?s.s+1:0;save();renderStats();
     f.className='feedback show good';f.innerHTML=`<h3>Proof complete!</h3><p>${SHORTCUT_TIP[curType()]}</p><p>Click <b>New proof</b> or press Enter for another.</p>`;

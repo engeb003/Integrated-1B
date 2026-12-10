@@ -124,7 +124,7 @@ footer button{background:none;border:none;color:var(--muted);text-decoration:und
 <body>
 <div class="wrap" id="studentView">
   <header>
-    <a class="backlink" href="../">← All activities</a>
+    <a class="backlink" href="../">← All activities</a><a class="backlink" href="../progress/" style="margin-left:6px">📊 My progress</a>
     <h1>Systems of Equations Practice</h1>
     <p>Pick a level, solve the system, and check your answer. Try for 10 in a row. A wrong answer, skipping, or showing the solution resets your streak.</p>
   </header>
@@ -172,6 +172,10 @@ footer button{background:none;border:none;color:var(--muted);text-decoration:und
 
 
 <script>
+
+// ---- weekly progress log (read by ../progress/) ----
+const ACTKEY=(()=>{const p=location.pathname.split('/').filter(Boolean);if(p.length&&/\.html?$/.test(p[p.length-1]))p.pop();return p.pop()||'hub';})();
+function phLog(a,l,ok,extra){try{const k='ph-log-v1';const L=JSON.parse(localStorage.getItem(k)||'[]');L.push(Object.assign({t:Date.now(),a,l,ok},extra||{}));while(L.length>6000)L.shift();localStorage.setItem(k,JSON.stringify(L));}catch(e){}}
 const KEY='systems-practice-v1';
 const M='−';
 let stats={1:{c:0,t:0,s:0},2:{c:0,t:0,s:0},3:{c:0,t:0,s:0}}, level=1;
@@ -382,7 +386,7 @@ function showSteps(){
   $('steps').className='steps show';
   $('steps').innerHTML=`<h3>Worked solution</h3><span class="method">Suggested method: ${prob.method}</span><ol>${prob.steps.map(s=>`<li>${s}</li>`).join('')}</ol>`;
 }
-function record(ok){
+function record(ok){phLog(ACTKEY,level,ok);
   const s=stats[level]; s.t++; if(ok){s.c++;s.s++;}else s.s=0; save(); renderStats();
 }
 function check(){
