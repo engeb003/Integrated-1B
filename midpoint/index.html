@@ -135,7 +135,7 @@ footer button{background:none;border:none;color:var(--muted);text-decoration:und
           <button class="btn" id="newBtn">New problem</button>
         </div>
       </div>
-      <svg class="graph" id="graph" viewBox="0 0 420 420" role="img" aria-label="Coordinate grid with the points plotted"></svg>
+      <svg class="graph" id="graph" viewBox="0 0 420 420" role="img" aria-label="Coordinate grid with the points plotted"></svg><p class="note" id="plotMsg" style="text-align:center"></p>
     </div>
     <div class="feedback" id="feedback" role="status" aria-live="polite"></div>
     <div class="steps" id="steps"></div>
@@ -197,7 +197,7 @@ function genDistance(lv){
   }else if(lv===2){
     let N;do{[A,B]=distinctPts(8);dx=B[0]-A[0];dy=B[1]-A[1];N=dx*dx+dy*dy;}while(Math.sqrt(N)%1===0||dx===0||dy===0||Math.abs(dx)>12||Math.abs(dy)>12);
   }else{
-    let N;do{[A,B]=distinctPts(18);dx=B[0]-A[0];dy=B[1]-A[1];N=dx*dx+dy*dy;}while(Math.sqrt(N)%1===0||Math.abs(dx)<4||Math.abs(dy)<4||Math.abs(dx)>30||Math.abs(dy)>30);
+    let N;do{A=[RI(-95,95),RI(-95,95)];dx=RI(14,80)*pick([1,-1]);dy=RI(14,80)*pick([1,-1]);B=[A[0]+dx,A[1]+dy];N=dx*dx+dy*dy;}while(Math.sqrt(N)%1===0||Math.abs(B[0])>140||Math.abs(B[1])>140||Math.abs(A[0])<12||Math.abs(A[1])<12);
   }
   const N=dx*dx+dy*dy,[ra,rb]=simplifyRad(N);
   return {A,B,dx,dy,N,ra,rb,d:Math.sqrt(N)};
@@ -206,13 +206,47 @@ function genMidpoint(lv){
   let A,B,Mp;
   if(lv===1){do{[A,B]=distinctPts(9);}while((A[0]+B[0])%2||(A[1]+B[1])%2);Mp=[(A[0]+B[0])/2,(A[1]+B[1])/2];return {A,B,Mp,find:'M'};}
   if(lv===2){do{[A,B]=distinctPts(9);}while(!((A[0]+B[0])%2||(A[1]+B[1])%2)||A[0]===B[0]||A[1]===B[1]);Mp=[(A[0]+B[0])/2,(A[1]+B[1])/2];return {A,B,Mp,find:'M'};}
-  do{A=[RI(-9,9),RI(-9,9)];Mp=[RI(-6,6),RI(-6,6)];B=[2*Mp[0]-A[0],2*Mp[1]-A[1]];}while((A[0]===Mp[0]&&A[1]===Mp[1])||Math.abs(B[0])>12||Math.abs(B[1])>12||A[0]===Mp[0]||A[1]===Mp[1]);
+  const big=()=>RI(14,95)*pick([1,-1]);
+  if(Math.random()<.5){do{A=[big(),big()];B=[big(),big()];}while(A[0]===B[0]||A[1]===B[1]||Math.abs(A[0]-B[0])<20);Mp=[(A[0]+B[0])/2,(A[1]+B[1])/2];return {A,B,Mp,find:'M'};}
+  do{A=[big(),big()];Mp=[RI(-60,60),RI(-60,60)];B=[2*Mp[0]-A[0],2*Mp[1]-A[1]];}while(Math.abs(A[0]-Mp[0])<12||Math.abs(A[1]-Mp[1])<12||Math.abs(B[0])>180||Math.abs(B[1])>180);
   return {A,B,Mp,find:'B'};
+}
+
+// ---------- student plotting (level 2) ----------
+const PR=10,PW=420,PP=16,PS=(PW-2*PP)/(2*PR),PX=x=>PP+(x+PR)*PS,PY=y=>PP+(PR-y)*PS;
+const plotting=()=>level===2&&!done&&!revealed;
+function nextSlot(U){const i=U.indexOf(null);return i>=0?i:U.length;}
+function drawPlot(p){
+  const svg=$('graph');let g='';
+  for(let i=-PR;i<=PR;i++)g+=`<line class="gl" x1="${PX(i)}" y1="${PY(-PR)}" x2="${PX(i)}" y2="${PY(PR)}"/><line class="gl" x1="${PX(-PR)}" y1="${PY(i)}" x2="${PX(PR)}" y2="${PY(i)}"/>`;
+  g+=`<line class="ax" x1="${PX(-PR)}" y1="${PY(0)}" x2="${PX(PR)}" y2="${PY(0)}"/><line class="ax" x1="${PX(0)}" y1="${PY(-PR)}" x2="${PX(0)}" y2="${PY(PR)}"/>`;
+  for(let i=-PR;i<=PR;i+=2){if(i===0)continue;g+=`<text class="tk" x="${PX(i)}" y="${PY(0)+11}">${n(i)}</text><text class="tk" x="${PX(0)-12}" y="${PY(i)}">${n(i)}</text>`;}
+  const U=p.user||[];
+  if(U[0]&&U[1])g+=`<line class="seg" x1="${PX(U[0][0])}" y1="${PY(U[0][1])}" x2="${PX(U[1][0])}" y2="${PY(U[1][1])}"/>`;
+  ['A','B'].forEach((L,i)=>{const q=U[i];if(!q)return;const bad=p.badPts&&p.badPts.includes(i),col=bad?'--bad':(i?'--pb':'--pa');
+    g+=`<circle cx="${PX(q[0])}" cy="${PY(q[1])}" r="6.5" fill="var(${col})" stroke="var(--panel)" stroke-width="2"/><text class="plbl" x="${PX(q[0])+13}" y="${PY(q[1])-13}" fill="var(${col})">${L}</text>`;});
+  svg.innerHTML=g;svg.style.cursor=plotting()?'crosshair':'';
+  svg.setAttribute('aria-label','Coordinate grid. Click to plot A, then B.');
+  const k=nextSlot(U),m=$('plotMsg');if(m)m.innerHTML=k<2?`Click the grid to plot point <b>${'AB'[k]}</b>.`:'Both points are plotted. Click a point to remove it and plot it again.';
+}
+$('graph').addEventListener('click',e=>{
+  if(!plotting())return;const svg=$('graph'),pt=svg.createSVGPoint();pt.x=e.clientX;pt.y=e.clientY;const q0=pt.matrixTransform(svg.getScreenCTM().inverse());
+  const q=[Math.round((q0.x-PP)/PS-PR),Math.round(PR-(q0.y-PP)/PS)];if(Math.abs(q[0])>PR||Math.abs(q[1])>PR)return;
+  const U=prob.user,hit=U.findIndex(u=>u&&u[0]===q[0]&&u[1]===q[1]);
+  if(hit>=0){U[hit]=null;while(U.length&&U[U.length-1]===null)U.pop();}else{const k=nextSlot(U);if(k<2)U[k]=q;}
+  prob.badPts=null;drawPlot(prob);
+});
+function plotCheck(){
+  const U=prob.user;if(!(U[0]&&U[1]))return {info:'Plot A and B on the grid first. Click the grid to plot A, then B.'};
+  const bad=[0,1].filter(i=>U[i][0]!==[prob.A,prob.B][i][0]||U[i][1]!==[prob.A,prob.B][i][1]);
+  if(bad.length){prob.badPts=bad;drawPlot(prob);return {bad:`Point${bad.length>1?'s A and B are':' '+'AB'[bad[0]]+' is'} not in the right spot (shown in red). Remember (x, y): go left or right first, then up or down. Click a point to remove it, then plot it again.`};}
+  return null;
 }
 
 // ---------- graph ----------
 function drawGraph(p,reveal){
-  const svg=$('graph');
+  if(level===2&&!reveal){drawPlot(p);return;}
+  const svg=$('graph');svg.style.cursor='';
   const xs=[p.A[0],p.B[0],p.Mp?p.Mp[0]:p.A[0]],ys=[p.A[1],p.B[1],p.Mp?p.Mp[1]:p.A[1]];
   let lo=Math.min(-1,...xs,...ys)-1, hi=Math.max(1,...xs,...ys)+1; lo=Math.max(lo,-13);hi=Math.min(hi,13);
   // square window around 0 covering points
@@ -254,15 +288,15 @@ const CFG={
     graph:lv=>lv<3},
   midpoint:{
     gen:genMidpoint,
-    prompt:lv=>lv<3?'Find the midpoint M of segment AB.':'M is the midpoint of segment AB. Find the other endpoint B.',
-    note:lv=>lv===2?'Some answers are halves. Type 3.5 or 7/2.':lv===3?'Hint: B is as far past M as A is before it.':'Tip: average the x-coordinates, then average the y-coordinates.',
-    graph:()=>true}
+    prompt:(lv,p)=>p.find==='M'?'Find the midpoint M of segment AB.':'M is the midpoint of segment AB. Find the other endpoint B.',
+    note:lv=>lv===2?'First plot A and B by clicking the grid. Some answers are halves: type 3.5 or 7/2.':lv===3?'These numbers are too big to graph, so think it through with the coordinates. Answers can be halves (3.5 or 7/2).':'Tip: average the x-coordinates, then average the y-coordinates.',
+    graph:lv=>lv<3}
 }[MODE];
 
 function newProblem(){
-  prob=CFG.gen(level); done=false; revealed=false; tries=0;
+  prob=CFG.gen(level); prob.user=[]; done=false; revealed=false; tries=0;
   stats[level].pending=true; save();
-  $('prompt').textContent=CFG.prompt(level);
+  $('prompt').textContent=CFG.prompt(level,prob);
   $('note').textContent=CFG.note(level);
   if(MODE==='distance') $('pts').innerHTML=`<span class="a">A${pt(prob.A)}</span> and <span class="b">B${pt(prob.B)}</span>`;
   else if(prob.find==='M') $('pts').innerHTML=`<span class="a">A${pt(prob.A)}</span> and <span class="b">B${pt(prob.B)}</span>`;
@@ -278,6 +312,7 @@ function newProblem(){
   a.querySelectorAll('input').forEach(inp=>inp.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();e.stopPropagation();check();}}));
   const g=CFG.graph(level); $('graph').style.display=g?'':'none'; $('probBox').classList.toggle('nograph',!g);
   if(g)drawGraph(prob,false);
+  $('plotMsg').innerHTML=level===2?$('plotMsg').innerHTML:'';
   $('feedback').className='feedback';$('feedback').innerHTML='';
   $('steps').className='steps';$('steps').innerHTML='';
   $('checkBtn').textContent='Check answer';$('hintBtn').disabled=false;
@@ -367,6 +402,7 @@ function wrongDist(v){
 }
 function check(){
   if(done){newProblem();return;}
+  if(level===2&&!revealed){const pc=plotCheck();if(pc){if(pc.info)fb('info',`<h3>Plot the points</h3><p>${pc.info}</p>`);else fb('bad',`<h3>Check your graph</h3><p>${pc.bad}</p>`);return;}}
   const r=grade();
   if(r.empty){fb('info','<h3>Enter an answer</h3><p>Fill in the box'+(MODE==='midpoint'?'es for x and y':'')+'.</p>');return;}
   if(r.bad){fb('info',`<h3>Check the format</h3><p>${r.bad}</p>`);return;}

@@ -1,0 +1,382 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Classify the Quadrilateral</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#eef3f1; --panel:#ffffff; --ink:#15262a; --muted:#56686c; --line:#c9d6d3; --grid:#e2e9e6; --axis:#8a9a9c;
+  --l1:#1f7a52; --l2:#2a5fa8; --l3:#8a3b8f; --l1s:#d9efe4; --l2s:#dce7f6; --l3s:#f1dff2;
+  --pa:#c2410c; --pb:#2a5fa8; --pm:#8a3b8f;
+  --good:#1f7a52; --goods:#d9efe4; --bad:#b4372b; --bads:#f8e0dc; --warn:#9a6a00; --warns:#fbefd2;
+  --font:'Lexend','Segoe UI',system-ui,sans-serif;
+  color-scheme:light; box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#0f1a1c; --panel:#18272a; --ink:#e6efed; --muted:#9db0ad; --line:#2f4447; --grid:#22343a; --axis:#6f8589;
+    --l1:#5fd09a; --l2:#82b4f2; --l3:#d99ade; --l1s:#173a2b; --l2s:#1b2f4d; --l3s:#3a1f3c;
+    --pa:#fb923c; --pb:#82b4f2; --pm:#d99ade;
+    --good:#5fd09a; --goods:#173a2b; --bad:#f2918a; --bads:#46201d; --warn:#f0c35a; --warns:#3d3014;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0f1a1c; --panel:#18272a; --ink:#e6efed; --muted:#9db0ad; --line:#2f4447; --grid:#22343a; --axis:#6f8589;
+  --l1:#5fd09a; --l2:#82b4f2; --l3:#d99ade; --l1s:#173a2b; --l2s:#1b2f4d; --l3s:#3a1f3c;
+  --pa:#fb923c; --pb:#82b4f2; --pm:#d99ade;
+  --good:#5fd09a; --goods:#173a2b; --bad:#f2918a; --bads:#46201d; --warn:#f0c35a; --warns:#3d3014;
+  color-scheme:dark;
+}
+*,*::before,*::after{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--font);font-size:17px;line-height:1.5}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--lc,var(--l2));outline-offset:2px}
+.wrap{max-width:920px;margin:0 auto;padding:22px 18px 48px}
+.backlink{display:inline-flex;align-items:center;gap:6px;font-weight:600;font-size:15px;color:var(--muted);text-decoration:none;margin-bottom:8px;border:2px solid var(--line);border-radius:999px;padding:4px 12px;background:var(--panel)}
+.backlink:hover{color:var(--ink);border-color:var(--ink)}
+header h1{font-size:clamp(26px,4.5vw,36px);font-weight:800;margin:0 0 4px;letter-spacing:-.01em}
+header p{margin:0 0 18px;color:var(--muted)}
+.levels{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:18px}
+@media (max-width:620px){.levels{grid-template-columns:1fr}}
+.lvl{text-align:left;border:2.5px solid var(--line);background:var(--panel);border-radius:14px;padding:12px 14px;display:flex;flex-direction:column;gap:2px}
+.lvl .t{font-weight:700;font-size:18px;color:var(--c)}
+.lvl .d{font-size:14px;color:var(--muted);line-height:1.35}
+.lvl .s{font-size:13px;color:var(--muted);margin-top:4px}
+.lvl[aria-pressed="true"]{border-color:var(--c);background:var(--cs)}
+.lv1{--c:var(--l1);--cs:var(--l1s)} .lv2{--c:var(--l2);--cs:var(--l2s)} .lv3{--c:var(--l3);--cs:var(--l3s)}
+.board{background:var(--panel);border:2.5px solid var(--lc);border-radius:20px;padding:20px 22px 22px}
+.board-top{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px}
+.board-top h2{margin:0;font-size:18px;color:var(--lc)}
+.stats{margin-left:auto;display:flex;gap:14px;font-size:15px;color:var(--muted)}
+.stats b{color:var(--ink);font-variant-numeric:tabular-nums}
+.streak{color:var(--warn)!important}
+.prob{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px;align-items:start}
+.prob.nograph{grid-template-columns:1fr}
+@media (max-width:720px){.prob{grid-template-columns:1fr}}
+.graph{width:100%;max-width:420px;height:auto;display:block;margin:0 auto;background:var(--panel)}
+.graph .gl{stroke:var(--grid);stroke-width:1}
+.graph .ax{stroke:var(--axis);stroke-width:2}
+.graph .tk{fill:var(--muted);font-family:var(--font);font-size:11px;text-anchor:middle;dominant-baseline:central}
+.graph .seg{stroke:var(--ink);stroke-width:3;stroke-linecap:round}
+.graph .leg{stroke:var(--warn);stroke-width:2.5;stroke-dasharray:6 5}
+.graph .legl{fill:var(--warn);font-family:var(--font);font-size:15px;font-weight:700;text-anchor:middle;dominant-baseline:central}
+.graph .plbl{font-family:var(--font);font-size:15px;font-weight:700;dominant-baseline:central}
+.prompt{margin:0 0 8px;font-size:19px;font-weight:600}
+.pts{font-size:clamp(22px,4vw,28px);font-weight:600;margin:6px 0 14px;font-variant-numeric:tabular-nums;line-height:1.5}
+.pts .a{color:var(--pa)} .pts .b{color:var(--pb)} .pts .m{color:var(--pm)}
+.ans{display:flex;flex-wrap:wrap;align-items:center;gap:6px;font-size:24px;font-weight:600}
+.ans input{width:88px;padding:6px 8px;border:2.5px solid var(--line);border-radius:10px;background:var(--bg);font-size:22px;font-weight:600;text-align:center}
+.ans input.small{width:64px}
+.ans input:focus{border-color:var(--lc)}
+.ans .rad{display:inline-flex;align-items:center}
+.ans .rad span{font-size:30px;font-weight:400;margin-right:-2px}
+.ans .rad input{border-top-width:3px;border-top-color:var(--ink);border-radius:2px 10px 10px 2px}
+.note{font-size:14px;color:var(--muted);margin:6px 0 0}
+.actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
+.btn{border:2.5px solid var(--line);background:var(--panel);border-radius:12px;padding:9px 16px;font-weight:600}
+.btn.main{background:var(--lc);border-color:var(--lc);color:var(--panel)}
+.btn:hover{border-color:var(--lc)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.feedback{margin-top:16px;border-radius:14px;padding:12px 16px;display:none}
+.feedback.show{display:block}
+.feedback.good{background:var(--goods);border:2px solid var(--good)}
+.feedback.bad{background:var(--bads);border:2px solid var(--bad)}
+.feedback.info{background:var(--warns);border:2px solid var(--warn)}
+.feedback h3{margin:0 0 4px;font-size:19px}
+.feedback p{margin:4px 0}
+.steps{margin-top:14px;border-top:2px dashed var(--line);padding-top:10px;display:none}
+.steps.show{display:block}
+.steps h3{margin:0 0 6px;font-size:18px}
+.steps ol{margin:0;padding-left:24px}
+.steps li{margin:6px 0;font-variant-numeric:tabular-nums}
+.steps b{white-space:nowrap}
+footer{margin-top:18px;color:var(--muted);font-size:14px;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+footer button{background:none;border:none;color:var(--muted);text-decoration:underline;padding:0}
+@keyframes pop{0%{transform:scale(1)}40%{transform:scale(1.02)}100%{transform:scale(1)}}
+.board.win{animation:pop .35s ease}
+@media (prefers-reduced-motion: reduce){.board.win{animation:none}}
+
+
+.eqn{font-size:clamp(22px,4vw,28px);font-weight:600;font-variant-numeric:tabular-nums}
+.eqn sup{font-size:.62em}
+table.tb{border-collapse:collapse;font-variant-numeric:tabular-nums;font-size:19px;margin:4px 0 12px}
+table.tb th,table.tb td{border:2px solid var(--line);padding:5px 14px;text-align:center}
+table.tb th{background:var(--bg);color:var(--muted);font-size:15px}
+.story{font-size:19px;line-height:1.55;margin:0 0 12px}
+.ans .lab{font-size:18px;color:var(--muted);font-weight:600}
+.ans input.wide{width:130px}
+.row{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;margin:8px 0}
+.graph .cA{stroke:var(--pa)} .graph .cB{stroke:var(--pb)} .graph .cAt{fill:var(--pa)} .graph .cBt{fill:var(--pb)}
+.graph .pt{fill:var(--pm);stroke:var(--panel);stroke-width:2}
+.graph .plbl{fill:var(--ink)}
+.choices{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 4px}
+.ch{border:2.5px solid var(--line);background:var(--panel);border-radius:12px;padding:8px 14px;font-weight:700;font-size:16px}
+.ch[aria-pressed="true"]{border-color:var(--lc);background:var(--lc);color:var(--panel)}
+.sides{display:grid;grid-template-columns:auto auto auto;gap:6px 12px;align-items:center;margin:8px 0;font-size:17px}
+.sides .h{font-size:13px;color:var(--muted);font-weight:700}
+.sides input{width:112px;padding:5px 8px;border:2.5px solid var(--line);border-radius:10px;background:var(--bg);font-size:17px;font-weight:600;text-align:center}
+.sides input:focus{border-color:var(--lc);outline:none}
+.sides input.ok{border-color:var(--good)} .sides input.err{border-color:var(--bad)}
+.graph .side{stroke:var(--ink);stroke-width:3;fill:var(--l2s);fill-opacity:.5;stroke-linejoin:round}
+.graph .vx{fill:var(--pm);stroke:var(--panel);stroke-width:2}
+.graph .vx.bad{fill:var(--bad)}
+.graph.plot{cursor:crosshair;touch-action:manipulation}
+.graph .ghostpt{fill:var(--pm);opacity:.3}
+.graph .vl{fill:var(--ink);font-family:var(--font);font-size:14px;font-weight:700;text-anchor:middle;dominant-baseline:central}
+.pts{font-size:19px;font-weight:600;font-variant-numeric:tabular-nums;margin:4px 0 8px}
+.ref{font-size:14px;color:var(--muted);margin:6px 0 0}
+
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <a class="backlink" href="../">← All activities</a><a class="backlink" href="../progress/" style="margin-left:6px">📊 My progress</a>
+    <h1>Classify the Quadrilateral</h1>
+    <p>Use slopes and side lengths to decide whether four points make a square, rectangle, rhombus, parallelogram, trapezoid, kite, or none of these.</p>
+  </header>
+<div hidden><span id="s1"></span><span id="s2"></span><span id="s3"></span></div>  <main class="board" id="board">
+    <div class="board-top">
+      <h2 id="lvlName">Level 1</h2>
+      <div class="stats"><span>Correct <b id="stCorrect">0</b> of <b id="stTried">0</b></span><span class="streak">Streak <b id="stStreak">0</b> / 10</span></div>
+    </div>
+    <div id="prob" aria-live="polite"></div>
+    
+    <div class="actions">
+      <button class="btn main" id="checkBtn">Check answer</button>
+      <button class="btn" id="hintBtn">Hint</button>
+      <button class="btn" id="showBtn">Show solution</button>
+      <button class="btn" id="newBtn">New problem</button>
+    </div>
+    <div class="feedback" id="feedback" role="status" aria-live="polite"></div>
+    <div class="steps" id="steps"></div>
+  </main>
+  <footer><span>Try for 10 in a row. A wrong answer, skipping, or showing the solution resets your streak. Press Enter to check, then Enter again for a new problem.</span><button id="resetBtn">Reset my scores</button></footer>
+</div>
+<script>
+const KEY='quads-v1';
+
+// ---- weekly progress log (read by ../progress/) ----
+const ACTKEY=(()=>{const p=location.pathname.split('/').filter(Boolean);if(p.length&&/\.html?$/.test(p[p.length-1]))p.pop();return p.pop()||'hub';})();
+function phLog(a,l,ok,extra){try{const k='ph-log-v1';const L=JSON.parse(localStorage.getItem(k)||'[]');L.push(Object.assign({t:Date.now(),a,l,ok},extra||{}));while(L.length>6000)L.shift();localStorage.setItem(k,JSON.stringify(L));}catch(e){}}
+const $=id=>document.getElementById(id);
+const RI=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
+const MN='−';
+const r2=x=>Math.round(x*100)/100;
+function fmt(x,dp){if(dp===undefined){const v=Math.round(x*1e6)/1e6;return (v<0?MN:'')+Math.abs(v).toLocaleString('en-US',{maximumFractionDigits:6});}
+  return (x<0?MN:'')+Math.abs(x).toLocaleString('en-US',{minimumFractionDigits:dp,maximumFractionDigits:dp});}
+const money=x=>'$'+Math.abs(x).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
+// parse a typed number: allows $, commas, %, fractions like 1/2, minus signs
+function num(s){s=(s||'').trim().replace(/[−–—]/g,'-').replace(/[$,\s]/g,'').replace(/%$/,'');if(s==='')return null;
+  const m=s.match(/^(-?\d*\.?\d+)\/(\d*\.?\d+)$/);if(m)return +m[1]/+m[2];return /^-?(\d+\.?\d*|\.\d+)$/.test(s)?parseFloat(s):NaN;}
+const near=(a,b,t)=>Math.abs(a-b)<=(t===undefined?1e-6:t);
+const bstr=b=>{const f={0.5:'0.5',0.25:'0.25'};return fmt(b);};
+const expEq=(a,b,v)=>`<i>y</i> = ${fmt(a)}(${fmt(b)})<sup><i>${v||'x'}</i></sup>`;
+
+// ---------- geometry ----------
+const sub=(p,q)=>[p[0]-q[0],p[1]-q[1]],add2=(p,q)=>[p[0]+q[0],p[1]+q[1]],mul2=(p,k)=>[p[0]*k,p[1]*k];
+const cross=(u,v)=>u[0]*v[1]-u[1]*v[0],dot=(u,v)=>u[0]*v[0]+u[1]*v[1],len2=u=>u[0]*u[0]+u[1]*u[1];
+function gcd(a,b){a=Math.abs(a);b=Math.abs(b);while(b){[a,b]=[b,a%b];}return a;}
+function slopeOf(p,q){const dx=q[0]-p[0],dy=q[1]-p[1];if(dx===0)return null;return dy/dx;}
+function slopeStr(p,q){const dx=q[0]-p[0],dy=q[1]-p[1];if(dx===0)return 'undefined';if(dy===0)return '0';let g=gcd(dx,dy),n=dy/g,d=dx/g;if(d<0){n=-n;d=-d;}return d===1?fmt(n):(n<0?MN:'')+Math.abs(n)+'/'+d;}
+function radStr(n){let a=1,b=n;for(let k=2;k*k<=b;k++)while(b%(k*k)===0){a*=k;b/=k*k;}return b===1?String(a):`${a===1?'':a}√${b}`;}
+function classify(P){
+  const S=[0,1,2,3].map(i=>sub(P[(i+1)%4],P[i])),L=S.map(len2);
+  const par1=cross(S[0],S[2])===0,par2=cross(S[1],S[3])===0,np=(par1?1:0)+(par2?1:0);
+  const right=S.every((s,i)=>dot(s,S[(i+1)%4])===0),eq=L.every(l=>l===L[0]);
+  if(np===2){if(right&&eq)return 'Square';if(right)return 'Rectangle';if(eq)return 'Rhombus';return 'Parallelogram';}
+  if(np===1)return 'Trapezoid';
+  if((L[0]===L[1]&&L[2]===L[3])||(L[1]===L[2]&&L[3]===L[0]))return 'Kite';
+  return 'Quadrilateral';
+}
+function convex(P){let s=0;for(let i=0;i<4;i++){const c=cross(sub(P[(i+1)%4],P[i]),sub(P[(i+2)%4],P[(i+1)%4]));if(c===0)return false;s+=Math.sign(c);}return Math.abs(s)===4;}
+const rot=(v,k)=>{let [x,y]=v;for(let i=0;i<k;i++)[x,y]=[-y,x];return [x,y];};
+function shape(type){
+  const R4=()=>RI(0,3),flip=v=>Math.random()<.5?v:[v[0],-v[1]];
+  let P;
+  if(type==='Square'){const v=rot(flip(pick([[3,1],[2,1],[3,2],[4,1],[4,0],[3,0],[1,2]])),R4()),w=rot(v,1);P=[[0,0],v,add2(v,w),w];}
+  if(type==='Rectangle'){const v=rot(flip(pick([[2,1],[1,1],[3,1],[1,2]])),R4()),k=pick([2,3]),w=mul2(rot(v,1),k);P=[[0,0],v,add2(v,w),w];}
+  if(type==='Rhombus'){const pr=pick([[[3,4],[5,0]],[[4,3],[0,5]],[[1,2],[2,1]],[[1,3],[3,1]],[[5,0],[4,-3]]]);let [v,w]=pr.map(x=>rot(x,0));const k=R4();v=rot(v,k);w=rot(w,k);P=[[0,0],v,add2(v,w),w];}
+  if(type==='Parallelogram'){let v,w;do{v=[RI(-4,5),RI(-3,3)];w=[RI(-3,3),RI(1,4)];}while(cross(v,w)===0||dot(v,w)===0||len2(v)===len2(w)||len2(v)<4||len2(w)<4);P=[[0,0],v,add2(v,w),w];}
+  if(type==='Trapezoid'){let v,w,s;do{v=mul2([RI(1,3),RI(-1,1)],2);w=[RI(-3,3),RI(2,5)];s=pick([0.5,1.5]);}while(cross(v,w)===0);P=[[0,0],v,add2(w,mul2(v,s)),w];}
+  if(type==='Kite'){const u=rot(flip(pick([[1,0],[1,1],[2,1]])),R4()),p=rot(u,1),m=pick([2,3]),n=pick([4,5]),a=pick([2,3]);P=[mul2(u,m),mul2(p,a),mul2(u,-n),mul2(p,-a)];}
+  if(type==='Quadrilateral'){P=[[RI(-5,-1),RI(-4,0)],[RI(1,5),RI(-5,-1)],[RI(2,6),RI(1,5)],[RI(-4,0),RI(1,5)]];}
+  // shift into view
+  const xs=P.map(p=>p[0]),ys=P.map(p=>p[1]),dx=RI(-6-Math.min(...xs),6-Math.max(...xs)),dy=RI(-6-Math.min(...ys),6-Math.max(...ys));
+  if(-6-Math.min(...xs)>6-Math.max(...xs)||-6-Math.min(...ys)>6-Math.max(...ys))return null;
+  P=P.map(p=>[p[0]+dx,p[1]+dy]);
+  const k=RI(0,3);P=P.slice(k).concat(P.slice(0,k));if(Math.random()<.5)P=[P[0],P[3],P[2],P[1]];
+  return P;
+}
+const L2TYPES=['Rectangle','Parallelogram','Trapezoid','Quadrilateral'];
+const ALL=['Square','Rectangle','Rhombus','Parallelogram','Trapezoid','Kite','Quadrilateral'];
+function gen(lv){
+  lv=3;const pool=ALL;
+  for(;;){const type=pick(pool),P=shape(type);if(!P||!convex(P)||classify(P)!==type)continue;
+    if(P.some(p=>Math.abs(p[0])>7||Math.abs(p[1])>7))continue;
+    const names=pick([['A','B','C','D'],['P','Q','R','S'],['W','X','Y','Z'],['J','K','L','M']]);
+    return {lv,P,type,names,choices:ALL,sel:null,user:[]};}
+}
+let PROB=null;
+const GW=360,GP=18,GN=7,GX=x=>GP+(GW-2*GP)*(x+GN)/(2*GN),GY=y=>GW-GP-(GW-2*GP)*(y+GN)/(2*GN);
+function quadGraph(p){
+  let s='';
+  for(let i=-GN;i<=GN;i++)s+=`<line class="gl" x1="${GX(i)}" y1="${GY(-GN)}" x2="${GX(i)}" y2="${GY(GN)}"/><line class="gl" x1="${GX(-GN)}" y1="${GY(i)}" x2="${GX(GN)}" y2="${GY(i)}"/>`;
+  s+=`<line class="ax" x1="${GX(-GN)}" y1="${GY(0)}" x2="${GX(GN)}" y2="${GY(0)}"/><line class="ax" x1="${GX(0)}" y1="${GY(-GN)}" x2="${GX(0)}" y2="${GY(GN)}"/>`;
+  [-6,-4,-2,2,4,6].forEach(t=>{s+=`<text class="tk" x="${GX(t)}" y="${GY(0)+12}">${fmt(t)}</text><text class="tk" x="${GX(0)-12}" y="${GY(t)}">${fmt(t)}</text>`;});
+  const U=p.user,full=U.length===4&&U.every(Boolean);
+  if(full)s+=`<polygon class="side" points="${U.map(q=>GX(q[0])+','+GY(q[1])).join(' ')}"/>`;
+  else if(U.filter(Boolean).length>1&&U.indexOf(null)<0&&U.length>1)s+=`<polyline class="side" style="fill:none" points="${U.map(q=>GX(q[0])+','+GY(q[1])).join(' ')}"/>`;
+  const PL=U.filter(Boolean),cx=PL.reduce((a,q)=>a+q[0],0)/(PL.length||1),cy=PL.reduce((a,q)=>a+q[1],0)/(PL.length||1);
+  U.forEach((q,i)=>{if(!q)return;const d=[q[0]-cx,q[1]-cy],mm=Math.hypot(...d),ox=PL.length>1&&mm>0?d[0]/mm*18:12,oy=PL.length>1&&mm>0?-d[1]/mm*18:-12;const bad=p.badPts&&p.badPts.includes(i);s+=`<circle class="vx${bad?' bad':''}" cx="${GX(q[0])}" cy="${GY(q[1])}" r="6"/><text class="vl" x="${GX(q[0])+ox}" y="${GY(q[1])+oy}">${p.names[i]}</text>`;});
+  if(p.hover&&!full)s+=`<circle cx="${GX(p.hover[0])}" cy="${GY(p.hover[1])}" r="6" class="ghostpt"/>`;
+  return `<svg class="graph plot" id="plot" viewBox="0 0 ${GW} ${GW}" role="img" aria-label="Coordinate grid. Click to plot ${p.names.join(', ')} in order.">${s}</svg>`;
+}
+function nextSlot(U){const i=U.indexOf(null);return i>=0?i:U.length;}
+function afterRender(p){bindPlot();$('undoPt').onclick=()=>{if(done)return;p.user.pop();while(p.user.length&&p.user[p.user.length-1]===null)p.user.pop();p.badPts=null;redraw();};}
+function lattice(e){const svg=$('plot'),pt=svg.createSVGPoint();pt.x=e.clientX;pt.y=e.clientY;const q=pt.matrixTransform(svg.getScreenCTM().inverse());
+  const x=Math.round((q.x-GP)/((GW-2*GP)/(2*GN))-GN),y=Math.round((GW-GP-q.y)/((GW-2*GP)/(2*GN))-GN);return (Math.abs(x)>GN||Math.abs(y)>GN)?null:[x,y];}
+function redraw(){$('plotWrap').innerHTML=quadGraph(PROB);bindPlot();
+  const U=PROB.user,slot=nextSlot(U);const nxt=slot<4?`Click the grid to plot point <b>${PROB.names[slot]}</b>.`:'All four points are plotted. Click a point to remove it and plot it again.';$('plotMsg').innerHTML=nxt;}
+function bindPlot(){const svg=$('plot');
+  svg.onclick=e=>{if(done)return;const q=lattice(e);if(!q)return;const U=PROB.user,hit=U.findIndex(u=>u&&u[0]===q[0]&&u[1]===q[1]);
+    if(hit>=0){U[hit]=null;while(U.length&&U[U.length-1]===null)U.pop();PROB.badPts=null;}else{const k=nextSlot(U);if(k<4){U[k]=q;PROB.badPts=null;}}redraw();};
+  svg.onmousemove=e=>{const q=lattice(e);const h=PROB.hover;if(q&&(!h||h[0]!==q[0]||h[1]!==q[1])){PROB.hover=q;redraw();}};
+  svg.onmouseleave=()=>{PROB.hover=null;redraw();};}
+const pt=q=>`(${fmt(q[0])}, ${fmt(q[1])})`;
+const sideName=(p,i)=>p.names[i]+p.names[(i+1)%4];
+function renderProblem(p){
+  PROB=p;
+  const pts=p.P.map((q,i)=>`${p.names[i]}${pt(q)}`).join(', &nbsp;');
+  let mid='';
+  if(p.lv>=2){mid=`<div class="sides"><span class="h">Side</span><span class="h">Slope</span><span class="h">${p.lv===3?'Length':''}</span>`+
+    [0,1,2,3].map(i=>`<span><b>${sideName(p,i)}</b></span><input id="sl${i}" inputmode="text" autocomplete="off" aria-label="slope of ${sideName(p,i)}">${p.lv===3?`<input id="ln${i}" inputmode="text" autocomplete="off" aria-label="length of ${sideName(p,i)}">`:'<span></span>'}`).join('')+`</div>
+    <p class="ref">Slopes: fractions are fine (−2/3). Type <b>undefined</b> for a vertical side.${p.lv===3?' Lengths: type √20, 2√5, or a whole number.':''}</p>`;}
+  return `<p class="prompt">Plot the points and connect them in order. Then find each slope and length, and choose the <b>most specific</b> name for ${p.names.join('')}.</p>
+  <div class="prob"><div><div id="plotWrap">${quadGraph(p)}</div><p class="ref" id="plotMsg">Click the grid to plot point <b>${p.names[0]}</b>.</p><div class="actions" style="margin-top:6px"><button class="btn" id="undoPt" type="button">Undo last point</button></div></div><div><p class="pts">${pts}</p>${mid}
+  <div class="choices" role="group" aria-label="Type of quadrilateral">${p.choices.map(c=>`<button class="ch" data-c="${c}" aria-pressed="false">${c==='Quadrilateral'?'None of these (just a quadrilateral)':c}</button>`).join('')}</div></div></div>`;
+}
+document.addEventListener('click',e=>{const b=e.target.closest('.ch');if(!b||done)return;PROB.sel=b.dataset.c;document.querySelectorAll('.ch').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));});
+function parseSlope(s){s=(s||'').trim().toLowerCase();if(s==='')return null;if(/^(undefined|und|undef|none|no slope|vertical|∞)$/.test(s))return 'U';const v=num(s);return isNaN(v)?NaN:v;}
+function parseLen(s){s=(s||'').trim().replace(/\s/g,'').replace(/sqrt\(?(\d+)\)?/i,'√$1');if(s==='')return null;
+  let m=s.match(/^(\d*\.?\d*)√(\d+\.?\d*)$/);if(m){const a=m[1]===''?1:+m[1];return a*Math.sqrt(+m[2]);}const v=num(s);return isNaN(v)?NaN:v;}
+function grade(p){
+  const msgs=[];let empty=false;
+  const placed=p.user.filter(Boolean).length;if(placed<4)return {empty:`Plot all four points first (${placed} of 4 plotted).`};
+  const bad=p.user.map((u,i)=>u[0]===p.P[i][0]&&u[1]===p.P[i][1]?-1:i).filter(i=>i>=0);
+  if(bad.length){p.badPts=bad;redraw();return {no:`Point${bad.length>1?'s':''} ${bad.map(i=>p.names[i]).join(', ')} ${bad.length>1?'are':'is'} not in the right spot (shown in red). Remember (x, y): go left or right first, then up or down. Click a point to remove it, then plot it again.`};}
+  if(p.lv>=2){
+    for(let i=0;i<4;i++){const A=p.P[i],B=p.P[(i+1)%4],m=slopeOf(A,B),v=parseSlope($('sl'+i).value);
+      if(v===null){empty=true;continue;}if(Number.isNaN(v))return {bad:`Check the slope of ${sideName(p,i)}. Use a number, a fraction like −2/3, or "undefined".`};
+      const ok=(m===null&&v==='U')||(m!==null&&v!=='U'&&near(v,m,0.005));$('sl'+i).className=ok?'ok':'err';
+      if(!ok)msgs.push(`The slope of ${sideName(p,i)} isn’t ${v==='U'?'undefined':fmt(v)}.${m!==null&&v!=='U'&&near(v,-1/m||0,0.005)&&m!==0?' Check rise over run: change in y on top.':''}`);}
+    if(p.lv===3)for(let i=0;i<4;i++){const d=Math.sqrt(len2(sub(p.P[(i+1)%4],p.P[i]))),v=parseLen($('ln'+i).value);
+      if(v===null){empty=true;continue;}if(Number.isNaN(v))return {bad:`Check the length of ${sideName(p,i)}. Type something like √20, 2√5, or 4.`};
+      const ok=near(v,d,0.02);$('ln'+i).className=ok?'ok':'err';if(!ok)msgs.push(`The length of ${sideName(p,i)} isn’t ${$('ln'+i).value.trim()}.`);}
+  }
+  if(!p.sel)return {empty:empty?'Fill in every box and choose a name.':'Choose a name for the quadrilateral.'};
+  if(empty)return {empty:'Fill in every box.'};
+  if(msgs.length)return {no:msgs.join(' ')+' Fix the red boxes first.'};
+  if(p.sel===p.type)return {ok:1};
+  return {no:wrongWhy(p)};
+}
+function facts(p){const S=[0,1,2,3].map(i=>sub(p.P[(i+1)%4],p.P[i]));return {S,par1:cross(S[0],S[2])===0,par2:cross(S[1],S[3])===0,right:S.every((s,i)=>dot(s,S[(i+1)%4])===0),eq:S.every(s=>len2(s)===len2(S[0]))};}
+function wrongWhy(p){
+  const f=facts(p),sel=p.sel,np=(f.par1?1:0)+(f.par2?1:0);
+  const need={Square:'two pairs of parallel sides, four right angles, and four equal sides',Rectangle:'two pairs of parallel sides and four right angles',Rhombus:'two pairs of parallel sides and four equal sides',Parallelogram:'two pairs of parallel sides',Trapezoid:'at least one pair of parallel sides',Kite:'two pairs of equal sides that touch (consecutive sides)'};
+  const ALSO={Square:['Rectangle','Rhombus','Parallelogram','Trapezoid','Kite'],Rectangle:['Parallelogram','Trapezoid'],Rhombus:['Parallelogram','Trapezoid','Kite'],Parallelogram:['Trapezoid']};
+  if((ALSO[p.type]||[]).includes(sel))return `It <i>is</i> a ${sel.toLowerCase()}, but there is a <b>more specific</b> name. `+(p.lv===2?'Check whether consecutive sides are perpendicular.':'Check for right angles and for four equal sides.');
+  if(sel==='Quadrilateral')return `It is more specific than that. Compare the slopes of opposite sides${p.lv===3?' and the lengths':''}.`;
+  let h=`A ${sel.toLowerCase()} needs ${need[sel]}. `;
+  const needRight=['Square','Rectangle'].includes(sel),needEq=['Square','Rhombus'].includes(sel),isPar=['Square','Rectangle','Rhombus','Parallelogram'].includes(sel);
+  if(np===2&&isPar){
+    if(needRight&&!f.right)h+='Consecutive sides here are not perpendicular, so the angles are not right angles.';
+    else if(needEq&&!f.eq)h+='The four sides are not all the same length.';
+    else h+='Everything you need is true, but there is a <b>more specific</b> name. Check for right angles'+(p.lv===2?'.':' and equal sides.');
+  }
+  else if(np===2)h+='Both pairs of opposite sides are parallel here, so it is some kind of parallelogram.';
+  else if(np===1)h+='Only one pair of opposite sides has equal slopes here.';
+  else if(sel==='Kite')h+='No pair of sides is parallel, but the touching sides are not equal in two pairs.';
+  else h+='No pair of opposite sides has equal slopes here.';
+  return h;
+}
+function hint(p){
+  if(p.lv===1)return 'Count rise over run for each side. Opposite sides with the same slope are parallel. Sides whose slopes multiply to −1 are perpendicular (they make right angles).';
+  if(p.lv===2)return 'Equal slopes on opposite sides → parallel. Slopes that are negative reciprocals (like 2 and −1/2) → right angle.';
+  return 'Use slopes for parallel and perpendicular sides, and the distance formula for side lengths. A square is a rectangle and a rhombus at the same time.';
+}
+function steps(p){
+  const f=facts(p),L=[];
+  if(p.user.filter(Boolean).length<4||p.user.some((u,i)=>!u||u[0]!==p.P[i][0]||u[1]!==p.P[i][1])){p.user=p.P.map(q=>q.slice());p.badPts=null;redraw();}
+  L.push('Slopes: '+[0,1,2,3].map(i=>`${sideName(p,i)} = ${slopeStr(p.P[i],p.P[(i+1)%4])}`).join(', '));
+  L.push(`Opposite sides ${sideName(p,0)} and ${sideName(p,2)} are ${f.par1?'<b>parallel</b> (same slope)':'not parallel'}; ${sideName(p,1)} and ${sideName(p,3)} are ${f.par2?'<b>parallel</b>':'not parallel'}.`);
+  if(f.par1&&f.par2)L.push(f.right?'Consecutive sides are perpendicular (slopes multiply to −1, or one is 0 and one is undefined), so every angle is a <b>right angle</b>.':'Consecutive sides are not perpendicular, so there are no right angles.');
+  L.push('Lengths: '+[0,1,2,3].map(i=>`${sideName(p,i)} = ${radStr(len2(sub(p.P[(i+1)%4],p.P[i])))}`).join(', '));
+  L.push(`So ${p.names.join('')} is a <b>${p.type==='Quadrilateral'?'quadrilateral with no special name':p.type.toLowerCase()}</b>.`);
+  return L;
+}
+
+let stats={1:{c:0,t:0,s:0},2:{c:0,t:0,s:0},3:{c:0,t:0,s:0}}, level=1;
+try{const o=JSON.parse(localStorage.getItem(KEY));if(o&&o.stats){stats=o.stats;level=o.level||1;}}catch(e){}
+[1,2,3].forEach(l=>{if(stats[l].pending){stats[l].s=0;stats[l].pending=false;}});
+function save(){try{localStorage.setItem(KEY,JSON.stringify({stats,level}))}catch(e){}}
+let prob=null,done=false,revealed=false,tries=0;
+function newProblem(){
+  prob=gen(level);done=false;revealed=false;tries=0;stats[level].pending=true;save();
+  $('prob').innerHTML=renderProblem(prob);afterRender(prob);
+  $('prob').querySelectorAll('input').forEach(i=>i.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();e.stopPropagation();check();}}));
+  $('feedback').className='feedback';$('feedback').innerHTML='';$('steps').className='steps';$('steps').innerHTML='';
+  $('checkBtn').textContent='Check answer';$('hintBtn').disabled=false;
+  const f=$('prob').querySelector('input');if(f)f.focus({preventScroll:true});
+}
+function renderStats(){const s=stats[level];$('stCorrect').textContent=s.c;$('stTried').textContent=s.t;$('stStreak').textContent=s.s;
+  [1,2,3].forEach(l=>{const t=stats[l];$('s'+l).textContent=t.t?`${t.c} of ${t.t} correct`:'Not started';});}
+function fb(k,h){const f=$('feedback');f.className='feedback show '+k;f.innerHTML=h;}
+function record(ok){phLog(ACTKEY,level,ok);const s=stats[level];s.t++;if(ok){s.c++;s.s++;}else s.s=0;save();renderStats();}
+function showSteps(){$('steps').className='steps show';$('steps').innerHTML=`<h3>Worked solution</h3><ol>${steps(prob).map(x=>`<li>${x}</li>`).join('')}</ol>`;}
+function val(id){return num($(id).value);}
+function check(){
+  if(done){newProblem();return;}
+  const r=grade(prob);
+  if(r.empty){fb('info','<h3>Enter an answer</h3><p>'+(r.empty===true||r.empty===1?'Fill in every box.':r.empty)+'</p>');return;}
+  if(r.bad){fb('info',`<h3>Check the format</h3><p>${r.bad}</p>`);return;}
+  if(r.almost){fb('info',`<h3>Almost</h3><p>${r.almost}</p>`);return;}
+  tries++;const first=tries===1&&!revealed;
+  if(r.ok){
+    done=true;stats[level].pending=false;if(first)record(true);else save();
+    fb('good',`<h3>${first?'Correct!':'Correct, nice fix!'}</h3>${r.msg?`<p>${r.msg}</p>`:''}<p>Press Enter or click <b>New problem</b> for another.</p>`);
+    if(first&&stats[level].s===10)fb('good',`<h3>10 in a row on Level ${level}!</h3><p>Nice work. Try the next level.</p>`);
+    showSteps();$('checkBtn').textContent='Next problem';$('hintBtn').disabled=true;
+    const b=$('board');b.classList.remove('win');void b.offsetWidth;b.classList.add('win');return;
+  }
+  if(first)record(false);
+  fb('bad',`<h3>Not quite</h3><p>${r.no}</p>`);
+}
+function abandon(){if(prob&&!done){if(stats[level].s>0)stats[level].s=0;stats[level].pending=false;save();}}
+function setLevel(l){
+  if(prob)abandon();level=l;save();
+  document.body.style.setProperty('--lc',`var(--l${l})`);$('board').style.setProperty('--lc',`var(--l${l})`);
+  document.querySelectorAll('.lvl').forEach(x=>x.setAttribute('aria-pressed',String(+x.dataset.l===l)));
+  $('lvlName').textContent='Plot it, then classify it';renderStats();newProblem();
+}
+document.querySelectorAll('.lvl').forEach(b=>b.onclick=()=>setLevel(+b.dataset.l));
+$('checkBtn').onclick=check;$('hintBtn').onclick=()=>fb('info',`<h3>Hint</h3><p>${hint(prob)}</p>`);
+$('showBtn').onclick=()=>{if(!done&&!revealed){revealed=true;if(stats[level].s>0){stats[level].s=0;save();renderStats();}}showSteps();};
+$('newBtn').onclick=()=>{if(!done&&stats[level].s>0&&!confirm('Skipping this problem resets your streak. Skip anyway?'))return;abandon();renderStats();newProblem();};
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&done&&!e.target.closest('button')){e.preventDefault();newProblem();}});
+$('resetBtn').onclick=()=>{if(confirm('Reset your scores for all three levels?')){stats={1:{c:0,t:0,s:0},2:{c:0,t:0,s:0},3:{c:0,t:0,s:0}};save();renderStats();}};
+setLevel(3);
+
+</script>
+</body>
+</html>
