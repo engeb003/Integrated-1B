@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Winter Break Escape Room</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#eef3f1; --panel:#ffffff; --ink:#15262a; --muted:#56686c; --line:#c9d6d3; --grid:#e2e9e6; --axis:#8a9a9c;
+  --l1:#1f7a52; --l2:#2a5fa8; --l3:#8a3b8f; --l1s:#d9efe4; --l2s:#dce7f6; --l3s:#f1dff2;
+  --pa:#c2410c; --pb:#2a5fa8; --pm:#8a3b8f;
+  --good:#1f7a52; --goods:#d9efe4; --bad:#b4372b; --bads:#f8e0dc; --warn:#9a6a00; --warns:#fbefd2;
+  --font:'Lexend','Segoe UI',system-ui,sans-serif;
+  color-scheme:light; box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#0f1a1c; --panel:#18272a; --ink:#e6efed; --muted:#9db0ad; --line:#2f4447; --grid:#22343a; --axis:#6f8589;
+    --l1:#5fd09a; --l2:#82b4f2; --l3:#d99ade; --l1s:#173a2b; --l2s:#1b2f4d; --l3s:#3a1f3c;
+    --pa:#fb923c; --pb:#82b4f2; --pm:#d99ade;
+    --good:#5fd09a; --goods:#173a2b; --bad:#f2918a; --bads:#46201d; --warn:#f0c35a; --warns:#3d3014;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0f1a1c; --panel:#18272a; --ink:#e6efed; --muted:#9db0ad; --line:#2f4447; --grid:#22343a; --axis:#6f8589;
+  --l1:#5fd09a; --l2:#82b4f2; --l3:#d99ade; --l1s:#173a2b; --l2s:#1b2f4d; --l3s:#3a1f3c;
+  --pa:#fb923c; --pb:#82b4f2; --pm:#d99ade;
+  --good:#5fd09a; --goods:#173a2b; --bad:#f2918a; --bads:#46201d; --warn:#f0c35a; --warns:#3d3014;
+  color-scheme:dark;
+}
+*,*::before,*::after{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--font);font-size:17px;line-height:1.5}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--lc,var(--l2));outline-offset:2px}
+.wrap{max-width:920px;margin:0 auto;padding:22px 18px 48px}
+.backlink{display:inline-flex;align-items:center;gap:6px;font-weight:600;font-size:15px;color:var(--muted);text-decoration:none;margin-bottom:8px;border:2px solid var(--line);border-radius:999px;padding:4px 12px;background:var(--panel)}
+.backlink:hover{color:var(--ink);border-color:var(--ink)}
+header h1{font-size:clamp(26px,4.5vw,36px);font-weight:800;margin:0 0 4px;letter-spacing:-.01em}
+header p{margin:0 0 18px;color:var(--muted)}
+.levels{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:18px}
+@media (max-width:620px){.levels{grid-template-columns:1fr}}
+.lvl{text-align:left;border:2.5px solid var(--line);background:var(--panel);border-radius:14px;padding:12px 14px;display:flex;flex-direction:column;gap:2px}
+.lvl .t{font-weight:700;font-size:18px;color:var(--c)}
+.lvl .d{font-size:14px;color:var(--muted);line-height:1.35}
+.lvl .s{font-size:13px;color:var(--muted);margin-top:4px}
+.lvl[aria-pressed="true"]{border-color:var(--c);background:var(--cs)}
+.lv1{--c:var(--l1);--cs:var(--l1s)} .lv2{--c:var(--l2);--cs:var(--l2s)} .lv3{--c:var(--l3);--cs:var(--l3s)}
+.board{background:var(--panel);border:2.5px solid var(--lc);border-radius:20px;padding:20px 22px 22px}
+.board-top{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px}
+.board-top h2{margin:0;font-size:18px;color:var(--lc)}
+.stats{margin-left:auto;display:flex;gap:14px;font-size:15px;color:var(--muted)}
+.stats b{color:var(--ink);font-variant-numeric:tabular-nums}
+.streak{color:var(--warn)!important}
+.prob{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px;align-items:start}
+.prob.nograph{grid-template-columns:1fr}
+@media (max-width:720px){.prob{grid-template-columns:1fr}}
+.graph{width:100%;max-width:420px;height:auto;display:block;margin:0 auto;background:var(--panel)}
+.graph .gl{stroke:var(--grid);stroke-width:1}
+.graph .ax{stroke:var(--axis);stroke-width:2}
+.graph .tk{fill:var(--muted);font-family:var(--font);font-size:11px;text-anchor:middle;dominant-baseline:central}
+.graph .seg{stroke:var(--ink);stroke-width:3;stroke-linecap:round}
+.graph .leg{stroke:var(--warn);stroke-width:2.5;stroke-dasharray:6 5}
+.graph .legl{fill:var(--warn);font-family:var(--font);font-size:15px;font-weight:700;text-anchor:middle;dominant-baseline:central}
+.graph .plbl{font-family:var(--font);font-size:15px;font-weight:700;dominant-baseline:central}
+.prompt{margin:0 0 8px;font-size:19px;font-weight:600}
+.pts{font-size:clamp(22px,4vw,28px);font-weight:600;margin:6px 0 14px;font-variant-numeric:tabular-nums;line-height:1.5}
+.pts .a{color:var(--pa)} .pts .b{color:var(--pb)} .pts .m{color:var(--pm)}
+.ans{display:flex;flex-wrap:wrap;align-items:center;gap:6px;font-size:24px;font-weight:600}
+.ans input{width:88px;padding:6px 8px;border:2.5px solid var(--line);border-radius:10px;background:var(--bg);font-size:22px;font-weight:600;text-align:center}
+.ans input.small{width:64px}
+.ans input:focus{border-color:var(--lc)}
+.ans .rad{display:inline-flex;align-items:center}
+.ans .rad span{font-size:30px;font-weight:400;margin-right:-2px}
+.ans .rad input{border-top-width:3px;border-top-color:var(--ink);border-radius:2px 10px 10px 2px}
+.note{font-size:14px;color:var(--muted);margin:6px 0 0}
+.actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
+.btn{border:2.5px solid var(--line);background:var(--panel);border-radius:12px;padding:9px 16px;font-weight:600}
+.btn.main{background:var(--lc);border-color:var(--lc);color:var(--panel)}
+.btn:hover{border-color:var(--lc)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.feedback{margin-top:16px;border-radius:14px;padding:12px 16px;display:none}
+.feedback.show{display:block}
+.feedback.good{background:var(--goods);border:2px solid var(--good)}
+.feedback.bad{background:var(--bads);border:2px solid var(--bad)}
+.feedback.info{background:var(--warns);border:2px solid var(--warn)}
+.feedback h3{margin:0 0 4px;font-size:19px}
+.feedback p{margin:4px 0}
+.steps{margin-top:14px;border-top:2px dashed var(--line);padding-top:10px;display:none}
+.steps.show{display:block}
+.steps h3{margin:0 0 6px;font-size:18px}
+.steps ol{margin:0;padding-left:24px}
+.steps li{margin:6px 0;font-variant-numeric:tabular-nums}
+.steps b{white-space:nowrap}
+footer{margin-top:18px;color:var(--muted);font-size:14px;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+footer button{background:none;border:none;color:var(--muted);text-decoration:underline;padding:0}
+@keyframes pop{0%{transform:scale(1)}40%{transform:scale(1.02)}100%{transform:scale(1)}}
+.board.win{animation:pop .35s ease}
+@media (prefers-reduced-motion: reduce){.board.win{animation:none}}
+
+
+.eqn{font-size:clamp(22px,4vw,28px);font-weight:600;font-variant-numeric:tabular-nums}
+.eqn sup{font-size:.62em}
+table.tb{border-collapse:collapse;font-variant-numeric:tabular-nums;font-size:19px;margin:4px 0 12px}
+table.tb th,table.tb td{border:2px solid var(--line);padding:5px 14px;text-align:center}
+table.tb th{background:var(--bg);color:var(--muted);font-size:15px}
+.story{font-size:19px;line-height:1.55;margin:0 0 12px}
+.ans .lab{font-size:18px;color:var(--muted);font-weight:600}
+.ans input.wide{width:130px}
+.row{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;margin:8px 0}
+.graph .cA{stroke:var(--pa)} .graph .cB{stroke:var(--pb)} .graph .cAt{fill:var(--pa)} .graph .cBt{fill:var(--pb)}
+.graph .pt{fill:var(--pm);stroke:var(--panel);stroke-width:2}
+.graph .plbl{fill:var(--ink)}
+.snow{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:0}
+.snow i{position:absolute;top:-20px;color:#bcd7f2;font-style:normal;animation:fall linear infinite;opacity:.8}
+@keyframes fall{to{transform:translateY(110vh) rotate(360deg)}}
+@media (prefers-reduced-motion: reduce){.snow{display:none}}
+.wrap{position:relative;z-index:1}
+.room{background:var(--panel);border:2.5px solid var(--lc);border-radius:20px;padding:20px 22px}
+.track{display:flex;gap:8px;align-items:center;margin-bottom:14px;flex-wrap:wrap}
+.lk{width:46px;height:46px;border-radius:12px;border:2.5px solid var(--line);display:grid;place-items:center;font-size:22px;background:var(--bg)}
+.lk.open{border-color:var(--good);background:var(--goods)}
+.lk.cur{border-color:var(--lc);box-shadow:0 0 0 3px var(--l2s)}
+.clock{margin-left:auto;font-variant-numeric:tabular-nums;font-weight:700;font-size:20px}
+.clock small{display:block;font-size:12px;color:var(--muted);font-weight:600;text-align:right}
+.story{background:var(--bg);border-radius:14px;padding:12px 16px;font-size:18px;margin:0 0 14px}
+.story b{color:var(--lc)}
+.q{margin:12px 0}
+.q .lab{font-weight:600;margin-bottom:6px}
+.q input,.q select{font:inherit;font-size:19px;font-weight:600;padding:6px 10px;border:2.5px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);width:110px;text-align:center}
+.q select{width:auto;text-align:left}
+.q input.ok,.q select.ok{border-color:var(--good)} .q input.err,.q select.err{border-color:var(--bad)}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.letters{display:flex;gap:8px;justify-content:center;margin:14px 0}
+.letters span{width:52px;height:60px;border-radius:12px;border:2.5px solid var(--lc);display:grid;place-items:center;font-size:30px;font-weight:800;color:var(--lc);background:var(--bg)}
+.win{text-align:center}.win .big{font-size:clamp(34px,8vw,56px);font-weight:800;color:var(--lc)}
+.cert{border:3px dashed var(--lc);border-radius:16px;padding:14px;margin:14px auto;max-width:460px}
+.cert .code{font-weight:800;letter-spacing:.14em;font-size:22px}
+.start{max-width:560px}
+.start input{font:inherit;font-size:20px;padding:8px 12px;border:2.5px solid var(--line);border-radius:12px;width:100%;max-width:340px;background:var(--panel);color:var(--ink)}
+.graph .side{stroke:var(--ink);stroke-width:3;fill:var(--l2s);fill-opacity:.5}
+.graph .vx{fill:var(--pm)}.graph .vl{fill:var(--ink);font-family:var(--font);font-size:14px;font-weight:700;text-anchor:middle;dominant-baseline:central}
+.small-note{font-size:14px;color:var(--muted)}
+
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <a class="backlink" href="../">← All activities</a><a class="backlink" href="../progress/" style="margin-left:6px">📊 My progress</a>
+    <h1>Winter Break Escape Room</h1>
+    <p>A team escape room. Open five locks with systems, distance and midpoint, radicals, triangle congruence, and quadrilaterals.</p>
+  </header>
+<div class="snow" id="snow" aria-hidden="true"></div>
+  <main class="room" id="room" style="--lc:var(--l2)"></main>
+  <footer><span>Work as a team on one device. Your progress saves if the page reloads.</span><button id="resetBtn">Start over</button></footer>
+</div>
+<script>
+const KEY='winter-escape-v1';
+
+// ---- weekly progress log (read by ../progress/) ----
+const ACTKEY=(()=>{const p=location.pathname.split('/').filter(Boolean);if(p.length&&/\.html?$/.test(p[p.length-1]))p.pop();return p.pop()||'hub';})();
+function phLog(a,l,ok,extra){try{const k='ph-log-v1';const L=JSON.parse(localStorage.getItem(k)||'[]');L.push(Object.assign({t:Date.now(),a,l,ok},extra||{}));while(L.length>6000)L.shift();localStorage.setItem(k,JSON.stringify(L));}catch(e){}}
+const $=id=>document.getElementById(id);
+const RI=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
+const MN='−';
+const r2=x=>Math.round(x*100)/100;
+function fmt(x,dp){if(dp===undefined){const v=Math.round(x*1e6)/1e6;return (v<0?MN:'')+Math.abs(v).toLocaleString('en-US',{maximumFractionDigits:6});}
+  return (x<0?MN:'')+Math.abs(x).toLocaleString('en-US',{minimumFractionDigits:dp,maximumFractionDigits:dp});}
+const money=x=>'$'+Math.abs(x).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
+// parse a typed number: allows $, commas, %, fractions like 1/2, minus signs
+function num(s){s=(s||'').trim().replace(/[−–—]/g,'-').replace(/[$,\s]/g,'').replace(/%$/,'');if(s==='')return null;
+  const m=s.match(/^(-?\d*\.?\d+)\/(\d*\.?\d+)$/);if(m)return +m[1]/+m[2];return /^-?(\d+\.?\d*|\.\d+)$/.test(s)?parseFloat(s):NaN;}
+const near=(a,b,t)=>Math.abs(a-b)<=(t===undefined?1e-6:t);
+const bstr=b=>{const f={0.5:'0.5',0.25:'0.25'};return fmt(b);};
+const expEq=(a,b,v)=>`<i>y</i> = ${fmt(a)}(${fmt(b)})<sup><i>${v||'x'}</i></sup>`;
+
+document.body.style.setProperty('--lc','var(--l2)');
+// snow
+(()=>{const s=$('snow');for(let i=0;i<28;i++){const f=document.createElement('i');f.textContent=pick(['❄','❅','❆','•']);f.style.left=Math.random()*100+'vw';f.style.fontSize=(10+Math.random()*16)+'px';f.style.animationDuration=(8+Math.random()*10)+'s';f.style.animationDelay=(-Math.random()*18)+'s';s.appendChild(f);}})();
+// seeded rng so each team gets its own numbers
+function hashStr(s){let h=1779033703^s.length;for(let i=0;i<s.length;i++){h=Math.imul(h^s.charCodeAt(i),3432918353);h=h<<13|h>>>19;}return h>>>0;}
+function mulberry(a){return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
+let R=Math.random;const ri=(a,b)=>a+Math.floor(R()*(b-a+1)),pk=a=>a[Math.floor(R()*a.length)],shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(R()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
+const WORDS=['COCOA','CHILL','FLAKE','SLEDS','SCARF','STORM','IGLOO','CABIN','MITTS','FROZE'];
+const pt=q=>`(${fmt(q[0])}, ${fmt(q[1])})`;
+const TRIVIA=[
+ ['How many sides does a snowflake usually have?','6',['4','5','8']],
+ ['Which planet is closest to the Sun?','Mercury',['Venus','Mars','Earth']],
+ ['Water freezes at what temperature in degrees Fahrenheit?','32°F',['0°F','100°F','212°F']],
+ ['What is the largest ocean on Earth?','Pacific',['Atlantic','Indian','Arctic']],
+ ['How many continents are there?','7',['5','6','8']],
+ ['What is the largest mammal on Earth?','Blue whale',['African elephant','Giraffe','Polar bear']],
+ ['What gas do plants take in from the air to make food?','Carbon dioxide',['Oxygen','Nitrogen','Helium']],
+ ['Most penguins live in which hemisphere?','Southern',['Northern','Eastern','Western']],
+ ['What is the capital of Canada?','Ottawa',['Toronto','Vancouver','Montreal']],
+ ['What is the longest bone in the human body?','Femur',['Spine','Humerus','Tibia']],
+ ['Who wrote “Romeo and Juliet”?','William Shakespeare',['Charles Dickens','Mark Twain','Jane Austen']],
+ ['Which country gave the Statue of Liberty to the United States?','France',['England','Spain','Italy']],
+ ['How many players from one team are on a basketball court at a time?','5',['4','6','7']],
+ ['What is the hardest natural material?','Diamond',['Gold','Iron','Quartz']],
+ ['Which month has the fewest days?','February',['April','June','November']],
+ ['In which Winter Olympic sport do athletes race feet-first on a small sled?','Luge',['Curling','Biathlon','Skeleton']],
+ ['What is the tallest mountain above sea level?','Mount Everest',['K2','Denali','Kilimanjaro']],
+ ['Anchorage is a city in which U.S. state?','Alaska',['Montana','Maine','Minnesota']],
+ ['How many minutes are in one day?','1,440',['1,240','1,400','2,400']],
+ ['At sea level, water boils at what temperature in degrees Celsius?','100°C',['90°C','212°C','120°C']]];
+function trivia(i){const [q,a,w]=TRIVIA[i];return {lab:'❓ Trivia: '+q,a,choice:shuf([a,...w]),trivia:true};}
+function build(team){
+  R=mulberry(hashStr(team.toUpperCase()+'|winter'));
+  const word=pk(WORDS),L=[],TV=shuf([...TRIVIA.keys()]).slice(0,5);
+  // 1 cocoa: system word problem
+  {const s=ri(14,40),l=ri(12,36),ps=2.5,pl=3.75,tot=ps*s+pl*l;L.push({icon:'☕',title:'The Cocoa Cabin',story:`The cabin door is frozen shut! A note says: <i>“We sold <b>${s+l}</b> cups of hot cocoa today. Small cups cost $2.50 and large cups cost $3.75. We made <b>${money(tot)}</b>.”</i> The lock wants the number of small and large cups, plus an answer to the cabin’s trivia question.`,
+    qs:[{lab:'Small cups',a:s},{lab:'Large cups',a:l},trivia(TV[0])],hint:`Let s = small and l = large. s + l = ${s+l} and 2.50s + 3.75l = ${tot.toFixed(2)}. Multiply the second equation by 4 to clear the decimals: 10s + 15l = ${fmt(tot*4)}.`});}
+  // 2 sleigh: distance + midpoint
+  {let A,B,dx,dy,N;do{A=[ri(-15,15),ri(-15,15)];dx=ri(3,14)*pk([1,-1]);dy=ri(3,14)*pk([1,-1]);B=[A[0]+dx,A[1]+dy];N=dx*dx+dy*dy;}while(Math.sqrt(N)%1===0||((A[0]+B[0])%2===0&&(A[1]+B[1])%2===0));
+    let a=1,b=N;for(let k=2;k*k<=b;k++)while(b%(k*k)===0){a*=k;b/=k*k;}const M=[(A[0]+B[0])/2,(A[1]+B[1])/2];
+    L.push({icon:'🛷',title:'The Sleigh Map',story:`The sleigh starts at <b>A${pt(A)}</b> and has to reach the lodge at <b>B${pt(B)}</b> (each unit is 1 mile). The map lock asks for the <b>exact</b> trip length as a simplified radical and the halfway rest stop.`,
+    qs:[{lab:'Exact distance from A to B (like 2√13)',a:[a,b],rad:true},{lab:'Rest stop x (halves are OK, like 3.5)',a:M[0]},{lab:'Rest stop y',a:M[1]},trivia(TV[1])],hint:`Change in x = ${fmt(dx)}, change in y = ${fmt(dy)}, so d = √${N}. Simplify the radical. For the midpoint, average the x’s and the y’s.`});}
+  // 3 icicles: radicals
+  {const qs=[];{let a,b,n;do{a=ri(4,9);b=pk([2,3,5,6,7]);n=a*a*b;}while(n>320);qs.push({lab:`Simplify √${n}`,a:[a,b],rad:true});}
+    {const c=ri(2,5),a=ri(2,5),b=pk([2,3,5,7]);qs.push({lab:`Simplify ${c}√${a*a*b}`,a:[c*a,b],rad:true});}
+    {const pr=pk([[6,15,3,10],[10,15,5,6],[6,8,4,3],[3,24,6,2],[2,30,2,15],[5,20,10,1],[12,6,6,2],[14,21,7,6]]);qs.push({lab:`Simplify √${pr[0]} · √${pr[1]}`,a:[pr[2],pr[3]],rad:true});}
+    qs.push(trivia(TV[2]));
+    L.push({icon:'🧊',title:'The Icicle Gate',story:'Three icicles hang over the gate, each carved with a radical. Simplify all three to melt them. Type answers like <b>4√3</b> (or 4 sqrt 3), or just the number if there is no radical left.',qs,hint:'Find the largest perfect square factor. For a number in front, multiply it by what comes out. For two radicals, multiply under one radical first.'});}
+  // 4 snowflakes: congruence shortcuts
+  {const POOL=[['AB ≅ DE, BC ≅ EF, AC ≅ DF','SSS'],['AB ≅ DE, ∠B ≅ ∠E, BC ≅ EF','SAS'],['∠A ≅ ∠D, AB ≅ DE, ∠B ≅ ∠E','ASA'],['∠A ≅ ∠D, ∠B ≅ ∠E, BC ≅ EF','AAS'],
+     ['∠C and ∠F are right angles, AB ≅ DE, AC ≅ DF','HL'],['∠A ≅ ∠D, ∠B ≅ ∠E, ∠C ≅ ∠F','Not enough info'],['AB ≅ DE, BC ≅ EF, ∠A ≅ ∠D','Not enough info'],['∠B ≅ ∠E, BC ≅ EF, ∠C ≅ ∠F','ASA'],['AC ≅ DF, ∠C ≅ ∠F, BC ≅ EF','SAS']];
+    const POOL2=[['△ABC and △ADC share side AC. AB ≅ AD and BC ≅ DC.','SSS',['△ABC','△ADC']],['Segments AE and BD cross at C. AC ≅ EC and BC ≅ DC.','SAS',['△ABC','△EDC']],
+     ['Segments AE and BD cross at C. ∠A ≅ ∠E and AC ≅ EC.','ASA',['△ABC','△EDC']],['Segments AE and BD cross at C. ∠A ≅ ∠E and BC ≅ DC.','AAS',['△ABC','△EDC']],
+     ['△ABD and △CBD share side BD. ∠ABD ≅ ∠CBD and AB ≅ CB.','SAS',['△ABD','△CBD']],['△ABD and △CBD share side BD. ∠A ≅ ∠C and AB ≅ CB.','Not enough info',['△ABD','△CBD']]];
+    const pickd=[...shuf(POOL2).slice(0,2),...shuf(POOL).slice(0,1)];
+    L.push({icon:'❄️',title:'The Snowflake Vault',story:'Each snowflake hides facts about two triangles. Choose the shortcut that proves them congruent, or “Not enough info.” Watch for shared sides and vertical angles. Sketch and mark the triangles on scratch paper!',
+      qs:[...pickd.map(([f,a],i)=>({lab:`Snowflake ${i+1}: ${f}`,a,choice:['SSS','SAS','ASA','AAS','HL','Not enough info']})),trivia(TV[3])],hint:'Look for hidden facts: a shared side is congruent to itself, and crossing segments make vertical angles. Then check: is the angle between the two sides (SAS) or is the side between the two angles (ASA)?'});}
+  // 5 gingerbread: quadrilateral
+  {const S=[['Square',[[0,0],[3,1],[2,4],[-1,3]]],['Rectangle',[[0,0],[4,2],[3,4],[-1,2]]],['Rhombus',[[0,0],[3,4],[8,4],[5,0]]],['Parallelogram',[[0,0],[5,1],[7,4],[2,3]]],['Trapezoid',[[0,0],[6,0],[4,3],[2,3]]],['Kite',[[0,0],[2,2],[0,6],[-2,2]]]];
+    const [type,P0]=pk(S),xs=P0.map(p=>p[0]),ys=P0.map(p=>p[1]),dx=ri(-6-Math.min(...xs),6-Math.max(...xs)),dy=ri(-6-Math.min(...ys),6-Math.max(...ys));const P=P0.map(p=>[p[0]+dx,p[1]+dy]);
+    L.push({icon:'🍪',title:'The Gingerbread House',story:`The last lock is shaped like a gingerbread cookie with corners at <b>${P.map((q,i)=>'WXYZ'[i]+pt(q)).join(', ')}</b>. What shape is WXYZ? There’s no graph this time, so sketch it and use slopes and side lengths.`,
+      pts:P,qs:[{lab:'Most specific name',a:type,choice:['Square','Rectangle','Rhombus','Parallelogram','Trapezoid','Kite']},trivia(TV[4])],hint:'Same slopes on opposite sides → parallel. Slopes that multiply to −1 → right angle. Then compare side lengths.'});}
+  return {word,locks:L};
+}
+let G=null,st=null;
+function save(){try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}}
+function load(){try{return JSON.parse(localStorage.getItem(KEY))}catch(e){return null}}
+const now=()=>Date.now();
+function elapsed(){return Math.floor(((st.end||now())-st.t0)/1000)+st.pen;}
+const mmss=s=>`${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`;
+let tick=null;
+function startScreen(){
+  clearInterval(tick);
+  $('room').innerHTML=`<div class="start"><h2 style="margin-top:0">❄️ Winter Break Escape Room</h2>
+  <p>A snowstorm has locked you in the winter lodge! Open <b>5 locks</b> with your math skills. Each lock gives your team a letter. Unscramble the letters at the end to escape.</p>
+  <ul><li>Each lock has math problems <b>and</b> a trivia question. Everything has to be right to open it.</li><li>Every team gets different numbers and trivia, so solve it yourselves.</li><li>Each hint adds <b>1 minute</b> to your time.</li><li>Fastest escape wins bragging rights.</li></ul>
+  <p><label for="team"><b>Team name</b></label><br><input id="team" maxlength="24" placeholder="e.g. The Snow Leopards" autocomplete="off"></p>
+  <div class="actions"><button class="btn main" id="goBtn">Start the escape</button></div></div>`;
+  $('goBtn').onclick=()=>{const t=$('team').value.trim();if(!t){$('team').focus();$('team').placeholder='Type a team name first';return;}
+    st={team:t,lock:0,t0:now(),pen:0,hints:[],end:null};save();go();};
+  $('team').addEventListener('keydown',e=>{if(e.key==='Enter')$('goBtn').click();});
+}
+function go(){G=build(st.team);clearInterval(tick);tick=setInterval(()=>{const c=$('clk');if(c)c.textContent=mmss(elapsed());},500);render();}
+function track(){return `<div class="track">${G.locks.map((l,i)=>`<span class="lk ${i<st.lock?'open':''} ${i===st.lock?'cur':''}" title="${l.title}">${i<st.lock?'🔓':l.icon}</span>`).join('')}<span class="lk ${st.lock>=5?'cur':''}">🚪</span>
+  <div class="clock"><span id="clk">${mmss(elapsed())}</span><small>${st.team}</small></div></div>`;}
+function miniQuad(P){const W=240,pad=12,n=7,X=x=>pad+(W-2*pad)*(x+n)/(2*n),Y=y=>W-pad-(W-2*pad)*(y+n)/(2*n);let s='';
+  for(let i=-n;i<=n;i++)s+=`<line class="gl" x1="${X(i)}" y1="${Y(-n)}" x2="${X(i)}" y2="${Y(n)}"/><line class="gl" x1="${X(-n)}" y1="${Y(i)}" x2="${X(n)}" y2="${Y(i)}"/>`;
+  s+=`<line class="ax" x1="${X(-n)}" y1="${Y(0)}" x2="${X(n)}" y2="${Y(0)}"/><line class="ax" x1="${X(0)}" y1="${Y(-n)}" x2="${X(0)}" y2="${Y(n)}"/>`;
+  s+=`<polygon class="side" points="${P.map(q=>X(q[0])+','+Y(q[1])).join(' ')}"/>`;
+  const cx=P.reduce((a,q)=>a+q[0],0)/4,cy=P.reduce((a,q)=>a+q[1],0)/4;
+  P.forEach((q,i)=>{const d=[q[0]-cx,q[1]-cy],m=Math.hypot(...d)||1;s+=`<circle class="vx" cx="${X(q[0])}" cy="${Y(q[1])}" r="4"/><text class="vl" x="${X(q[0]+d[0]/m*.9)}" y="${Y(q[1]+d[1]/m*.9)}">${'WXYZ'[i]}</text>`;});
+  return `<svg class="graph" viewBox="0 0 ${W} ${W}" style="max-width:240px;margin:0" role="img" aria-label="Quadrilateral WXYZ">${s}</svg>`;}
+function render(){
+  if(st.lock>=5)return finale();
+  const L=G.locks[st.lock],used=st.hints.includes(st.lock);
+  $('room').innerHTML=track()+`<h2 style="margin:0 0 8px">Lock ${st.lock+1} of 5: ${L.title} ${L.icon}</h2><p class="story">${L.story}</p>
+  ${L.P?miniQuad(L.P):''}
+  ${L.qs.map((q,i)=>`<div class="q"><div class="lab">${q.lab}</div>${q.choice?`<select id="a${i}"><option value="">Choose…</option>${q.choice.map(c=>`<option>${c}</option>`).join('')}</select>`:`<input id="a${i}" autocomplete="off" inputmode="${q.rad?'text':'decimal'}">`}</div>`).join('')}
+  <div class="actions"><button class="btn main" id="tryBtn">Try the lock</button><button class="btn" id="hintBtn" ${used?'disabled':''}>${used?'Hint used':'Hint (+1 minute)'}</button></div>
+  <div class="feedback" id="fb" role="status" aria-live="polite"></div>`;
+  if(used)showHint();
+  $('tryBtn').onclick=tryLock;$('hintBtn').onclick=()=>{if(!st.hints.includes(st.lock)){st.hints.push(st.lock);st.pen+=60;save();}render();};
+  $('room').querySelectorAll('input').forEach(i=>i.addEventListener('keydown',e=>{if(e.key==='Enter')tryLock();}));
+  const f=$('a0');if(f)f.focus({preventScroll:true});
+}
+function showHint(){const f=$('fb');f.className='feedback show info';f.innerHTML=`<h3>Hint</h3><p>${G.locks[st.lock].hint}</p>`;}
+function parseRad(s){s=(s||'').trim().toLowerCase().replace(/\s+/g,'').replace(/sqrt\(?(\d+)\)?/,'√$1').replace(/\*/g,'');const m=s.match(/^(\d*)√(\d+)$/);if(m)return [m[1]===''?1:+m[1],+m[2]];if(/^\d+$/.test(s))return [+s,1];return null;}
+function tryLock(){
+  const L=G.locks[st.lock];let allOk=true,empty=false;
+  L.qs.forEach((q,i)=>{const el=$('a'+i),v=el.value;let ok;
+    if(!v.trim()){empty=true;el.className='';return;}
+    if(q.choice)ok=v===q.a;else if(q.rad){const r=parseRad(v);ok=!!r&&r[0]===q.a[0]&&r[1]===q.a[1];}else{const x=num(v);ok=!isNaN(x)&&x!==null&&near(x,q.a,1e-6);}
+    el.className=ok?'ok':'err';if(!ok)allOk=false;});
+  const f=$('fb');
+  if(empty){f.className='feedback show info';f.innerHTML='<p>Fill in every answer before you try the lock.</p>';return;}
+  if(!allOk){f.className='feedback show bad';f.innerHTML='<h3>The lock won’t budge…</h3><p>The answers in red aren’t right yet. Check your work together and try again.</p>';return;}
+  const letter=G.word[st.lock];
+  f.className='feedback show good';f.innerHTML=`<h3>🔓 Click! The lock opens.</h3><p>Your team found the letter <b style="font-size:22px">${letter}</b>.</p><div class="actions"><button class="btn main" id="nextBtn">${st.lock<4?'On to the next lock →':'Go to the last door →'}</button></div>`;
+  $('tryBtn').disabled=true;$('nextBtn').onclick=()=>{st.lock++;save();render();};$('nextBtn').focus();
+}
+function finale(){
+  if(st.done)return winScreen();
+  const letters=shuf(G.word.split(''));
+  $('room').innerHTML=track()+`<h2 style="margin:0 0 8px">The Last Door 🚪</h2><p class="story">You collected five letters, but they’re scrambled! Unscramble them to make a winter word and type it to escape.</p>
+  <div class="letters">${letters.map(c=>`<span>${c}</span>`).join('')}</div>
+  <div class="q row"><input id="word" maxlength="5" style="width:180px;text-transform:uppercase;letter-spacing:.2em" autocomplete="off" aria-label="Unscrambled word"><button class="btn main" id="wBtn">Escape!</button></div><div class="feedback" id="fb" role="status"></div>`;
+  const tryW=()=>{const w=$('word').value.trim().toUpperCase();if(w===G.word){st.done=true;st.end=now();save();phLog(ACTKEY,0,null,{g:1,s:null});winScreen();}
+    else{const f=$('fb');f.className='feedback show bad';f.innerHTML='<p>The door stays shut. Use all five letters exactly once.</p>';}};
+  $('wBtn').onclick=tryW;$('word').addEventListener('keydown',e=>{if(e.key==='Enter')tryW();});$('word').focus();
+}
+function winScreen(){
+  clearInterval(tick);const t=elapsed(),code=(hashStr(st.team.toUpperCase()+'|'+t+'|escaped')%9000+1000);
+  $('room').innerHTML=track()+`<div class="win"><div class="big">You escaped! 🎉</div><p>The word was <b>${G.word}</b>.</p>
+  <div class="cert"><div style="font-size:20px;font-weight:700">${st.team.replace(/[<>&]/g,'')}</div><div>escaped in <b style="font-size:24px">${mmss(t)}</b></div><div class="small-note">${st.hints.length} hint${st.hints.length===1?'':'s'} used (+${st.hints.length} min included)</div><div style="margin-top:6px">Teacher code: <span class="code">${code}</span></div></div>
+  <p>Show this screen to your teacher. Happy winter break! ❄️</p></div>`;
+  confetti();
+}
+function confetti(){if(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches)return;const s=$('snow');for(let i=0;i<40;i++){const f=document.createElement('i');f.textContent=pick(['❄','🎉','⭐','❅']);f.style.left=Math.random()*100+'vw';f.style.fontSize=(14+Math.random()*16)+'px';f.style.animationDuration=(3+Math.random()*4)+'s';s.appendChild(f);}}
+$('resetBtn').onclick=()=>{if(confirm('Start over? Your team’s progress and time will be erased.')){try{localStorage.removeItem(KEY)}catch(e){}st=null;startScreen();}};
+st=load();if(st&&st.team)go();else startScreen();
+
+</script>
+</body>
+</html>

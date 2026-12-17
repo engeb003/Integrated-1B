@@ -186,8 +186,8 @@ const LOGKEY='ph-log-v1';
 const ACT={
  systems:['Ch 6','Systems Practice','sb'],congruence:['Ch 7','Which Shortcut?','sb'],proofs:['Ch 7','Proof Puzzles','sb'],flowchart:['Ch 7','Flowchart Proofs with CPCTC','sb'],
  radicals:['Ch 7','Simplifying Radicals','sb'],distance:['Ch 7','Distance Between Two Points','sb'],midpoint:['Ch 7','Midpoint Practice','sb'],quads:['Ch 7','Classify the Quadrilateral','sb'],
- expequation:['Ch 8','Write y = a · bˣ','sb'],expword:['Ch 8','Exponential Word Problems','sb'],expequal:['Ch 8','When Are They Equal?','sb'],
- expsort:['Ch 8','Linear or Exponential? (game)','game'],multmatch:['Ch 8','Multiplier Match (game)','game'],partner:['Partner','Partner Code Breaker','game']};
+ expequation:['Ch 8','Write y = a · bˣ','sb'],expword:['Ch 8','Exponential Word Problems','sb'],expequal:['Ch 8','When Are They Equal?','sb'],expgraph:['Ch 8','Graph y = a · bˣ','sb'],interest:['Ch 8','Simple vs. Compound Interest','sb'],
+ expsort:['Ch 8','Linear or Exponential? (game)','game'],multmatch:['Ch 8','Multiplier Match (game)','game'],graphgrab:['Ch 8','Graph Grab (game)','game'],partner:['Partner','Partner Code Breaker','game'],escape:['Partner','Winter Break Escape Room','game']};
 function readLog(){try{return JSON.parse(localStorage.getItem(LOGKEY))||[]}catch(e){return []}}
 function monday(d){const x=new Date(d);x.setHours(0,0,0,0);const k=(x.getDay()+6)%7;x.setDate(x.getDate()-k);return x;}
 const fd=d=>d.toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric'});
@@ -195,7 +195,7 @@ function demoLog(){ // sample week for the preview
   const m=monday(new Date()),L=[],add=(day,a,l,n,acc)=>{for(let i=0;i<n;i++){const t=new Date(m);t.setDate(m.getDate()+day);t.setHours(15,i,0);L.push({t:+t,a,l,ok:Math.random()<acc});}};
   add(0,'proofs',2,12,.75);add(1,'proofs',2,8,.9);add(1,'congruence',3,15,.8);add(2,'radicals',2,20,.85);add(2,'distance',1,10,.95);add(3,'distance',2,9,.7);
   add(3,'expequation',1,12,.9);add(4,'expequation',2,10,.7);add(4,'expword',2,6,.66);
-  [[2,'expsort',230],[3,'expsort',410],[4,'expsort',380],[3,'multmatch',null],[4,'partner',null]].forEach(([d,a,s],i)=>{const t=new Date(m);t.setDate(m.getDate()+d);t.setHours(16,i);L.push({t:+t,a,g:1,s:s,l:a==='multmatch'?2:0,done:true});});
+  [[2,'expsort',230],[3,'expsort',410],[4,'expsort',380],[3,'graphgrab',45],[4,'partner',null]].forEach(([d,a,s],i)=>{const t=new Date(m);t.setDate(m.getDate()+d);t.setHours(16,i);L.push({t:+t,a,g:1,s:s,l:a==='graphgrab'?2:0,done:true});});
   return L;
 }
 function hash(s){let h=2166136261;for(const ch of s){h^=ch.charCodeAt(0);h=Math.imul(h,16777619);}return h>>>0;}

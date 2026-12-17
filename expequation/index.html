@@ -114,9 +114,15 @@ table.tb th{background:var(--bg);color:var(--muted);font-size:15px}
 .ans .lab{font-size:18px;color:var(--muted);font-weight:600}
 .ans input.wide{width:130px}
 .row{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;margin:8px 0}
-.graph .cA{stroke:var(--pa)} .graph .cB{stroke:var(--pb)} .graph .cAt{fill:var(--pa)} .graph .cBt{fill:var(--pb)}
-.graph .pt{fill:var(--pm);stroke:var(--panel);stroke-width:2}
-.graph .plbl{fill:var(--ink)}
+
+table.ft{border-collapse:collapse;font-variant-numeric:tabular-nums;font-size:19px;margin:6px 0 14px}
+table.ft th,table.ft td{border:2px solid var(--line);padding:4px 6px;text-align:center;min-width:64px}
+table.ft th{background:var(--bg);color:var(--muted);font-size:15px}
+table.ft td.given{font-weight:700;background:var(--l2s)}
+table.ft input{width:92px;padding:4px 4px;border:2px solid var(--line);border-radius:8px;background:var(--bg);font-size:18px;font-weight:600;text-align:center}
+table.ft input.ok{border-color:var(--good);background:var(--goods)} table.ft input.err{border-color:var(--bad);background:var(--bads)}
+.tbwrap{overflow-x:auto;max-width:100%}
+
 </style>
 </head>
 <body>
@@ -124,15 +130,15 @@ table.tb th{background:var(--bg);color:var(--muted);font-size:15px}
   <header>
     <a class="backlink" href="../">← All activities</a><a class="backlink" href="../progress/" style="margin-left:6px">📊 My progress</a>
     <h1>Write y = a · b<sup>x</sup></h1>
-    <p>Find the starting value <b>a</b> and the multiplier <b>b</b> from a table, a graph, or two points.</p>
+    <p>You get two points, up to 5 steps apart. Fill in the missing table values to find the multiplier and the starting value, then write the equation.</p>
   </header>
-<div class="levels" role="group" aria-label="Choose a level"><button class="lvl lv1" data-l="1"><span class="t">Level 1</span><span class="d">From a table that shows x = 0</span><span class="s" id="s1"></span></button><button class="lvl lv2" data-l="2"><span class="t">Level 2</span><span class="d">From two points next to each other (x and x + 1)</span><span class="s" id="s2"></span></button><button class="lvl lv3" data-l="3"><span class="t">Level 3</span><span class="d">From two points that are 2 or 3 apart</span><span class="s" id="s3"></span></button></div>  <main class="board" id="board">
+  <main class="board" id="board">
     <div class="board-top">
       <h2 id="lvlName">Level 1</h2>
       <div class="stats"><span>Correct <b id="stCorrect">0</b> of <b id="stTried">0</b></span><span class="streak">Streak <b id="stStreak">0</b> / 10</span></div>
     </div>
     <div id="prob" aria-live="polite"></div>
-    
+    <p class="note">Fill in every empty box in the table, then write the equation. Fractions are fine (like 1/2).</p>
     <div class="actions">
       <button class="btn main" id="checkBtn">Check answer</button>
       <button class="btn" id="hintBtn">Hint</button>
@@ -145,7 +151,7 @@ table.tb th{background:var(--bg);color:var(--muted);font-size:15px}
   <footer><span>Try for 10 in a row. A wrong answer, skipping, or showing the solution resets your streak. Press Enter to check, then Enter again for a new problem.</span><button id="resetBtn">Reset my scores</button></footer>
 </div>
 <script>
-const KEY='exp-equation-v1';
+const KEY='exp-equation-v2';const LVLNAME='Fill the table, then write y = a · bˣ';
 
 // ---- weekly progress log (read by ../progress/) ----
 const ACTKEY=(()=>{const p=location.pathname.split('/').filter(Boolean);if(p.length&&/\.html?$/.test(p[p.length-1]))p.pop();return p.pop()||'hub';})();
@@ -166,77 +172,55 @@ const near=(a,b,t)=>Math.abs(a-b)<=(t===undefined?1e-6:t);
 const bstr=b=>{const f={0.5:'0.5',0.25:'0.25'};return fmt(b);};
 const expEq=(a,b,v)=>`<i>y</i> = ${fmt(a)}(${fmt(b)})<sup><i>${v||'x'}</i></sup>`;
 
-// graph({xmax,ymax,ystep,fns:[{f,cls,label}],pts:[{x,y,lab,cls}]})
-function graph(o){
-  const W=420,H=320,L=44,Rm=14,T=14,B=34,xmax=o.xmax,ymax=o.ymax,ys=o.ystep,xs=o.xstep||1;
-  const X=x=>L+(W-L-Rm)*x/xmax,Y=y=>H-B-(H-T-B)*y/ymax;let s='';
-  for(let x=0;x<=xmax+1e-9;x+=xs)s+=`<line class="gl" x1="${X(x)}" y1="${Y(0)}" x2="${X(x)}" y2="${Y(ymax)}"/><text class="tk" x="${X(x)}" y="${Y(0)+16}">${fmt(x)}</text>`;
-  for(let y=0;y<=ymax+1e-9;y+=ys)s+=`<line class="gl" x1="${X(0)}" y1="${Y(y)}" x2="${X(xmax)}" y2="${Y(y)}"/><text class="tk" x="${X(0)-18}" y="${Y(y)}">${fmt(y)}</text>`;
-  s+=`<line class="ax" x1="${X(0)}" y1="${Y(0)}" x2="${X(xmax)}" y2="${Y(0)}"/><line class="ax" x1="${X(0)}" y1="${Y(0)}" x2="${X(0)}" y2="${Y(ymax)}"/>`;
-  s+=`<text class="tk" x="${X(xmax)-6}" y="${Y(0)-10}" font-style="italic">x</text><text class="tk" x="${X(0)+10}" y="${Y(ymax)+4}" font-style="italic">y</text>`;
-  (o.fns||[]).forEach(fn=>{let d='',pen=false;for(let i=0;i<=200;i++){const x=xmax*i/200,y=fn.f(x);if(y<0||y>ymax*1.02||!isFinite(y)){pen=false;continue;}d+=(pen?'L':'M')+X(x).toFixed(1)+','+Y(y).toFixed(1);pen=true;}
-    s+=`<path d="${d}" fill="none" class="${fn.cls}" stroke-width="3.2" stroke-linecap="round"/>`;
-    if(fn.label){const lx=fn.lx!==undefined?fn.lx:xmax*.92,ly=Math.min(fn.f(lx),ymax*.95);s+=`<text class="plbl ${fn.cls}t" x="${X(lx)}" y="${Y(ly)-14}" text-anchor="middle">${fn.label}</text>`;}});
-  (o.pts||[]).forEach(p=>{s+=`<circle cx="${X(p.x)}" cy="${Y(p.y)}" r="6" class="${p.cls||'pt'}"/>`;if(p.lab)s+=`<text class="plbl" x="${X(p.x)+(p.dx||10)}" y="${Y(p.y)-(p.dy||16)}" text-anchor="${p.anchor||'start'}">${p.lab}</text>`;});
-  return `<svg class="graph" viewBox="0 0 ${W} ${H}" role="img" aria-label="${o.aria||'Graph'}">${s}</svg>`;
-}
-
-// choose (a,b) so that every needed y is a whole number
-function nice(bs,xs){ // bs choices; xs = x values that must give integers
-  for(;;){const b=pick(bs);let a;
-    if(b===0.5){a=RI(1,6)*2**Math.max(...xs);}else if(b===1.5){a=RI(1,4)*2**Math.max(...xs);}else if(b===0.25){a=RI(1,3)*4**Math.max(...xs);}
-    else a=pick([1,2,3,4,5,6,8,10,12,15,20,25]);
-    const ys=xs.map(x=>a*b**x);if(ys.every(y=>Number.isInteger(y)&&y<=2000&&y>=1))return {a,b};}
-}
-function gen(lv){
-  if(lv===1){const xs=[0,1,2,3];const {a,b}=nice([2,3,4,0.5,1.5,5],xs);return {lv,a,b,xs};}
-  if(lv===2){const x1=RI(1,3),xs=[x1,x1+1];const {a,b}=nice([2,3,0.5,1.5,4],[0,...xs]);return {lv,a,b,xs};}
-  const x1=RI(1,2),k=pick([2,2,3]),xs=[x1,x1+k];const {a,b}=nice(k===3?[2,0.5]:[2,3,0.5,1.5],[0,...xs]);return {lv,a,b,xs,k};
+// candidate (a,b,x1,x2) with every table value a whole number
+const CANDS=[];
+(function(){
+  const bs=[[2,'2'],[3,'3'],[4,'4'],[5,'5'],[1.5,'1.5'],[0.5,'1/2'],[1/3,'1/3'],[0.25,'1/4']];
+  for(const [b,bt] of bs)for(let a=1;a<=4000;a++)for(let x1=1;x1<=3;x1++)for(let d=2;d<=5;d++){
+    const x2=x1+d,vals=[];let ok=true;for(let x=0;x<=x2;x++){const v=a*Math.pow(b,x);if(Math.abs(v-Math.round(v))>1e-9||v<1||v>60000){ok=false;break;}vals.push(Math.round(v));}
+    if(!ok)continue;
+    if(b>1&&a>40)continue; if(b===1.5&&(a>256||d>2))continue;
+    if(b<1&&vals[x2]>40)continue;
+    CANDS.push({a,b,bt,x1,x2,d,vals});}
+})();
+function gen(){
+  // spread the multipliers evenly, and favor 3-5 step gaps
+  const bset=[...new Set(CANDS.map(c=>c.b))],b=pick(bset),pool=CANDS.filter(c=>c.b===b&&(c.d>=3||Math.random()<.4));
+  const c=pick(pool.length?pool:CANDS.filter(c=>c.b===b));
+  return Object.assign({},c,{y1:c.vals[c.x1],y2:c.vals[c.x2],ratio:c.vals[c.x2]/c.vals[c.x1]});
 }
 function renderProblem(p){
-  let top='';
-  if(p.lv===1){top=`<p class="prompt">This table comes from an exponential function. Write its equation.</p>
-    <table class="tb"><tr><th><i>x</i></th>${p.xs.map(x=>`<td>${x}</td>`).join('')}</tr><tr><th><i>y</i></th>${p.xs.map(x=>`<td>${fmt(p.a*p.b**x)}</td>`).join('')}</tr></table>`;}
-  else{const [x1,x2]=p.xs,y1=p.a*p.b**x1,y2=p.a*p.b**x2,ymax=Math.max(y1,y2,p.a)*1.25;
-    const step=niceStep(ymax);const g=graph({xmax:Math.max(6,x2+1),ymax:Math.ceil(ymax/step)*step,ystep:step,fns:[{f:x=>p.a*p.b**x,cls:'cB'}],
-      pts:[{x:x1,y:y1,lab:`(${x1}, ${fmt(y1)})`},{x:x2,y:y2,lab:`(${x2}, ${fmt(y2)})`}],aria:`Exponential curve through (${x1}, ${y1}) and (${x2}, ${y2})`});
-    top=`<p class="prompt">An exponential function passes through <b>(${x1}, ${fmt(y1)})</b> and <b>(${x2}, ${fmt(y2)})</b>. Write its equation.</p><div class="prob nograph">${g}</div>`;}
-  return top+`<div class="ans"><span class="eqn"><i>y</i> = </span><input id="ia" class="small" inputmode="decimal" autocomplete="off" aria-label="a, the starting value"><span class="eqn">(</span><input id="ib" class="small" inputmode="decimal" autocomplete="off" aria-label="b, the multiplier"><span class="eqn">)<sup><i>x</i></sup></span></div>
-  <p class="note">First box: <b>a</b>, the starting value (the <i>y</i>-value when <i>x</i> = 0). Second box: <b>b</b>, the multiplier. Decimals or fractions are fine (0.5 or 1/2).</p>`;
+  let h=`<p class="prompt">An exponential function passes through the points <b>(${p.x1}, ${fmt(p.y1)})</b> and <b>(${p.x2}, ${fmt(p.y2)})</b>.</p>`;
+  h+=`<div class="tbwrap"><table class="ft"><tr><th><i>x</i></th>${p.vals.map((v,x)=>`<th>${x}</th>`).join('')}</tr><tr><th><i>y</i></th>`;
+  h+=p.vals.map((v,x)=>x===p.x1||x===p.x2?`<td class="given">${fmt(v)}</td>`:`<td><input id="c${x}" inputmode="decimal" autocomplete="off" aria-label="y when x is ${x}"></td>`).join('')+'</tr></table></div>';
+  h+=`<div class="row ans"><span class="lab">Equation:</span><span class="eqn"><i>y</i> = </span><input id="ia" class="wide" inputmode="decimal" autocomplete="off" aria-label="a"><span class="eqn">(</span><input id="ib" class="small" inputmode="decimal" autocomplete="off" aria-label="b"><span class="eqn">)<sup><i>x</i></sup></span></div>`;
+  return h;
 }
-function niceStep(m){return m<=12?1:m<=30?2:m<=60?5:m<=150?10:m<=300?25:m<=600?50:m<=1500?100:250;}
 function grade(p){
-  const A=val('ia'),B=val('ib');
-  if(A===null||B===null)return {empty:1};
-  if(isNaN(A)||isNaN(B))return {bad:'Type a number in each box, like 4 or 0.5 or 1/2.'};
-  const okA=near(A,p.a),okB=near(B,p.b);
-  if(okA&&okB)return {ok:1};
-  const ys=p.xs.map(x=>p.a*p.b**x);
-  if(!okB){
-    if(p.lv===1&&near(B,ys[1]-ys[0]))return {no:`${fmt(B)} is how much y goes <i>up</i>, but exponential functions <b>multiply</b>. Divide one y-value by the one before it.`};
-    if(p.lv>1&&near(B,(ys[1]-ys[0])/(p.xs[1]-p.xs[0])))return {no:'That’s the slope of a line. Exponential functions multiply, so divide the y-values instead of subtracting.'};
-    if(p.lv===3&&near(B,ys[1]/ys[0]))return {no:`${fmt(B)} is what y is multiplied by over ${p.k} steps. One step is the ${p.k===2?'square':'cube'} root: b<sup>${p.k}</sup> = ${fmt(B)}.`};
-    if(near(B,1/p.b))return {no:'Check which way you divided. Divide a later y-value by an earlier one.'};
-    return {no:p.lv===1?'Divide each y-value by the one before it. That number is the multiplier b.':'Divide the later y-value by the earlier one to find what y is multiplied by.'};
+  const ids=p.vals.map((v,x)=>x).filter(x=>x!==p.x1&&x!==p.x2);
+  const A=val('ia'),B=val('ib'),C=ids.map(x=>val('c'+x));
+  if(A===null||B===null||C.some(v=>v===null))return {empty:'Fill in every box in the table and both parts of the equation.'};
+  if([A,B,...C].some(isNaN))return {bad:'Type numbers only. Fractions like 1/3 are fine.'};
+  let wrong=0;ids.forEach((x,i)=>{const ok=near(C[i],p.vals[x],1e-6);$('c'+x).className=ok?'ok':'err';if(!ok)wrong++;});
+  const m=[];
+  if(!near(B,p.b,1e-4)){
+    if(near(B,p.ratio,1e-6))m.push(`${fmt(p.ratio)} is what you multiply by to get from x = ${p.x1} to x = ${p.x2}. That is ${p.d} steps, so b<sup>${p.d}</sup> = ${fmt(p.ratio)}.`);
+    else if(near(B,p.ratio/p.d,1e-6)||near(B,p.y2-p.y1,1e-6)||near(B,(p.y2-p.y1)/p.d,1e-6))m.push('Exponential functions multiply, not add. Divide the y-values to find the total multiplier, then think about how many steps it took.');
+    else m.push('Check b: what do you multiply by to go from one x to the next?');
   }
-  if(near(A,ys[0])&&p.xs[0]!==0)return {no:`b = ${fmt(p.b)} is right. But ${fmt(A)} is the y-value when x = ${p.xs[0]}, not when x = 0. Work backward by dividing by ${fmt(p.b)}.`};
-  return {no:`b = ${fmt(p.b)} is right. Now find a, the y-value when x = 0.`};
+  if(wrong)m.push(`${wrong} table value${wrong>1?'s are':' is'} off (red). Each step to the right multiplies by b; each step to the left divides by b.`);
+  if(!near(A,p.a,1e-6))m.push(near(A,p.y1,1e-6)?`a is the y-value when x = 0, not when x = ${p.x1}.`:'a is the y-value in the x = 0 column of your table.');
+  return m.length?{no:m.join(' ')}:{ok:1};
 }
-function hint(p){
-  if(p.lv===1)return 'a is the y-value when x = 0. For b, divide any y-value by the one right before it.';
-  if(p.lv===2)return `x goes up by 1, so b = (later y) ÷ (earlier y). Then work backward from x = ${p.xs[0]} to x = 0 by dividing by b.`;
-  return `From x = ${p.xs[0]} to x = ${p.xs[1]} is ${p.k} steps, so (later y) ÷ (earlier y) = b<sup>${p.k}</sup>. Take the ${p.k===2?'square':'cube'} root to find b.`;
-}
+function hint(p){return `Divide: ${fmt(p.y2)} ÷ ${fmt(p.y1)} = ${fmt(p.ratio)}. Going from x = ${p.x1} to x = ${p.x2} is ${p.d} steps, so b multiplied by itself ${p.d} times is ${fmt(p.ratio)}. What number works?`;}
 function steps(p){
-  const ys=p.xs.map(x=>p.a*p.b**x),L=[];
-  if(p.lv===1){L.push(`Starting value: when x = 0, y = ${fmt(p.a)}, so <b>a = ${fmt(p.a)}</b>.`);
-    L.push(`Multiplier: ${fmt(ys[1])} ÷ ${fmt(ys[0])} = ${fmt(p.b)} (check: ${fmt(ys[2])} ÷ ${fmt(ys[1])} = ${fmt(p.b)}), so <b>b = ${fmt(p.b)}</b>.`);}
-  else{const [x1,x2]=p.xs,k=x2-x1;
-    L.push(`${fmt(ys[1])} ÷ ${fmt(ys[0])} = ${fmt(ys[1]/ys[0])}${k>1?` = b<sup>${k}</sup>`:''}`);
-    if(k>1)L.push(`b = ${k===2?'√':'∛'}${fmt(ys[1]/ys[0])} = <b>${fmt(p.b)}</b>`);else L.push(`So <b>b = ${fmt(p.b)}</b>.`);
-    L.push(`Work back to x = 0: ${fmt(ys[0])} ÷ ${fmt(p.b)}<sup>${x1}</sup> = ${fmt(ys[0])} ÷ ${fmt(p.b**x1)} = <b>${fmt(p.a)}</b>, so a = ${fmt(p.a)}.`);}
-  L.push(`Equation: <b>${expEq(p.a,p.b)}</b>`);
-  return L;
+  const pw=Array(p.d).fill(p.bt.includes('/')?'('+p.bt+')':p.bt).join(' · ');
+  return [`From x = ${p.x1} to x = ${p.x2} is ${p.x2} − ${p.x1} = <b>${p.d} steps</b>.`,
+   `Total multiplier: ${fmt(p.y2)} ÷ ${fmt(p.y1)} = <b>${fmt(p.ratio)}</b>.`,
+   `b<sup>${p.d}</sup> = ${fmt(p.ratio)}, and ${pw} = ${fmt(p.ratio)}, so <b>b = ${p.bt}</b>.`,
+   `Fill the table: multiply by ${p.bt} going right, divide by ${p.bt} going left: ${p.vals.map(fmt).join(', ')}.`,
+   `The y-value at x = 0 is the starting value: <b>a = ${fmt(p.a)}</b>.`,
+   `Equation: <b><i>y</i> = ${fmt(p.a)}(${p.bt})<sup><i>x</i></sup></b>`];
 }
 
 let stats={1:{c:0,t:0,s:0},2:{c:0,t:0,s:0},3:{c:0,t:0,s:0}}, level=1;
@@ -253,7 +237,7 @@ function newProblem(){
   const f=$('prob').querySelector('input');if(f)f.focus({preventScroll:true});
 }
 function renderStats(){const s=stats[level];$('stCorrect').textContent=s.c;$('stTried').textContent=s.t;$('stStreak').textContent=s.s;
-  [1,2,3].forEach(l=>{const t=stats[l];$('s'+l).textContent=t.t?`${t.c} of ${t.t} correct`:'Not started';});}
+  [1,2,3].forEach(l=>{const t=stats[l],e=$('s'+l);if(e)e.textContent=t.t?`${t.c} of ${t.t} correct`:'Not started';});}
 function fb(k,h){const f=$('feedback');f.className='feedback show '+k;f.innerHTML=h;}
 function record(ok){phLog(ACTKEY,level,ok);const s=stats[level];s.t++;if(ok){s.c++;s.s++;}else s.s=0;save();renderStats();}
 function showSteps(){$('steps').className='steps show';$('steps').innerHTML=`<h3>Worked solution</h3><ol>${steps(prob).map(x=>`<li>${x}</li>`).join('')}</ol>`;}
@@ -268,7 +252,7 @@ function check(){
   if(r.ok){
     done=true;stats[level].pending=false;if(first)record(true);else save();
     fb('good',`<h3>${first?'Correct!':'Correct, nice fix!'}</h3>${r.msg?`<p>${r.msg}</p>`:''}<p>Press Enter or click <b>New problem</b> for another.</p>`);
-    if(first&&stats[level].s===10)fb('good',`<h3>10 in a row on Level ${level}!</h3><p>Nice work. Try the next level.</p>`);
+    if(first&&stats[level].s===10)fb('good',`<h3>10 in a row${MAXL>1?' on Level '+level:''}!</h3><p>Nice work.${level<MAXL?' Try the next level.':''}</p>`);
     showSteps();$('checkBtn').textContent='Next problem';$('hintBtn').disabled=true;
     const b=$('board');b.classList.remove('win');void b.offsetWidth;b.classList.add('win');return;
   }
@@ -280,14 +264,15 @@ function setLevel(l){
   if(prob)abandon();level=l;save();
   document.body.style.setProperty('--lc',`var(--l${l})`);$('board').style.setProperty('--lc',`var(--l${l})`);
   document.querySelectorAll('.lvl').forEach(x=>x.setAttribute('aria-pressed',String(+x.dataset.l===l)));
-  $('lvlName').textContent='Level '+l;renderStats();newProblem();
+  $('lvlName').textContent=(typeof LVLNAME!=='undefined')?LVLNAME:'Level '+l;renderStats();newProblem();
 }
 document.querySelectorAll('.lvl').forEach(b=>b.onclick=()=>setLevel(+b.dataset.l));
 $('checkBtn').onclick=check;$('hintBtn').onclick=()=>fb('info',`<h3>Hint</h3><p>${hint(prob)}</p>`);
 $('showBtn').onclick=()=>{if(!done&&!revealed){revealed=true;if(stats[level].s>0){stats[level].s=0;save();renderStats();}}showSteps();};
 $('newBtn').onclick=()=>{if(!done&&stats[level].s>0&&!confirm('Skipping this problem resets your streak. Skip anyway?'))return;abandon();renderStats();newProblem();};
 document.addEventListener('keydown',e=>{if(e.key==='Enter'&&done&&!e.target.closest('button')){e.preventDefault();newProblem();}});
-$('resetBtn').onclick=()=>{if(confirm('Reset your scores for all three levels?')){stats={1:{c:0,t:0,s:0},2:{c:0,t:0,s:0},3:{c:0,t:0,s:0}};save();renderStats();}};
+$('resetBtn').onclick=()=>{if(confirm('Reset your scores?')){stats={1:{c:0,t:0,s:0},2:{c:0,t:0,s:0},3:{c:0,t:0,s:0}};save();renderStats();}};
+const MAXL=document.querySelectorAll('.lvl').length||1;if(level>MAXL)level=1;
 setLevel(level);
 
 </script>

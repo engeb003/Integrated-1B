@@ -124,7 +124,7 @@ table.tb th{background:var(--bg);color:var(--muted);font-size:15px}
     <h1>Exponential Word Problems</h1>
     <p>Write the equation y = a · b<sup>x</sup> for the situation, then use it to answer the question. A calculator is fine.</p>
   </header>
-<div class="levels" role="group" aria-label="Choose a level"><button class="lvl lv1" data-l="1"><span class="t">Level 1</span><span class="d">Doubling, tripling, and halving</span><span class="s" id="s1"></span></button><button class="lvl lv2" data-l="2"><span class="t">Level 2</span><span class="d">Percent growth and decay (interest, value, population)</span><span class="s" id="s2"></span></button><button class="lvl lv3" data-l="3"><span class="t">Level 3</span><span class="d">Doubling time and half-life: count the periods first</span><span class="s" id="s3"></span></button></div>  <main class="board" id="board">
+<div class="levels" role="group" aria-label="Choose a level"><button class="lvl lv1" data-l="1"><span class="t">Level 1</span><span class="d">Doubling, tripling, and halving</span><span class="s" id="s1"></span></button><button class="lvl lv2" data-l="2"><span class="t">Level 2</span><span class="d">Percent growth and decay (interest, value, population)</span><span class="s" id="s2"></span></button></div>  <main class="board" id="board">
     <div class="board-top">
       <h2 id="lvlName">Level 1</h2>
       <div class="stats"><span>Correct <b id="stCorrect">0</b> of <b id="stTried">0</b></span><span class="streak">Streak <b id="stStreak">0</b> / 10</span></div>
@@ -260,7 +260,7 @@ function newProblem(){
   const f=$('prob').querySelector('input');if(f)f.focus({preventScroll:true});
 }
 function renderStats(){const s=stats[level];$('stCorrect').textContent=s.c;$('stTried').textContent=s.t;$('stStreak').textContent=s.s;
-  [1,2,3].forEach(l=>{const t=stats[l];$('s'+l).textContent=t.t?`${t.c} of ${t.t} correct`:'Not started';});}
+  [1,2,3].forEach(l=>{const t=stats[l],e=$('s'+l);if(e)e.textContent=t.t?`${t.c} of ${t.t} correct`:'Not started';});}
 function fb(k,h){const f=$('feedback');f.className='feedback show '+k;f.innerHTML=h;}
 function record(ok){phLog(ACTKEY,level,ok);const s=stats[level];s.t++;if(ok){s.c++;s.s++;}else s.s=0;save();renderStats();}
 function showSteps(){$('steps').className='steps show';$('steps').innerHTML=`<h3>Worked solution</h3><ol>${steps(prob).map(x=>`<li>${x}</li>`).join('')}</ol>`;}
@@ -275,7 +275,7 @@ function check(){
   if(r.ok){
     done=true;stats[level].pending=false;if(first)record(true);else save();
     fb('good',`<h3>${first?'Correct!':'Correct, nice fix!'}</h3>${r.msg?`<p>${r.msg}</p>`:''}<p>Press Enter or click <b>New problem</b> for another.</p>`);
-    if(first&&stats[level].s===10)fb('good',`<h3>10 in a row on Level ${level}!</h3><p>Nice work. Try the next level.</p>`);
+    if(first&&stats[level].s===10)fb('good',`<h3>10 in a row${MAXL>1?' on Level '+level:''}!</h3><p>Nice work.${level<MAXL?' Try the next level.':''}</p>`);
     showSteps();$('checkBtn').textContent='Next problem';$('hintBtn').disabled=true;
     const b=$('board');b.classList.remove('win');void b.offsetWidth;b.classList.add('win');return;
   }
@@ -287,14 +287,15 @@ function setLevel(l){
   if(prob)abandon();level=l;save();
   document.body.style.setProperty('--lc',`var(--l${l})`);$('board').style.setProperty('--lc',`var(--l${l})`);
   document.querySelectorAll('.lvl').forEach(x=>x.setAttribute('aria-pressed',String(+x.dataset.l===l)));
-  $('lvlName').textContent='Level '+l;renderStats();newProblem();
+  $('lvlName').textContent=(typeof LVLNAME!=='undefined')?LVLNAME:'Level '+l;renderStats();newProblem();
 }
 document.querySelectorAll('.lvl').forEach(b=>b.onclick=()=>setLevel(+b.dataset.l));
 $('checkBtn').onclick=check;$('hintBtn').onclick=()=>fb('info',`<h3>Hint</h3><p>${hint(prob)}</p>`);
 $('showBtn').onclick=()=>{if(!done&&!revealed){revealed=true;if(stats[level].s>0){stats[level].s=0;save();renderStats();}}showSteps();};
 $('newBtn').onclick=()=>{if(!done&&stats[level].s>0&&!confirm('Skipping this problem resets your streak. Skip anyway?'))return;abandon();renderStats();newProblem();};
 document.addEventListener('keydown',e=>{if(e.key==='Enter'&&done&&!e.target.closest('button')){e.preventDefault();newProblem();}});
-$('resetBtn').onclick=()=>{if(confirm('Reset your scores for all three levels?')){stats={1:{c:0,t:0,s:0},2:{c:0,t:0,s:0},3:{c:0,t:0,s:0}};save();renderStats();}};
+$('resetBtn').onclick=()=>{if(confirm('Reset your scores?')){stats={1:{c:0,t:0,s:0},2:{c:0,t:0,s:0},3:{c:0,t:0,s:0}};save();renderStats();}};
+const MAXL=document.querySelectorAll('.lvl').length||1;if(level>MAXL)level=1;
 setLevel(level);
 
 </script>

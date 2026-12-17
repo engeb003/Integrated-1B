@@ -114,9 +114,7 @@ table.tb th{background:var(--bg);color:var(--muted);font-size:15px}
 .ans .lab{font-size:18px;color:var(--muted);font-weight:600}
 .ans input.wide{width:130px}
 .row{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;margin:8px 0}
-.graph .cA{stroke:var(--pa)} .graph .cB{stroke:var(--pb)} .graph .cAt{fill:var(--pa)} .graph .cBt{fill:var(--pb)}
-.graph .pt{fill:var(--pm);stroke:var(--panel);stroke-width:2}
-.graph .plbl{fill:var(--ink)}
+
 </style>
 </head>
 <body>
@@ -124,15 +122,15 @@ table.tb th{background:var(--bg);color:var(--muted);font-size:15px}
   <header>
     <a class="backlink" href="../">← All activities</a><a class="backlink" href="../progress/" style="margin-left:6px">📊 My progress</a>
     <h1>When Are They Equal?</h1>
-    <p>Compare an exponential function with another function. Find where they meet or when the exponential one pulls ahead.</p>
+    <p>Find when two exponential functions have the same value by rewriting them with the same base. No graphs: just the equations.</p>
   </header>
-<div class="levels" role="group" aria-label="Choose a level"><button class="lvl lv1" data-l="1"><span class="t">Level 1</span><span class="d">Read where two graphs meet</span><span class="s" id="s1"></span></button><button class="lvl lv2" data-l="2"><span class="t">Level 2</span><span class="d">Use tables to find when one passes the other</span><span class="s" id="s2"></span></button><button class="lvl lv3" data-l="3"><span class="t">Level 3</span><span class="d">Word problems: when does the exponential win?</span><span class="s" id="s3"></span></button></div>  <main class="board" id="board">
+  <main class="board" id="board">
     <div class="board-top">
       <h2 id="lvlName">Level 1</h2>
       <div class="stats"><span>Correct <b id="stCorrect">0</b> of <b id="stTried">0</b></span><span class="streak">Streak <b id="stStreak">0</b> / 10</span></div>
     </div>
     <div id="prob" aria-live="polite"></div>
-    
+    <p class="note">No graph needed: rewrite both sides with the same base, set the exponents equal, and solve.</p>
     <div class="actions">
       <button class="btn main" id="checkBtn">Check answer</button>
       <button class="btn" id="hintBtn">Hint</button>
@@ -145,7 +143,7 @@ table.tb th{background:var(--bg);color:var(--muted);font-size:15px}
   <footer><span>Try for 10 in a row. A wrong answer, skipping, or showing the solution resets your streak. Press Enter to check, then Enter again for a new problem.</span><button id="resetBtn">Reset my scores</button></footer>
 </div>
 <script>
-const KEY='exp-equal-v1';
+const KEY='exp-equal-v2';const LVLNAME='Two exponential functions';
 
 // ---- weekly progress log (read by ../progress/) ----
 const ACTKEY=(()=>{const p=location.pathname.split('/').filter(Boolean);if(p.length&&/\.html?$/.test(p[p.length-1]))p.pop();return p.pop()||'hub';})();
@@ -166,104 +164,56 @@ const near=(a,b,t)=>Math.abs(a-b)<=(t===undefined?1e-6:t);
 const bstr=b=>{const f={0.5:'0.5',0.25:'0.25'};return fmt(b);};
 const expEq=(a,b,v)=>`<i>y</i> = ${fmt(a)}(${fmt(b)})<sup><i>${v||'x'}</i></sup>`;
 
-// graph({xmax,ymax,ystep,fns:[{f,cls,label}],pts:[{x,y,lab,cls}]})
-function graph(o){
-  const W=420,H=320,L=44,Rm=14,T=14,B=34,xmax=o.xmax,ymax=o.ymax,ys=o.ystep,xs=o.xstep||1;
-  const X=x=>L+(W-L-Rm)*x/xmax,Y=y=>H-B-(H-T-B)*y/ymax;let s='';
-  for(let x=0;x<=xmax+1e-9;x+=xs)s+=`<line class="gl" x1="${X(x)}" y1="${Y(0)}" x2="${X(x)}" y2="${Y(ymax)}"/><text class="tk" x="${X(x)}" y="${Y(0)+16}">${fmt(x)}</text>`;
-  for(let y=0;y<=ymax+1e-9;y+=ys)s+=`<line class="gl" x1="${X(0)}" y1="${Y(y)}" x2="${X(xmax)}" y2="${Y(y)}"/><text class="tk" x="${X(0)-18}" y="${Y(y)}">${fmt(y)}</text>`;
-  s+=`<line class="ax" x1="${X(0)}" y1="${Y(0)}" x2="${X(xmax)}" y2="${Y(0)}"/><line class="ax" x1="${X(0)}" y1="${Y(0)}" x2="${X(0)}" y2="${Y(ymax)}"/>`;
-  s+=`<text class="tk" x="${X(xmax)-6}" y="${Y(0)-10}" font-style="italic">x</text><text class="tk" x="${X(0)+10}" y="${Y(ymax)+4}" font-style="italic">y</text>`;
-  (o.fns||[]).forEach(fn=>{let d='',pen=false;for(let i=0;i<=200;i++){const x=xmax*i/200,y=fn.f(x);if(y<0||y>ymax*1.02||!isFinite(y)){pen=false;continue;}d+=(pen?'L':'M')+X(x).toFixed(1)+','+Y(y).toFixed(1);pen=true;}
-    s+=`<path d="${d}" fill="none" class="${fn.cls}" stroke-width="3.2" stroke-linecap="round"/>`;
-    if(fn.label){const lx=fn.lx!==undefined?fn.lx:xmax*.92,ly=Math.min(fn.f(lx),ymax*.95);s+=`<text class="plbl ${fn.cls}t" x="${X(lx)}" y="${Y(ly)-14}" text-anchor="middle">${fn.label}</text>`;}});
-  (o.pts||[]).forEach(p=>{s+=`<circle cx="${X(p.x)}" cy="${Y(p.y)}" r="6" class="${p.cls||'pt'}"/>`;if(p.lab)s+=`<text class="plbl" x="${X(p.x)+(p.dx||10)}" y="${Y(p.y)-(p.dy||16)}" text-anchor="${p.anchor||'start'}">${p.lab}</text>`;});
-  return `<svg class="graph" viewBox="0 0 ${W} ${H}" role="img" aria-label="${o.aria||'Graph'}">${s}</svg>`;
-}
-
-function niceStep(m){return m<=12?1:m<=24?2:m<=60?5:m<=120?10:m<=250?25:50;}
-const lin=(m,c)=>`<i>y</i> = ${m===1?'':fmt(m)}<i>x</i>${c?` + ${fmt(c)}`:''}`;
-function gen(lv){
-  if(lv===1){
-    for(;;){
-      if(Math.random()<.6){ // exponential growth vs linear
-        const a=pick([1,2,3,4,5]),b=pick([2,3]),x0=pick([2,3,4]),y0=a*b**x0;if(y0>80||y0<8)continue;
-        const cs=[];for(let c=a+1;c<y0;c++){if((y0-c)%x0===0&&(y0-c)/x0>=1)cs.push(c);}if(!cs.length)continue;const c=pick(cs),m=(y0-c)/x0;
-        const step=niceStep(y0*1.6);if(y0%step||c%step&&step>2)continue;
-        return {lv,kind:'el',A:{a,b},B:{m,c},x0,y0,step,ymax:Math.ceil(y0*1.6/step)*step};
-      }else{ // exponential decay vs linear growth
-        const x0=pick([1,2,3]),k=pick([1,2,3,4,5]),a=k*2**(x0+2),y0=a/2**x0;if(a>100)continue;
-        const cs=[];for(let c=0;c<y0;c++){if((y0-c)%x0===0&&(y0-c)/x0>=1)cs.push(c);}if(!cs.length)continue;const c=pick(cs),m=(y0-c)/x0;
-        const step=niceStep(a*1.1);if(y0%step)continue;
-        return {lv,kind:'dl',A:{a,b:0.5},B:{m,c},x0,y0,step,ymax:Math.ceil(a*1.1/step)*step};
-      }
-    }
-  }
-  if(lv===2){
-    for(;;){
-      const a=pick([1,2,3,4,5]),b=2,c=pick([10,12,15,20,25,30,40]),m=pick([2,3,4,5,6,8,10]);
-      const A=x=>c+m*x,B=x=>a*b**x;let k=-1;for(let x=0;x<=8;x++){if(B(x)>A(x)){k=x;break;}}
-      if(k<3||k>7)continue;if(B(k-1)===A(k-1))continue;
-      return {lv,a,b,c,m,k,A,B};
-    }
-  }
+const SUP={'-':'⁻','0':'⁰','1':'¹','2':'²','3':'³','4':'⁴','5':'⁵','6':'⁶','7':'⁷','8':'⁸','9':'⁹'};
+function bText(c,p){if(p>0)return String(c**p);const d=c**(-p);return pick([`1/${d}`,...(d===2?['0.5']:d===4?['0.25']:[])]);}
+function mk(c,m,p){const bt=bText(c,p);return {c,m,p,A:c**m,bt,b:c**p};}
+function fHTML(f){const bp=f.bt.includes('/')||f.bt.includes('.')||f.A!==1?`(${f.bt})`:f.bt;return `${f.A===1?'':fmt(f.A)}${bp}<sup><i>x</i></sup>`;}
+const PH={2:'doubles',3:'triples',4:'is multiplied by 4',8:'is multiplied by 8',9:'is multiplied by 9',0.5:'is cut in half',0.25:'drops to one-fourth of what it was'};
+PH[1/3]='drops to one-third of what it was';
+function gen(){
   for(;;){
-    const t=pick(['money','town','plant']);let s,d,p,r,unitA,unitB,txt,q,fmtv=v=>fmt(Math.round(v));
-    if(t==='money'){const n1=pick(['Jordan','Maya','Luis']),n2=pick(['Ava','Kai','Sofia']);s=pick([1000,1500,2000,2500]);d=pick([100,150,200,250]);p=pick([200,300,400,500,600]);r=pick([8,10,12,15]);
-      txt=`${n1} has $${s.toLocaleString()} in a safe and adds $${d} every year. ${n2} puts $${p} in an account that grows ${r}% every year.`;q=`After how many whole years will ${n2} have more money than ${n1}?`;}
-    if(t==='town'){s=pick([5000,6000,8000]);d=pick([150,200,250,300]);p=pick([1500,2000,2500]);r=pick([6,7,8,9,10]);
-      txt=`Town A has ${s.toLocaleString()} people and gains ${d} people every year. Town B has ${p.toLocaleString()} people and grows ${r}% every year.`;q='After how many whole years will Town B have more people than Town A?';}
-    if(t==='plant'){s=pick([20,24,30]);d=pick([2,3]);p=pick([2,3,4]);r=pick([20,25,30]);
-      txt=`Plant A is ${s} cm tall and grows ${d} cm every week. Plant B is ${p} cm tall and grows ${r}% every week.`;q='After how many whole weeks will Plant B be taller than Plant A?';}
-    const A=x=>s+d*x,B=x=>p*(1+r/100)**x;let k=-1;for(let x=0;x<=40;x++){if(B(x)>A(x)){k=x;break;}}
-    if(k<4||k>20)continue;if(Math.abs(B(k)-A(k))/A(k)<0.01||Math.abs(B(k-1)-A(k-1))/A(k-1)<0.01)continue;
-    return {lv,t,s,d,p,r,A,B,k,txt,q,unit:t==='plant'?'weeks':'years'};
+    const c=pick([2,2,3]),ms=c===2?[0,1,2,3,4,5,6]:[0,1,2,3,4],ps=c===2?[1,2,3,-1,-2]:[1,2,-1];
+    const m1=pick(ms),m2=pick(ms),p1=pick(ps),p2=pick(ps);if(p1===p2)continue;
+    const x=(m2-m1)/(p1-p2);if(!Number.isInteger(x)||x<1||x>6||(x===1&&Math.random()<.7))continue;
+    const e=m1+p1*x;if(e<0||e>(c===2?14:8))continue;
+    const f1=mk(c,m1,p1),f2=mk(c,m2,p2);
+    if(fHTML(f1)===fHTML(f2))continue;
+    const story=Math.random()<.45&&(PH[f1.b]&&PH[f2.b]);
+    return {c,f1,f2,x,y:c**e,e,story,both:f1.b>1&&f2.b>1,ctx:f1.b>1&&f2.b>1?pick(['bact','views']):'bact'};
   }
 }
 function renderProblem(p){
-  if(p.lv===1){
-    const fa=x=>p.A.a*p.A.b**x,fb=x=>p.B.c+p.B.m*x;
-    const g=graph({xmax:6,ymax:p.ymax,ystep:p.step,fns:[{f:fa,cls:'cA',label:'A'},{f:fb,cls:'cB',label:'B',lx:5.6}],aria:'Graphs of functions A and B'});
-    return `<p class="prompt">Where do the graphs of A and B meet?</p>
-    <div class="prob"><div>${g}</div><div><p class="eqn" style="color:var(--pa)">A: ${expEq(p.A.a,p.A.b)}</p><p class="eqn" style="color:var(--pb)">B: ${lin(p.B.m,p.B.c)}</p>
-    <div class="ans"><span class="eqn">( </span><input id="ix" class="small" inputmode="decimal" autocomplete="off" aria-label="x"><span class="eqn"> , </span><input id="iy" class="small" inputmode="decimal" autocomplete="off" aria-label="y"><span class="eqn"> )</span></div>
-    <p class="note">Read the point from the graph, then check it in both equations.</p></div></div>`;
-  }
-  if(p.lv===2){
-    const xs=[0,1,2,3,4,5,6,7];
-    return `<p class="prompt">A grows linearly and B grows exponentially. In what year <i>x</i> is B greater than A for the first time?</p>
-    <p class="eqn"><span style="color:var(--pa)">A: ${lin(p.m,p.c)}</span> &nbsp;&nbsp; <span style="color:var(--pb)">B: ${expEq(p.a,p.b)}</span></p>
-    <table class="tb"><tr><th><i>x</i></th>${xs.map(x=>`<td>${x}</td>`).join('')}</tr><tr><th style="color:var(--pa)">A</th>${xs.map(x=>`<td>${x<3?fmt(p.A(x)):''}</td>`).join('')}</tr><tr><th style="color:var(--pb)">B</th>${xs.map(x=>`<td>${x<3?fmt(p.B(x)):''}</td>`).join('')}</tr></table>
-    <p class="note">Finish the table on paper (or with a calculator), then answer.</p>
-    <div class="ans"><span class="lab">x =</span><input id="ik" class="small" inputmode="numeric" autocomplete="off" aria-label="first x where B is greater"></div>`;
-  }
-  return `<p class="story">${p.txt}</p><p class="prompt">${p.q}</p>
-    <div class="ans"><input id="ik" class="small" inputmode="numeric" autocomplete="off" aria-label="number of ${p.unit}"><span class="lab">${p.unit}</span></div>
-    <p class="note">Write an equation for each, then make a table with your calculator.</p>`;
+  let h;
+  if(p.story){
+    if(p.ctx==='views')h=`<p class="story">Two school announcement videos are posted on the same day. Video A has <b>${fmt(p.f1.A)}</b> view${p.f1.A>1?'s':''}, and its views ${PH[p.f1.b]} every day. Video B has <b>${fmt(p.f2.A)}</b> view${p.f2.A>1?'s':''}, and its views ${PH[p.f2.b]} every day.</p><p class="prompt">After how many days do the videos have the same number of views? How many views is that?</p>`;
+    else h=`<p class="story">In a science lab, Sample A has <b>${fmt(p.f1.A)}</b> bacteri${p.f1.A>1?'a':'um'}, and the number ${PH[p.f1.b]} every hour. Sample B has <b>${fmt(p.f2.A)}</b> bacteri${p.f2.A>1?'a':'um'}, and the number ${PH[p.f2.b]} every hour.</p><p class="prompt">After how many hours do the samples have the same number of bacteria? How many is that?</p>`;
+    h+=`<p class="note">Write an equation for each sample first: y = a · b<sup>x</sup>.</p>`;
+  } else h=`<p class="prompt">When are these two functions equal?</p><p class="eqn" style="margin:6px 0 4px"><i>y</i> = ${fHTML(p.f1)} &nbsp;&nbsp;and&nbsp;&nbsp; <i>y</i> = ${fHTML(p.f2)}</p>`;
+  h+=`<div class="row ans"><span class="lab">${p.story?(p.ctx==='views'?'Days':'Hours'):'<i>x</i> ='}</span><input id="ix" class="small" inputmode="decimal" autocomplete="off" aria-label="x"><span class="lab" style="margin-left:14px">${p.story?(p.ctx==='views'?'Views':'Bacteria'):'<i>y</i> ='}</span><input id="iy" class="wide" inputmode="decimal" autocomplete="off" aria-label="y"></div>`;
+  return h;
 }
 function grade(p){
-  if(p.lv===1){const X=val('ix'),Y=val('iy');if(X===null||Y===null)return {empty:1};if(isNaN(X)||isNaN(Y))return {bad:'Type a number in each box.'};
-    if(near(X,p.x0)&&near(Y,p.y0))return {ok:1};
-    if(near(X,p.y0)&&near(Y,p.x0))return {no:'Check the order: x first, then y.'};
-    if(near(X,0))return {no:'That’s where a graph crosses the y-axis. Look for where the two graphs cross each other.'};
-    return {no:'Find where the two graphs cross. Then check: does that point make both equations true?'};}
-  const K=val('ik');if(K===null)return {empty:1};if(isNaN(K)||!Number.isInteger(K))return {bad:'Type a whole number.'};
-  if(K===p.k)return {ok:1};
-  if(K===p.k-1)return {no:`At x = ${K}, B is still ${p.B(K)<p.A(K)?'smaller':'not bigger'}. Check the next ${p.lv===3?p.unit.slice(0,-1):'year'}.`};
-  if(K<p.k)return {no:`At x = ${K}, B is still smaller than A. Keep going.`};
-  return {no:`B already passed A before x = ${K}. Look for the first ${p.lv===3?p.unit.slice(0,-1):'year'} where B is bigger.`};
+  const X=val('ix'),Y=val('iy');if(X===null||Y===null)return {empty:1};if(isNaN(X)||isNaN(Y))return {bad:'Type numbers only.'};
+  const f1=x=>p.f1.A*p.f1.b**x,f2=x=>p.f2.A*p.f2.b**x,m=[];
+  if(!near(X,p.x,1e-9)){
+    if(Number.isInteger(X)&&X>=0&&X<=20){m.push(`Check x = ${fmt(X)}: the first function gives ${fmt(f1(X))} and the second gives ${fmt(f2(X))}. They are not equal.`);}
+    else m.push('Rewrite both sides with the same base, then set the exponents equal.');
+  }
+  if(!near(Y,p.y,1e-6))m.push(near(X,p.x)?`Substitute x = ${p.x} into either function to get y.`:'Once you find x, substitute it into either function to find y.');
+  return m.length?{no:m.join(' ')}:{ok:1};
 }
-function hint(p){
-  if(p.lv===1)return 'Find where the curve and the line cross, then substitute that x into both equations to check the y-value.';
-  if(p.lv===2)return 'Keep filling in the table: A adds the same amount each time, and B doubles. Stop at the first x where B’s number is bigger.';
-  return `Write both: A = ${fmt(p.s)} + ${fmt(p.d)}x and B = ${fmt(p.p)}(${fmt(1+p.r/100)})<sup>x</sup>. Make a table for x = 1, 2, 3, … and stop when B is bigger.`;
-}
+const pw=(c,e)=>`${c}<sup>${e}</sup>`;
+function ex(m,p){const px=p===1?'x':p===-1?'−x':(p<0?MN:'')+Math.abs(p)+'x';return m===0?px:`${m} ${p<0?MN:'+'} ${Math.abs(p)===1?'x':Math.abs(p)+'x'}`;}
+function rw(f){const c=f.c;const a=f.A===1?'':`${pw(c,f.m)} · `;const b=f.p>0?`(${pw(c,f.p)})<sup>x</sup>`:`(${pw(c,f.p<0?MN+Math.abs(f.p):f.p)})<sup>x</sup>`;return `${fHTML(f)} = ${a}${b} = ${c}<sup>${ex(f.m,f.p)}</sup>`;}
+function hint(p){return `Every number here is a power of ${p.c}. Write ${p.f1.A!==1?fmt(p.f1.A)+' and ':''}${p.f1.bt} as powers of ${p.c}${p.f1.b<1||p.f2.b<1?` (a fraction like 1/${p.c} is ${p.c}<sup>−1</sup>)`:''}, do the same for the other function, then set the exponents equal.`;}
 function steps(p){
-  if(p.lv===1){const L=[`The graphs cross at <b>(${p.x0}, ${fmt(p.y0)})</b>.`,
-    `Check A: ${fmt(p.A.a)}(${fmt(p.A.b)})<sup>${p.x0}</sup> = ${fmt(p.y0)} ✓`,`Check B: ${fmt(p.B.m)}(${p.x0}) + ${fmt(p.B.c)} = ${fmt(p.y0)} ✓`];return L;}
-  const rows=[];for(let x=Math.max(0,p.k-3);x<=p.k;x++)rows.push(`x = ${x}: A = ${fmt(Math.round(p.A(x)*100)/100)}, B = ${fmt(Math.round(p.B(x)*100)/100)}${p.B(x)>p.A(x)?' ← B is bigger':''}`);
-  const L=[];if(p.lv===3)L.push(`A = ${fmt(p.s)} + ${fmt(p.d)}x and B = ${fmt(p.p)}(${fmt(1+p.r/100)})<sup>x</sup>`);
-  return L.concat(rows,[`B first passes A at <b>x = ${p.k}</b>.`]);
+  const L=[];
+  if(p.story)L.push(`Equations: <i>y</i> = ${fHTML(p.f1)} and <i>y</i> = ${fHTML(p.f2)}.`);
+  L.push(`Rewrite with base ${p.c}: ${rw(p.f1)}.`);
+  L.push(`Rewrite with base ${p.c}: ${rw(p.f2)}.`);
+  L.push(`Set the exponents equal: ${ex(p.f1.m,p.f1.p)} = ${ex(p.f2.m,p.f2.p)}, so <b>x = ${p.x}</b>.`);
+  L.push(`y = ${p.c}<sup>${p.e}</sup> = <b>${fmt(p.y)}</b>. Check: ${fHTML(p.f1).replace(/<i>x<\/i>/,p.x)} = ${fmt(p.y)} and ${fHTML(p.f2).replace(/<i>x<\/i>/,p.x)} = ${fmt(p.y)}.`);
+  return L;
 }
 
 let stats={1:{c:0,t:0,s:0},2:{c:0,t:0,s:0},3:{c:0,t:0,s:0}}, level=1;
@@ -280,7 +230,7 @@ function newProblem(){
   const f=$('prob').querySelector('input');if(f)f.focus({preventScroll:true});
 }
 function renderStats(){const s=stats[level];$('stCorrect').textContent=s.c;$('stTried').textContent=s.t;$('stStreak').textContent=s.s;
-  [1,2,3].forEach(l=>{const t=stats[l];$('s'+l).textContent=t.t?`${t.c} of ${t.t} correct`:'Not started';});}
+  [1,2,3].forEach(l=>{const t=stats[l],e=$('s'+l);if(e)e.textContent=t.t?`${t.c} of ${t.t} correct`:'Not started';});}
 function fb(k,h){const f=$('feedback');f.className='feedback show '+k;f.innerHTML=h;}
 function record(ok){phLog(ACTKEY,level,ok);const s=stats[level];s.t++;if(ok){s.c++;s.s++;}else s.s=0;save();renderStats();}
 function showSteps(){$('steps').className='steps show';$('steps').innerHTML=`<h3>Worked solution</h3><ol>${steps(prob).map(x=>`<li>${x}</li>`).join('')}</ol>`;}
@@ -295,7 +245,7 @@ function check(){
   if(r.ok){
     done=true;stats[level].pending=false;if(first)record(true);else save();
     fb('good',`<h3>${first?'Correct!':'Correct, nice fix!'}</h3>${r.msg?`<p>${r.msg}</p>`:''}<p>Press Enter or click <b>New problem</b> for another.</p>`);
-    if(first&&stats[level].s===10)fb('good',`<h3>10 in a row on Level ${level}!</h3><p>Nice work. Try the next level.</p>`);
+    if(first&&stats[level].s===10)fb('good',`<h3>10 in a row${MAXL>1?' on Level '+level:''}!</h3><p>Nice work.${level<MAXL?' Try the next level.':''}</p>`);
     showSteps();$('checkBtn').textContent='Next problem';$('hintBtn').disabled=true;
     const b=$('board');b.classList.remove('win');void b.offsetWidth;b.classList.add('win');return;
   }
@@ -307,14 +257,15 @@ function setLevel(l){
   if(prob)abandon();level=l;save();
   document.body.style.setProperty('--lc',`var(--l${l})`);$('board').style.setProperty('--lc',`var(--l${l})`);
   document.querySelectorAll('.lvl').forEach(x=>x.setAttribute('aria-pressed',String(+x.dataset.l===l)));
-  $('lvlName').textContent='Level '+l;renderStats();newProblem();
+  $('lvlName').textContent=(typeof LVLNAME!=='undefined')?LVLNAME:'Level '+l;renderStats();newProblem();
 }
 document.querySelectorAll('.lvl').forEach(b=>b.onclick=()=>setLevel(+b.dataset.l));
 $('checkBtn').onclick=check;$('hintBtn').onclick=()=>fb('info',`<h3>Hint</h3><p>${hint(prob)}</p>`);
 $('showBtn').onclick=()=>{if(!done&&!revealed){revealed=true;if(stats[level].s>0){stats[level].s=0;save();renderStats();}}showSteps();};
 $('newBtn').onclick=()=>{if(!done&&stats[level].s>0&&!confirm('Skipping this problem resets your streak. Skip anyway?'))return;abandon();renderStats();newProblem();};
 document.addEventListener('keydown',e=>{if(e.key==='Enter'&&done&&!e.target.closest('button')){e.preventDefault();newProblem();}});
-$('resetBtn').onclick=()=>{if(confirm('Reset your scores for all three levels?')){stats={1:{c:0,t:0,s:0},2:{c:0,t:0,s:0},3:{c:0,t:0,s:0}};save();renderStats();}};
+$('resetBtn').onclick=()=>{if(confirm('Reset your scores?')){stats={1:{c:0,t:0,s:0},2:{c:0,t:0,s:0},3:{c:0,t:0,s:0}};save();renderStats();}};
+const MAXL=document.querySelectorAll('.lvl').length||1;if(level>MAXL)level=1;
 setLevel(level);
 
 </script>

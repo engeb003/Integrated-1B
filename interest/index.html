@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Simple vs. Compound Interest</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#eef3f1; --panel:#ffffff; --ink:#15262a; --muted:#56686c; --line:#c9d6d3; --grid:#e2e9e6; --axis:#8a9a9c;
+  --l1:#1f7a52; --l2:#2a5fa8; --l3:#8a3b8f; --l1s:#d9efe4; --l2s:#dce7f6; --l3s:#f1dff2;
+  --pa:#c2410c; --pb:#2a5fa8; --pm:#8a3b8f;
+  --good:#1f7a52; --goods:#d9efe4; --bad:#b4372b; --bads:#f8e0dc; --warn:#9a6a00; --warns:#fbefd2;
+  --font:'Lexend','Segoe UI',system-ui,sans-serif;
+  color-scheme:light; box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#0f1a1c; --panel:#18272a; --ink:#e6efed; --muted:#9db0ad; --line:#2f4447; --grid:#22343a; --axis:#6f8589;
+    --l1:#5fd09a; --l2:#82b4f2; --l3:#d99ade; --l1s:#173a2b; --l2s:#1b2f4d; --l3s:#3a1f3c;
+    --pa:#fb923c; --pb:#82b4f2; --pm:#d99ade;
+    --good:#5fd09a; --goods:#173a2b; --bad:#f2918a; --bads:#46201d; --warn:#f0c35a; --warns:#3d3014;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0f1a1c; --panel:#18272a; --ink:#e6efed; --muted:#9db0ad; --line:#2f4447; --grid:#22343a; --axis:#6f8589;
+  --l1:#5fd09a; --l2:#82b4f2; --l3:#d99ade; --l1s:#173a2b; --l2s:#1b2f4d; --l3s:#3a1f3c;
+  --pa:#fb923c; --pb:#82b4f2; --pm:#d99ade;
+  --good:#5fd09a; --goods:#173a2b; --bad:#f2918a; --bads:#46201d; --warn:#f0c35a; --warns:#3d3014;
+  color-scheme:dark;
+}
+*,*::before,*::after{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--font);font-size:17px;line-height:1.5}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--lc,var(--l2));outline-offset:2px}
+.wrap{max-width:920px;margin:0 auto;padding:22px 18px 48px}
+.backlink{display:inline-flex;align-items:center;gap:6px;font-weight:600;font-size:15px;color:var(--muted);text-decoration:none;margin-bottom:8px;border:2px solid var(--line);border-radius:999px;padding:4px 12px;background:var(--panel)}
+.backlink:hover{color:var(--ink);border-color:var(--ink)}
+header h1{font-size:clamp(26px,4.5vw,36px);font-weight:800;margin:0 0 4px;letter-spacing:-.01em}
+header p{margin:0 0 18px;color:var(--muted)}
+.levels{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:18px}
+@media (max-width:620px){.levels{grid-template-columns:1fr}}
+.lvl{text-align:left;border:2.5px solid var(--line);background:var(--panel);border-radius:14px;padding:12px 14px;display:flex;flex-direction:column;gap:2px}
+.lvl .t{font-weight:700;font-size:18px;color:var(--c)}
+.lvl .d{font-size:14px;color:var(--muted);line-height:1.35}
+.lvl .s{font-size:13px;color:var(--muted);margin-top:4px}
+.lvl[aria-pressed="true"]{border-color:var(--c);background:var(--cs)}
+.lv1{--c:var(--l1);--cs:var(--l1s)} .lv2{--c:var(--l2);--cs:var(--l2s)} .lv3{--c:var(--l3);--cs:var(--l3s)}
+.board{background:var(--panel);border:2.5px solid var(--lc);border-radius:20px;padding:20px 22px 22px}
+.board-top{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px}
+.board-top h2{margin:0;font-size:18px;color:var(--lc)}
+.stats{margin-left:auto;display:flex;gap:14px;font-size:15px;color:var(--muted)}
+.stats b{color:var(--ink);font-variant-numeric:tabular-nums}
+.streak{color:var(--warn)!important}
+.prob{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px;align-items:start}
+.prob.nograph{grid-template-columns:1fr}
+@media (max-width:720px){.prob{grid-template-columns:1fr}}
+.graph{width:100%;max-width:420px;height:auto;display:block;margin:0 auto;background:var(--panel)}
+.graph .gl{stroke:var(--grid);stroke-width:1}
+.graph .ax{stroke:var(--axis);stroke-width:2}
+.graph .tk{fill:var(--muted);font-family:var(--font);font-size:11px;text-anchor:middle;dominant-baseline:central}
+.graph .seg{stroke:var(--ink);stroke-width:3;stroke-linecap:round}
+.graph .leg{stroke:var(--warn);stroke-width:2.5;stroke-dasharray:6 5}
+.graph .legl{fill:var(--warn);font-family:var(--font);font-size:15px;font-weight:700;text-anchor:middle;dominant-baseline:central}
+.graph .plbl{font-family:var(--font);font-size:15px;font-weight:700;dominant-baseline:central}
+.prompt{margin:0 0 8px;font-size:19px;font-weight:600}
+.pts{font-size:clamp(22px,4vw,28px);font-weight:600;margin:6px 0 14px;font-variant-numeric:tabular-nums;line-height:1.5}
+.pts .a{color:var(--pa)} .pts .b{color:var(--pb)} .pts .m{color:var(--pm)}
+.ans{display:flex;flex-wrap:wrap;align-items:center;gap:6px;font-size:24px;font-weight:600}
+.ans input{width:88px;padding:6px 8px;border:2.5px solid var(--line);border-radius:10px;background:var(--bg);font-size:22px;font-weight:600;text-align:center}
+.ans input.small{width:64px}
+.ans input:focus{border-color:var(--lc)}
+.ans .rad{display:inline-flex;align-items:center}
+.ans .rad span{font-size:30px;font-weight:400;margin-right:-2px}
+.ans .rad input{border-top-width:3px;border-top-color:var(--ink);border-radius:2px 10px 10px 2px}
+.note{font-size:14px;color:var(--muted);margin:6px 0 0}
+.actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
+.btn{border:2.5px solid var(--line);background:var(--panel);border-radius:12px;padding:9px 16px;font-weight:600}
+.btn.main{background:var(--lc);border-color:var(--lc);color:var(--panel)}
+.btn:hover{border-color:var(--lc)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.feedback{margin-top:16px;border-radius:14px;padding:12px 16px;display:none}
+.feedback.show{display:block}
+.feedback.good{background:var(--goods);border:2px solid var(--good)}
+.feedback.bad{background:var(--bads);border:2px solid var(--bad)}
+.feedback.info{background:var(--warns);border:2px solid var(--warn)}
+.feedback h3{margin:0 0 4px;font-size:19px}
+.feedback p{margin:4px 0}
+.steps{margin-top:14px;border-top:2px dashed var(--line);padding-top:10px;display:none}
+.steps.show{display:block}
+.steps h3{margin:0 0 6px;font-size:18px}
+.steps ol{margin:0;padding-left:24px}
+.steps li{margin:6px 0;font-variant-numeric:tabular-nums}
+.steps b{white-space:nowrap}
+footer{margin-top:18px;color:var(--muted);font-size:14px;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+footer button{background:none;border:none;color:var(--muted);text-decoration:underline;padding:0}
+@keyframes pop{0%{transform:scale(1)}40%{transform:scale(1.02)}100%{transform:scale(1)}}
+.board.win{animation:pop .35s ease}
+@media (prefers-reduced-motion: reduce){.board.win{animation:none}}
+
+
+.eqn{font-size:clamp(22px,4vw,28px);font-weight:600;font-variant-numeric:tabular-nums}
+.eqn sup{font-size:.62em}
+table.tb{border-collapse:collapse;font-variant-numeric:tabular-nums;font-size:19px;margin:4px 0 12px}
+table.tb th,table.tb td{border:2px solid var(--line);padding:5px 14px;text-align:center}
+table.tb th{background:var(--bg);color:var(--muted);font-size:15px}
+.story{font-size:19px;line-height:1.55;margin:0 0 12px}
+.ans .lab{font-size:18px;color:var(--muted);font-weight:600}
+.ans input.wide{width:130px}
+.row{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;margin:8px 0}
+
+.fm{background:var(--bg);border-radius:12px;padding:8px 14px;margin:8px 0 10px;font-size:16px;line-height:1.7}
+.fm b{color:var(--lc)}
+.q select{font:inherit;font-size:18px;padding:5px 8px;border:2.5px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)}
+.opt2{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:8px 0}
+@media (max-width:620px){.opt2{grid-template-columns:1fr}}
+.opt2 .o{border:2px solid var(--line);border-radius:12px;padding:8px 12px;background:var(--bg)}
+
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <a class="backlink" href="../">← All activities</a><a class="backlink" href="../progress/" style="margin-left:6px">📊 My progress</a>
+    <h1>Simple vs. Compound Interest</h1>
+    <p>Find how much a savings account grows with simple interest or with interest compounded yearly, twice a year, quarterly, or monthly. A calculator is fine.</p>
+  </header>
+<div class="levels" role="group" aria-label="Choose a level"><button class="lvl lv1" data-l="1"><span class="t">Level 1</span><span class="d">One account: simple interest or compound interest (yearly, twice a year, quarterly, or monthly)</span><span class="s" id="s1"></span></button><button class="lvl lv2" data-l="2"><span class="t">Level 2</span><span class="d">Compare two accounts: which earns more, and by how much?</span><span class="s" id="s2"></span></button></div>  <main class="board" id="board">
+    <div class="board-top">
+      <h2 id="lvlName">Level 1</h2>
+      <div class="stats"><span>Correct <b id="stCorrect">0</b> of <b id="stTried">0</b></span><span class="streak">Streak <b id="stStreak">0</b> / 10</span></div>
+    </div>
+    <div id="prob" aria-live="polite"></div>
+    <div class="fm"><b>Simple:</b> <i>A</i> = <i>P</i>(1 + <i>rt</i>) &nbsp;&nbsp; <b>Compound:</b> <i>A</i> = <i>P</i>(1 + <i>r</i>/<i>n</i>)<sup><i>nt</i></sup><br><span style="font-size:14px;color:var(--muted)">P = starting amount, r = rate as a decimal, t = years, n = times compounded per year. Round money to the nearest cent at the end.</span></div>
+    <div class="actions">
+      <button class="btn main" id="checkBtn">Check answer</button>
+      <button class="btn" id="hintBtn">Hint</button>
+      <button class="btn" id="showBtn">Show solution</button>
+      <button class="btn" id="newBtn">New problem</button>
+    </div>
+    <div class="feedback" id="feedback" role="status" aria-live="polite"></div>
+    <div class="steps" id="steps"></div>
+  </main>
+  <footer><span>Try for 10 in a row. A wrong answer, skipping, or showing the solution resets your streak. Press Enter to check, then Enter again for a new problem.</span><button id="resetBtn">Reset my scores</button></footer>
+</div>
+<script>
+const KEY='interest-v1';
+
+// ---- weekly progress log (read by ../progress/) ----
+const ACTKEY=(()=>{const p=location.pathname.split('/').filter(Boolean);if(p.length&&/\.html?$/.test(p[p.length-1]))p.pop();return p.pop()||'hub';})();
+function phLog(a,l,ok,extra){try{const k='ph-log-v1';const L=JSON.parse(localStorage.getItem(k)||'[]');L.push(Object.assign({t:Date.now(),a,l,ok},extra||{}));while(L.length>6000)L.shift();localStorage.setItem(k,JSON.stringify(L));}catch(e){}}
+const $=id=>document.getElementById(id);
+const RI=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
+const MN='−';
+const r2=x=>Math.round(x*100)/100;
+function fmt(x,dp){if(dp===undefined){const v=Math.round(x*1e6)/1e6;return (v<0?MN:'')+Math.abs(v).toLocaleString('en-US',{maximumFractionDigits:6});}
+  return (x<0?MN:'')+Math.abs(x).toLocaleString('en-US',{minimumFractionDigits:dp,maximumFractionDigits:dp});}
+const money=x=>'$'+Math.abs(x).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
+// parse a typed number: allows $, commas, %, fractions like 1/2, minus signs
+function num(s){s=(s||'').trim().replace(/[−–—]/g,'-').replace(/[$,\s]/g,'').replace(/%$/,'');if(s==='')return null;
+  const m=s.match(/^(-?\d*\.?\d+)\/(\d*\.?\d+)$/);if(m)return +m[1]/+m[2];return /^-?(\d+\.?\d*|\.\d+)$/.test(s)?parseFloat(s):NaN;}
+const near=(a,b,t)=>Math.abs(a-b)<=(t===undefined?1e-6:t);
+const bstr=b=>{const f={0.5:'0.5',0.25:'0.25'};return fmt(b);};
+const expEq=(a,b,v)=>`<i>y</i> = ${fmt(a)}(${fmt(b)})<sup><i>${v||'x'}</i></sup>`;
+
+const NAMES=['Maya','Jordan','Luis','Ava','Kai','Sofia','Eli','Priya','Noah','Zoe','Mateo','Grace'];
+const GOALS=['to save for college','for a future car','to save for a trip','as a graduation gift','to save for a laptop','from summer job earnings'];
+const NS=[[1,'compounded yearly'],[2,'compounded twice a year (semiannually)'],[4,'compounded quarterly'],[12,'compounded monthly']];
+const PS=[500,750,800,1000,1200,1500,2000,2500,3000,4000,5000,6000,8000,10000];
+const RS=[2,2.5,3,3.5,4,4.5,5,5.5,6,7,8];
+function amt(o,P,t){return o.n===0?P*(1+o.r/100*t):P*Math.pow(1+o.r/100/o.n,o.n*t);}
+function desc(o){return o.n===0?`${o.r}% simple interest per year`:`${o.r}% interest per year, ${NS.find(q=>q[0]===o.n)[1]}`;}
+function newAcct(simple){return simple?{n:0,r:pick(RS)}:{n:pick(NS)[0],r:pick(RS)};}
+function gen(lv){
+  const P=pick(PS),t=pick([2,3,4,5,6,8,10,12,15,18,20]),nm=pick(NAMES),goal=pick(GOALS);
+  if(lv===1){const o=newAcct(Math.random()<.4),A=r2(amt(o,P,t));
+    return {lv,P,t,nm,o,A,I:r2(A-P),txt:`${nm} puts <b>$${P.toLocaleString()}</b> into a savings account ${goal}. The account earns <b>${desc(o)}</b>. No more money is added or taken out.`};}
+  // level 2: two offers
+  let o1,o2,kind=pick(['sc','sc','nn']);
+  for(let k=0;k<50;k++){
+    if(kind==='sc'){o1={n:0,r:pick(RS)};o2={n:pick(NS)[0],r:pick(RS.filter(r=>Math.abs(r-o1.r)<=1.5))};}
+    else{const r=pick(RS),ns=shuffle(NS.map(q=>q[0])).slice(0,2);o1={n:ns[0],r};o2={n:ns[1],r};}
+    if(Math.abs(r2(amt(o1,P,t))-r2(amt(o2,P,t)))>=0.5)break;}
+  if(Math.random()<.5)[o1,o2]=[o2,o1];
+  const A1=r2(amt(o1,P,t)),A2=r2(amt(o2,P,t));
+  return {lv,P,t,nm,o1,o2,A1,A2,diff:r2(Math.abs(A1-A2)),win:A1>A2?'A':'B',
+    txt:`${nm} has <b>$${P.toLocaleString()}</b> ${goal} and will leave it alone for <b>${t} years</b>. Two banks make offers:`};
+}
+const inp=(id,lab)=>`<span class="eqn">$</span><input id="${id}" class="wide" inputmode="decimal" autocomplete="off" aria-label="${lab}">`;
+function renderProblem(p){
+  if(p.lv===1)return `<p class="story">${p.txt}</p><p class="prompt">After <b>${p.t} years</b>:</p>
+   <div class="row ans"><span class="lab">How much is in the account?</span>${inp('iA','amount')}</div>
+   <div class="row ans"><span class="lab">How much interest was earned?</span>${inp('iI','interest earned')}</div>`;
+  return `<p class="story">${p.txt}</p><div class="opt2"><div class="o"><b>Bank A:</b> ${desc(p.o1)}</div><div class="o"><b>Bank B:</b> ${desc(p.o2)}</div></div>
+   <div class="row ans"><span class="lab">Bank A after ${p.t} years:</span>${inp('i1','Bank A amount')}</div>
+   <div class="row ans"><span class="lab">Bank B after ${p.t} years:</span>${inp('i2','Bank B amount')}</div>
+   <div class="row ans q"><span class="lab">Better choice:</span><select id="iw" aria-label="better bank"><option value="">choose…</option><option value="A">Bank A</option><option value="B">Bank B</option></select><span class="lab">earns more by</span>${inp('id','difference')}</div>`;
+}
+function chk(v,t){return near(v,t,0.011);}
+function closeMsg(v,t){return Math.abs(v-t)<=Math.max(2,t*0.002);}
+function mistake(o,P,t,v){
+  if(o.n>0&&near(v,P*(1+o.r/100*t),1))return 'That is the simple-interest amount. This account compounds, so use P(1 + r/n)<sup>nt</sup>.';
+  if(o.n===0&&near(v,P*Math.pow(1+o.r/100,t),1))return 'That is compound interest. Simple interest is only earned on the starting amount: P(1 + rt).';
+  if(o.n>1&&near(v,P*Math.pow(1+o.r/100,t),1))return `That compounds once a year. This account compounds ${o.n} times a year: divide r by ${o.n} and use ${o.n}t for the exponent.`;
+  if(o.n>1&&near(v,P*Math.pow(1+o.r/100/o.n,t),1))return `Check the exponent: it is n · t = ${o.n} · ${t} = ${o.n*t}.`;
+  if(v>amt(o,P,t)*4)return `Write the rate as a decimal: ${o.r}% = ${fmt(o.r/100)}.`;
+  return null;
+}
+function grade(p){
+  if(p.lv===1){const A=val('iA'),I=val('iI');if(A===null||I===null)return {empty:1};if(isNaN(A)||isNaN(I))return {bad:'Type numbers only ($ and commas are fine).'};
+    const m=[];if(!chk(A,p.A)){const mk=mistake(p.o,p.P,p.t,A);m.push(mk||(closeMsg(A,p.A)?'Your amount is close. Don’t round until the very end.':'Check the account amount.'));}
+    if(!chk(I,p.I)){if(chk(I,p.A)||(!chk(A,p.A)&&chk(I,A)))m.push('Interest earned is the amount minus the starting money.');else if(chk(A,p.A))m.push(`Interest earned = ${money(p.A)} − ${money(p.P)}.`);else if(!m.length)m.push('Check the interest earned.');}
+    if(!m.length)return {ok:1};if(m.length===1&&m[0].startsWith('Your amount is close'))return {almost:m[0]};return {no:m.join(' ')};}
+  const a=val('i1'),b=val('i2'),d=val('id'),w=$('iw').value;
+  if(a===null||b===null||d===null||!w)return {empty:'Find both amounts, choose the better bank, and enter the difference.'};
+  if([a,b,d].some(isNaN))return {bad:'Type numbers only ($ and commas are fine).'};
+  const m=[];
+  if(!chk(a,p.A1))m.push('Bank A: '+(mistake(p.o1,p.P,p.t,a)||(closeMsg(a,p.A1)?'close, but don’t round until the end.':'check this amount.')));
+  if(!chk(b,p.A2))m.push('Bank B: '+(mistake(p.o2,p.P,p.t,b)||(closeMsg(b,p.A2)?'close, but don’t round until the end.':'check this amount.')));
+  if(!m.length){if(w!==p.win)m.push('Compare your two amounts: which is bigger?');if(!chk(d,p.diff))m.push('The difference is the bigger amount minus the smaller amount.');}
+  return m.length?{no:m.join(' ')}:{ok:1};
+}
+function work(o,P,t){const r=fmt(o.r/100);return o.n===0?`${money(P)}(1 + ${r} · ${t}) = <b>${money(r2(amt(o,P,t)))}</b>`:`${money(P)}(1 + ${r}/${o.n})<sup>${o.n} · ${t}</sup> = ${money(P)}(${fmt(Math.round((1+o.r/100/o.n)*1e6)/1e6)})<sup>${o.n*t}</sup> ≈ <b>${money(r2(amt(o,P,t)))}</b>`;}
+function hint(p){const o=p.lv===1?p.o:p.o1;return p.lv===1?(o.n===0?`Simple interest: A = P(1 + rt) with P = ${p.P}, r = ${fmt(o.r/100)}, t = ${p.t}.`:`Compound: A = P(1 + r/n)<sup>nt</sup> with P = ${p.P}, r = ${fmt(o.r/100)}, n = ${o.n}, t = ${p.t}.`):'Use the right formula for each bank. “Simple” uses P(1 + rt); “compounded” uses P(1 + r/n)<sup>nt</sup>. Yearly n = 1, twice a year n = 2, quarterly n = 4, monthly n = 12.';}
+function steps(p){
+  if(p.lv===1)return [`${p.o.n===0?'Simple interest':'Compound interest, n = '+p.o.n}; r = ${p.o.r}% = ${fmt(p.o.r/100)}; t = ${p.t}.`,`A = ${work(p.o,p.P,p.t)}`,`Interest earned = ${money(p.A)} − ${money(p.P)} = <b>${money(p.I)}</b>`];
+  return [`Bank A: ${work(p.o1,p.P,p.t)}`,`Bank B: ${work(p.o2,p.P,p.t)}`,`<b>Bank ${p.win}</b> earns more, by ${money(Math.max(p.A1,p.A2))} − ${money(Math.min(p.A1,p.A2))} = <b>${money(p.diff)}</b>.`];
+}
+
+let stats={1:{c:0,t:0,s:0},2:{c:0,t:0,s:0},3:{c:0,t:0,s:0}}, level=1;
+try{const o=JSON.parse(localStorage.getItem(KEY));if(o&&o.stats){stats=o.stats;level=o.level||1;}}catch(e){}
+[1,2,3].forEach(l=>{if(stats[l].pending){stats[l].s=0;stats[l].pending=false;}});
+function save(){try{localStorage.setItem(KEY,JSON.stringify({stats,level}))}catch(e){}}
+let prob=null,done=false,revealed=false,tries=0;
+function newProblem(){
+  prob=gen(level);done=false;revealed=false;tries=0;stats[level].pending=true;save();
+  $('prob').innerHTML=renderProblem(prob);
+  $('prob').querySelectorAll('input').forEach(i=>i.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();e.stopPropagation();check();}}));
+  $('feedback').className='feedback';$('feedback').innerHTML='';$('steps').className='steps';$('steps').innerHTML='';
+  $('checkBtn').textContent='Check answer';$('hintBtn').disabled=false;
+  const f=$('prob').querySelector('input');if(f)f.focus({preventScroll:true});
+}
+function renderStats(){const s=stats[level];$('stCorrect').textContent=s.c;$('stTried').textContent=s.t;$('stStreak').textContent=s.s;
+  [1,2,3].forEach(l=>{const t=stats[l],e=$('s'+l);if(e)e.textContent=t.t?`${t.c} of ${t.t} correct`:'Not started';});}
+function fb(k,h){const f=$('feedback');f.className='feedback show '+k;f.innerHTML=h;}
+function record(ok){phLog(ACTKEY,level,ok);const s=stats[level];s.t++;if(ok){s.c++;s.s++;}else s.s=0;save();renderStats();}
+function showSteps(){$('steps').className='steps show';$('steps').innerHTML=`<h3>Worked solution</h3><ol>${steps(prob).map(x=>`<li>${x}</li>`).join('')}</ol>`;}
+function val(id){return num($(id).value);}
+function check(){
+  if(done){newProblem();return;}
+  const r=grade(prob);
+  if(r.empty){fb('info','<h3>Enter an answer</h3><p>'+(r.empty===true||r.empty===1?'Fill in every box.':r.empty)+'</p>');return;}
+  if(r.bad){fb('info',`<h3>Check the format</h3><p>${r.bad}</p>`);return;}
+  if(r.almost){fb('info',`<h3>Almost</h3><p>${r.almost}</p>`);return;}
+  tries++;const first=tries===1&&!revealed;
+  if(r.ok){
+    done=true;stats[level].pending=false;if(first)record(true);else save();
+    fb('good',`<h3>${first?'Correct!':'Correct, nice fix!'}</h3>${r.msg?`<p>${r.msg}</p>`:''}<p>Press Enter or click <b>New problem</b> for another.</p>`);
+    if(first&&stats[level].s===10)fb('good',`<h3>10 in a row${MAXL>1?' on Level '+level:''}!</h3><p>Nice work.${level<MAXL?' Try the next level.':''}</p>`);
+    showSteps();$('checkBtn').textContent='Next problem';$('hintBtn').disabled=true;
+    const b=$('board');b.classList.remove('win');void b.offsetWidth;b.classList.add('win');return;
+  }
+  if(first)record(false);
+  fb('bad',`<h3>Not quite</h3><p>${r.no}</p>`);
+}
+function abandon(){if(prob&&!done){if(stats[level].s>0)stats[level].s=0;stats[level].pending=false;save();}}
+function setLevel(l){
+  if(prob)abandon();level=l;save();
+  document.body.style.setProperty('--lc',`var(--l${l})`);$('board').style.setProperty('--lc',`var(--l${l})`);
+  document.querySelectorAll('.lvl').forEach(x=>x.setAttribute('aria-pressed',String(+x.dataset.l===l)));
+  $('lvlName').textContent=(typeof LVLNAME!=='undefined')?LVLNAME:'Level '+l;renderStats();newProblem();
+}
+document.querySelectorAll('.lvl').forEach(b=>b.onclick=()=>setLevel(+b.dataset.l));
+$('checkBtn').onclick=check;$('hintBtn').onclick=()=>fb('info',`<h3>Hint</h3><p>${hint(prob)}</p>`);
+$('showBtn').onclick=()=>{if(!done&&!revealed){revealed=true;if(stats[level].s>0){stats[level].s=0;save();renderStats();}}showSteps();};
+$('newBtn').onclick=()=>{if(!done&&stats[level].s>0&&!confirm('Skipping this problem resets your streak. Skip anyway?'))return;abandon();renderStats();newProblem();};
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&done&&!e.target.closest('button')){e.preventDefault();newProblem();}});
+$('resetBtn').onclick=()=>{if(confirm('Reset your scores?')){stats={1:{c:0,t:0,s:0},2:{c:0,t:0,s:0},3:{c:0,t:0,s:0}};save();renderStats();}};
+const MAXL=document.querySelectorAll('.lvl').length||1;if(level>MAXL)level=1;
+setLevel(level);
+
+</script>
+</body>
+</html>
